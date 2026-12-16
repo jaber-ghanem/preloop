@@ -55,6 +55,11 @@ DURATION_KEYS = frozenset(
     }
 )
 
+#: ``Retry-After`` above this many seconds is a countdown to a budget period
+#: boundary (computed from the wall clock), not a provider or back-off hint;
+#: those are capped at a few seconds (matrix P13) and stay exact.
+RETRY_AFTER_COUNTDOWN_SECONDS = 60
+
 #: Keys whose value is an opaque per-request identifier. These are matched by
 #: key rather than by shape: the gateway writes them as dashless 32-hex text
 #: (``error.request_id``), and a regex loose enough to catch that would also
@@ -76,6 +81,10 @@ _UUID_RE = re.compile(
 _ISO_RE = re.compile(
     r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?"
 )
+#: The day bucket of a gateway subject's fallback session,
+#: ``<key>:gw:<subject>:<UTC date>`` (matrix A5). Only the date varies by
+#: run; the shape, including that the bucket is a calendar day, is contract.
+_SUBJECT_DAY_RE = re.compile(r"(:gw:[^:\s\"]+:)\d{4}-\d{2}-\d{2}\b")
 #: Provider- and gateway-minted request ids. Each prefix is anchored so a
 #: model identifier such as ``gpt-4o`` is never mistaken for one.
 _GENERATED_ID_RE = re.compile(
@@ -140,6 +149,13 @@ class Normalizer:
             return "<ms>"
         if lowered in TIMESTAMP_KEYS and value is not None:
             return "<ts>"
+        if (
+            lowered == "retry-after"
+            and isinstance(value, str)
+            and value.isdigit()
+            and int(value) > RETRY_AFTER_COUNTDOWN_SECONDS
+        ):
+            return "<seconds-until-period-reset>"
         if lowered in OPAQUE_ID_KEYS and isinstance(value, str) and value:
             return self.placeholder("request", value)
         if isinstance(value, dict):
@@ -160,6 +176,7 @@ class Normalizer:
         for literal, placeholder in self._literals:
             if literal in text:
                 text = text.replace(literal, placeholder)
+        text = _SUBJECT_DAY_RE.sub(r"\1<utc-date>", text)
         text = _ISO_RE.sub("<ts>", text)
         text = _UUID_RE.sub(lambda m: self.placeholder("uuid", m.group(0)), text)
         text = _GENERATED_ID_RE.sub(lambda m: self.placeholder("id", m.group(0)), text)

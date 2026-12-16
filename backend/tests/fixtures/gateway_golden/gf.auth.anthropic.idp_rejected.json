@@ -1,0 +1,68 @@
+{
+  "id": "gf.auth.anthropic.idp_rejected",
+  "matrix_rows": [
+    "A3",
+    "A10"
+  ],
+  "description": "Synthetic. A JWT naming a registered issuer but signed by another key: once a token is an issuer candidate it never falls through to other auth; 401 with WWW-Authenticate.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/claude-api",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "bearer": "idp",
+    "idp": {
+      "token": "foreign_key"
+    },
+    "observe": [
+      "gateway_subject"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/claude-api",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json",
+      "www-authenticate": "Bearer error=\"invalid_token\", error_description=\"bad_signature\""
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "authentication_error",
+        "message": "Invalid identity provider token (bad_signature)",
+        "origin": "gateway"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "gateway_subject": []
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "gf.anthropic.messages.stream.error",
+  "matrix_rows": [
+    "B8",
+    "P13"
+  ],
+  "description": "Synthetic. The upstream drops the connection mid-message (no terminating chunk). Output was already emitted, so nothing is retried: the client gets an Anthropic event: error and no message_stop.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-fable-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-fable-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "credential": "claude_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "anthropic/claude-fable-5",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "stream": true
+    },
+    "stream": true
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/messages",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "anthropic-client-platform": "claude-code",
+          "anthropic-version": "2023-06-01",
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "claude-fable-5",
+          "max_tokens": 64,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "stream": true
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream; charset=utf-8",
+      "x-preloop-runtime-session-id": "<uuid:1>"
+    },
+    "sse_frames": [
+      {
+        "event": "message_start",
+        "data": {
+          "type": "message_start",
+          "message": {
+            "id": "<id:1>",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-fable-5",
+            "content": [],
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 11,
+              "output_tokens": 1
+            }
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": "content_block_start",
+        "data": {
+          "type": "content_block_start",
+          "index": 0,
+          "content_block": {
+            "type": "text",
+            "text": ""
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": "content_block_delta",
+        "data": {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "text_delta",
+            "text": "Hello"
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": "error",
+        "data": {
+          "type": "error",
+          "error": {
+            "type": "upstream_disconnect",
+            "message": "Upstream provider disconnected mid-stream: peer closed connection without sending complete message body (incomplete chunked read)",
+            "origin": "upstream",
+            "provider": "anthropic",
+            "category": "upstream_disconnect",
+            "request_id": "<request:1>"
+          }
+        },
+        "data_is_json": true
+      }
+    ]
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/anthropic/v1/messages",
+        "method": "POST",
+        "status_code": 502,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "anthropic/claude-fable-5",
+        "provider_name": "anthropic",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "subscription",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": "upstream_disconnect",
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": "<uuid:1>",
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "oauth",
+          "api_equivalent_cost": 0.0,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "gateway_source": "direct",
+          "client": "unknown",
+          "client_request_id": null,
+          "gateway_subject_id": null,
+          "gateway_subject_email": null
+        }
+      }
+    ],
+    "runtime_session": [
+      {
+        "session_source_type": "custom",
+        "session_source_id": "<agent:a>",
+        "session_reference": null,
+        "parent_session_id": null,
+        "root_session_id": null,
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "alias": null,
+        "subagent_role": null,
+        "ended_at": null
+      }
+    ]
+  }
+}

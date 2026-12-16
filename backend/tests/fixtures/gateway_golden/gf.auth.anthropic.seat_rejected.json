@@ -1,0 +1,87 @@
+{
+  "id": "gf.auth.anthropic.seat_rejected",
+  "matrix_rows": [
+    "A4",
+    "A10"
+  ],
+  "description": "Synthetic. The profile names a different Claude organization: 401, nothing forwarded, no subject, and the refusal is audited (no usage row exists to carry it).",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-sonnet-4-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "bearer": "seat",
+    "claude_org": {
+      "organization_uuid": "11111111-2222-4333-8444-555555555555"
+    },
+    "anthropic_hosts": "loopback",
+    "observe": [
+      "gateway_subject",
+      "audit_log"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json",
+      "x-preloop-claude-org": "<header:claude_org>"
+    },
+    "body": {
+      "model": "anthropic/claude-sonnet-4-5",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/oauth/profile",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "authorization": "Bearer <credential:gateway_bearer>"
+        },
+        "body": null
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "authentication_error",
+        "message": "This Claude account belongs to a different Claude organization than the one these managed settings connect",
+        "origin": "gateway"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "gateway_subject": [],
+    "audit_log": [
+      {
+        "action": "model_gateway_request",
+        "status": "failed",
+        "error_type": "org_mismatch"
+      }
+    ]
+  }
+}

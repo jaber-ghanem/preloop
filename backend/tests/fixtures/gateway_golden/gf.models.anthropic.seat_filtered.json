@@ -1,0 +1,86 @@
+{
+  "id": "gf.models.anthropic.seat_filtered",
+  "matrix_rows": [
+    "M2",
+    "A4"
+  ],
+  "description": "Synthetic. A seat lists models: only provider-anthropic models are shown, because a seat token may only be spent at Anthropic.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-sonnet-4-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "models": [
+      {
+        "alias": "golden/openai-chat"
+      }
+    ],
+    "bearer": "seat",
+    "claude_org": {
+      "organization_uuid": "11111111-2222-4333-8444-555555555555"
+    },
+    "anthropic_hosts": "loopback",
+    "observe": [
+      "gateway_subject"
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/anthropic/v1/models",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "authorization": "<bearer:api_key>",
+      "x-preloop-claude-org": "<header:claude_org>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/oauth/profile",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "authorization": "Bearer <credential:gateway_bearer>"
+        },
+        "body": null
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "model",
+          "id": "anthropic/claude-sonnet-4-5",
+          "display_name": "Golden gateway model anthropic/claude-sonnet-4-5",
+          "created_at": "<ts>"
+        }
+      ],
+      "has_more": false,
+      "first_id": "anthropic/claude-sonnet-4-5",
+      "last_id": "anthropic/claude-sonnet-4-5"
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "gateway_subject": [
+      {
+        "external_subject": "claude:golden-seat-account",
+        "email": "seat@corp.example",
+        "api_key_id": "<uuid:1>",
+        "linked_user": false
+      }
+    ]
+  }
+}

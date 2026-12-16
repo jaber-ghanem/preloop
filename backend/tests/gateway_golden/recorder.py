@@ -39,6 +39,12 @@ TOKEN_PLACEHOLDER = "<token:api_key>"
 #: Stand-in for a signed ``X-Preloop-Execution`` marker.
 MARKER_PLACEHOLDER = "<marker:execution>"
 
+#: Stand-in for a trusted-upstream key's ``x-preloop-upstream-secret``.
+UPSTREAM_SECRET_PLACEHOLDER = "<secret:upstream>"
+
+#: Stand-in for the signed ``X-Preloop-Claude-Org`` connection header.
+CLAUDE_ORG_PLACEHOLDER = "<header:claude_org>"
+
 
 def recording_enabled() -> bool:
     """Return whether fixtures should be (re)written this run."""
@@ -67,7 +73,9 @@ class SeedSpec:
             model's ``api_endpoint``. False for cases that must not dispatch.
         extra_meta: Extra top-level ``meta_data`` keys on the primary model.
         credential: How the primary model's secret is stored: ``api_key``
-            (default) or ``claude_oauth`` (principal-bound subscription).
+            (default), ``claude_oauth`` (principal-bound subscription) or
+            ``claude_oauth_expired`` (the same, with an expired access token
+            and a refresh token, so the first call refreshes it).
         models: Further models, each a mapping with the primary model's keys
             (``alias``, ``provider_name``, ``model_identifier``,
             ``gateway_meta``, ``extra_meta``, ``credential``,
@@ -84,17 +92,34 @@ class SeedSpec:
             ``agent`` (bind to a seeded agent), ``flow_principal`` (bind to
             the flow execution), ``runtime_session`` (pin to the session),
             ``restricted_runtime``, ``expired``, ``deactivated``,
-            ``cross_account``, ``allowed_models`` (api-key governance scope).
+            ``cross_account``, ``allowed_models`` (api-key governance scope),
+            ``trusted_upstream`` (``{"secret": bool, "per_subject_budget":
+            {...}}``: scope ``model_gateway:trusted_upstream``, optionally a
+            stored upstream secret substituted for ``<secret:upstream>``).
         bearer: Which credential the bearer placeholders carry:
-            ``runtime_key`` (default), ``oauth_mcp`` or ``paired_chat``.
+            ``runtime_key`` (default), ``oauth_mcp``, ``paired_chat``,
+            ``seat`` (a Claude subscription token, see ``claude_org``) or
+            ``idp`` (a customer IdP JWT, see ``idp``).
         oauth_mcp: ``{"state": "valid" | "revoked" | "expired"}``.
         paired_chat: ``{"method": ..., "path": ...}`` route scope of a
             paired-chat user token.
         marker: ``valid`` or ``forged`` execution marker for the flow
             execution, substituted for ``<marker:execution>``.
+        claude_org: A connected Claude organization,
+            ``{"organization_uuid": ...}``, with its binding key. The signed
+            connection header is substituted for ``<header:claude_org>``; the
+            seat's profile is whatever the case scripts the loopback
+            ``/api/oauth/profile`` endpoint to answer.
+        idp: A customer identity provider bound to the request key:
+            ``{"token": "valid" | "wrong_audience" | "foreign_key",
+            "issuer_down": bool}``.
+        anthropic_hosts: ``loopback`` points every fixed Anthropic URL (the
+            subscription passthrough base, the Claude-family probe, the OAuth
+            profile and token endpoints) at the upstream root.
         settings: ``preloop.config.settings`` overrides for the request.
         observe: Extra side-effect tables to project: ``ai_model``,
-            ``model_binding``.
+            ``model_binding``, ``gateway_subject``, ``audit_log``,
+            ``model_secret``.
     """
 
     alias: str = "golden/openai-chat"
@@ -116,6 +141,9 @@ class SeedSpec:
     oauth_mcp: dict[str, Any] | None = None
     paired_chat: dict[str, Any] | None = None
     marker: str | None = None
+    claude_org: dict[str, Any] | None = None
+    idp: dict[str, Any] | None = None
+    anthropic_hosts: str | None = None
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
 
@@ -156,6 +184,9 @@ _OPTIONAL_SEED_FIELDS = (
     "oauth_mcp",
     "paired_chat",
     "marker",
+    "claude_org",
+    "idp",
+    "anthropic_hosts",
     "settings",
     "observe",
 )
@@ -360,9 +391,12 @@ def _capture_upstream(
 def _mask_credentials(
     headers: dict[str, str], credentials: dict[str, str]
 ) -> dict[str, str]:
+    # Longest first, so a secret that extends another (a refreshed token
+    # minted from the old one's prefix) is masked whole.
+    ordered = sorted(credentials.items(), key=lambda item: len(item[0]), reverse=True)
     masked: dict[str, str] = {}
     for name, value in headers.items():
-        for secret, placeholder in credentials.items():
+        for secret, placeholder in ordered:
             if secret and secret in value:
                 value = value.replace(secret, placeholder)
         masked[name] = value

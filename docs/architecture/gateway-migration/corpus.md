@@ -97,7 +97,10 @@ session id that must match the response header.
 | `<ts>` | Any value under a timestamp key |
 | `<ms>` | Any value under a duration key |
 | `<upstream>` | The loopback upstream's base URL, whose port is per-run |
+| `<upstream-root>` | The same URL without `/v1`, where Anthropic-shaped upstreams are seeded |
 | `<credential:…>` | Credential material the gateway forwarded upstream |
+| `<utc-date>` | The calendar day in a gateway subject's fallback session id (`…:gw:<subject>:<day>`) |
+| `<seconds-until-period-reset>` | A `retry-after` over 60 seconds: a budget-period countdown from the wall clock. Shorter values are provider or back-off hints and stay exact |
 
 Timestamp and duration detection is key-driven, not value-driven, so token
 counts and other meaningful integers survive untouched.
@@ -121,21 +124,46 @@ that doesn't use it:
 
 | Key | Builds |
 |---|---|
-| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound, pointed at the upstream root because the passthrough appends `/v1/messages`) |
+| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
 | `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings |
 | `flow_execution`, `owner_flow_use` | One flow and execution; owner opt-in of a subscription into flows |
 | `runtime_session` | One runtime session, open or ended |
-| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models` |
-| `bearer`, `oauth_mcp`, `paired_chat` | What the bearer carries: the runtime key, an OAuth MCP token, or a route-scoped paired-chat token |
+| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
+| `bearer`, `oauth_mcp`, `paired_chat` | What the bearer carries: the runtime key, an OAuth MCP token, a route-scoped paired-chat token, a Claude `seat` token or an `idp` JWT |
+| `claude_org` | A connected Claude organization and its binding key; the signed connection header is sent as `<header:claude_org>` |
+| `idp` | A customer IdP bound to the request key, and which JWT to present (`valid`, `wrong_audience`, `foreign_key`), optionally with the issuer unreachable. Discovery and JWKS come from the suite's in-process stub |
+| `anthropic_hosts` | `loopback` points every fixed Anthropic URL at the upstream root (see below) |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra `db_effects` projections: `ai_model` and `model_binding` rows |
+| `observe` | Extra `db_effects` projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type) and `model_secret` (version, status, rotation; never the value) |
 
 Seeded models are created one second apart, in declaration order. The
 inventory sorts by `(created_at, id)`, and rows created inside one test
 transaction would otherwise share a timestamp and fall back to random UUID
 order. The second recording in the burn-down's determinism check caught
 exactly this.
+
+The gateway calls four Anthropic URLs that no model row configures: the
+subscription passthrough base (`openai_gateway.ANTHROPIC_OAUTH_PASSTHROUGH_BASE_URL`,
+which the Claude-family probe and all seat traffic build on), the Claude Code
+token endpoint (`secret_service.ANTHROPIC_CLAUDE_CODE_TOKEN_URL`) and the OAuth
+profile endpoint (`claude_profile.PROFILE_URL`). `anthropic_hosts: loopback` is
+the fixture's statement that those hosts are the fake. A Rust reader must
+honor it by pointing its own configuration at the upstream root, so these
+hosts have to be configurable in the Rust gateway (T2.2). Python reads them
+as module constants at call time, so its harness monkeypatches them.
+
+The loopback serves the endpoints these hosts expose (`/api/oauth/profile`,
+`/v1/oauth/token`, `/v1/models/{id}`) next to the provider ones. A scripted
+SSE reply can set `truncate`: the connection then closes without the
+terminating chunk, which is the only way to produce a real mid-stream
+transport fault. A clean close without `message_stop` is recorded as a
+success.
+
+Header allowlist entries ending in `*` are prefixes. The response list keeps
+`anthropic-ratelimit-unified-*`. The upstream request list keeps every
+`anthropic-*` header, because forwarding unknown client `anthropic-*` headers
+verbatim is contract (matrix `A2`, `P10`).
 
 ### No credential material, ever
 
@@ -149,16 +177,18 @@ placeholder names.
 
 On top of the corpus check, every replay asserts that no credential the case
 minted appears in the client response or in anything logged while serving
-it. That covers the bearer, the model's upstream key or OAuth access token,
-and any execution marker. `gf.auth.errors.no_secret_leak` pins the rejection
+it. That covers the bearer (runtime key, seat token or IdP JWT), the model's
+upstream key or OAuth access token, refreshed and rotated tokens, the
+trusted-upstream secret, the Claude org header and any execution marker. `gf.auth.errors.no_secret_leak` pins the rejection
 path where leaking a credential is most tempting, but the rule applies to
 every fixture.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **51** are recorded: the OpenAI
-vertical slice from T0.3a (12), and the model resolution, authorization and
-credential slice from T0.3b (39). The other 301 are deferred.
+The matrix reserves **352** `gf.*` ids. **86** are recorded: the OpenAI
+vertical slice from T0.3a (12), and two T0.3b slices. Slice 1 is model
+resolution, authorization and credentials (39). Slice 2 is the Anthropic
+family and its auth chain (35). The other 266 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -172,14 +202,13 @@ matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "352 reserved, 51 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 86 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
 | Follow-up | Deferred ids | Blocker |
 |---|---:|---|
 | T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus |
-| T3.5 | 32 | Anthropic family, plus seat / IdP / trusted-upstream credentials, and three ids that call hard-coded `anthropic.com` / `claude.com` endpoints |
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
 | T3.3 | 27 | Remaining provider adapters (OpenRouter, Bedrock, Azure, Alibaba), including the Azure Entra and Bedrock credential ids |
 | T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
@@ -188,23 +217,19 @@ recording, and the backlog only moves one way. The deferrals group as:
 | T3.6 | 18 | Gemini translation family |
 | T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 53 | See `pending.toml` |
+| others | 50 | See `pending.toml` |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
-them. Each one needs an upstream the loopback cannot play:
+them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
+`claude_autoreg.rejected`. Slice 2 recorded them through `anthropic_hosts` (see
+[Seeding](#seeding)). The fixture states that those hosts are the fake, which
+is what the Rust gateway needs. The remaining two,
+`gf.auth.credentials.azure_entra` and `gf.auth.credentials.bedrock`, need
+provider-shaped upstreams and stay with T3.3.
 
-- `gf.auth.credentials.oauth_refresh` posts to `ANTHROPIC_CLAUDE_CODE_TOKEN_URL`
-  (`services/secret_service.py`).
-- `gf.models.anthropic.seat_filtered` fetches the Claude `PROFILE_URL`
-  (`services/claude_profile.py`).
-- `gf.models.claude_autoreg.rejected` needs the Claude-family verification
-  probe, which calls `api.anthropic.com/v1/models/{id}`.
-- `gf.auth.credentials.azure_entra` and `gf.auth.credentials.bedrock` need
-  provider-shaped upstreams.
-
-All of these URLs are constants. Recording these ids means making them
-configurable. A monkeypatch would not do, because the Rust gateway has to be
-pointed at the same fake.
+Slice 2 left three Anthropic-route ids with their own tasks, because the
+behavior they pin belongs there: `gf.gov.kill_switch.anthropic` (T4.3),
+`gf.gov.notes.anthropic` (T4.4) and `gf.http.errors.anthropic` (T2.3).
 
 ## Known fidelity limits
 

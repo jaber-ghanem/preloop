@@ -43,12 +43,18 @@ class UpstreamReply:
         sse: Raw SSE text, for streaming replies. Mutually exclusive with
             ``body``.
         headers: Extra response headers (rate-limit telemetry, ``retry-after``).
+        truncate: For SSE replies, drop the connection after the last record
+            without the terminating zero-length chunk. The client sees a real
+            transport fault (``httpx.RemoteProtocolError``) mid-stream; a
+            clean close without the provider's terminal event would not be
+            one.
     """
 
     status: int = 200
     body: Any = None
     sse: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
+    truncate: bool = False
 
 
 class UpstreamScript:
@@ -87,7 +93,9 @@ class UpstreamScript:
 
 
 #: Path suffix -> endpoint key. Matched longest-first so
-#: ``/v1/messages/count_tokens`` never resolves to ``/v1/messages``.
+#: ``/v1/messages/count_tokens`` never resolves to ``/v1/messages``. The last
+#: two are Anthropic's OAuth profile (Claude seat auth) and token (Claude Code
+#: credential refresh) endpoints, which the gateway reaches at the root.
 _ENDPOINTS = (
     "/messages/count_tokens",
     "/chat/completions",
@@ -95,7 +103,13 @@ _ENDPOINTS = (
     "/embeddings",
     "/messages",
     "/models",
+    "/api/oauth/profile",
+    "/oauth/token",
 )
+
+#: Endpoint key for ``GET /v1/models/<id>``, the Claude-family verification
+#: probe. Kept apart from ``/models`` so a listing script never answers it.
+MODEL_BY_ID = "/models/{id}"
 
 
 def endpoint_for(path: str) -> str | None:
@@ -104,6 +118,9 @@ def endpoint_for(path: str) -> str | None:
     for suffix in _ENDPOINTS:
         if clean.endswith(suffix):
             return suffix
+    head, _, tail = clean.rpartition("/models/")
+    if head.endswith("/v1") and tail and "/" not in tail:
+        return MODEL_BY_ID
     return None
 
 
@@ -222,6 +239,10 @@ def _make_handler(upstream: GoldenUpstream) -> type[BaseHTTPRequestHandler]:
                 self.wfile.write(payload)
                 self.wfile.write(b"\r\n")
                 self.wfile.flush()
+            if reply.truncate:
+                # No terminating chunk: the socket closes mid-body.
+                self.close_connection = True
+                return
             self.wfile.write(b"0\r\n\r\n")
             self.wfile.flush()
 

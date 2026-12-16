@@ -1,0 +1,81 @@
+{
+  "id": "gf.anthropic.trusted_denial_429",
+  "matrix_rows": [
+    "A5",
+    "G2"
+  ],
+  "description": "Synthetic. A trusted upstream's subject over its per-subject budget gets the 429 contract its proxies understand: billing_error, retry-after and x-should-retry false, with no origin field.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/claude-api",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "key": {
+      "trusted_upstream": {
+        "per_subject_budget": {
+          "period": "monthly",
+          "hard_limit_usd": 1e-06
+        }
+      }
+    },
+    "observe": [
+      "gateway_subject"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>",
+      "x-claude-gateway-user-email": "dev@corp.example",
+      "x-claude-gateway-user-id": "golden-sub-1"
+    },
+    "body": {
+      "model": "golden/claude-api",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "<seconds-until-period-reset>",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "billing_error",
+        "message": "Preloop budget exceeded for dev@corp.example: gateway_subject monthly hard limit of $0.00 reached (current spend $0.00, projected $0.00)"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "gateway_subject": [
+      {
+        "external_subject": "golden-sub-1",
+        "email": "dev@corp.example",
+        "api_key_id": "<uuid:1>",
+        "linked_user": false
+      }
+    ]
+  }
+}

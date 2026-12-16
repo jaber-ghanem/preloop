@@ -5,122 +5,6 @@
 # here with a reason and the follow-up task that will record it. Entries are
 # removed as fixtures land; the list must never grow.
 
-[pending."gf.anthropic.count_tokens.denied"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.count_tokens.estimate"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.count_tokens.estimated"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.count_tokens.forwarded"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.count_tokens.upstream"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.errors"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.headers"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.headers"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.json"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.nonstream.passthrough"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.nonstream.transcode"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.passthrough"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.stream"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.stream.error"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.stream.passthrough"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.messages.stream.transcode"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.models.list"]
-reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.seat_stream"]
-reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint."
-follow_up = "T3.5"
-
-[pending."gf.anthropic.trusted_denial_429"]
-reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.bearer"]
-reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.idp_fail_closed"]
-reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.idp_rejected"]
-reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.idp_valid"]
-reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.missing_version"]
-reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.seat_rejected"]
-reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint; no fake exists yet."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.seat_valid"]
-reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint; no fake exists yet."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.trusted_secret_wrong"]
-reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.trusted_valid"]
-reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
-follow_up = "T3.5"
-
-[pending."gf.auth.anthropic.x_api_key"]
-reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
-follow_up = "T3.5"
-
 [pending."gf.auth.credentials.azure_entra"]
 reason = "Azure Entra credentials dispatch to an Azure-shaped upstream that the loopback does not speak yet; recorded with the Azure adapter."
 follow_up = "T3.3"
@@ -128,10 +12,6 @@ follow_up = "T3.3"
 [pending."gf.auth.credentials.bedrock"]
 reason = "Bedrock ambient/bearer credentials dispatch to a Bedrock-shaped upstream that the loopback does not speak yet; recorded with the Bedrock adapter."
 follow_up = "T3.3"
-
-[pending."gf.auth.credentials.oauth_refresh"]
-reason = "Claude Code OAuth refresh posts to the hard-coded ANTHROPIC_CLAUDE_CODE_TOKEN_URL (services/secret_service.py:81), which the loopback cannot stand in for without a configurable endpoint."
-follow_up = "T3.5"
 
 [pending."gf.auth.gemini.header"]
 reason = "Gemini auth variants not yet recorded."
@@ -597,14 +477,6 @@ follow_up = "T2.3"
 reason = "Shared ASGI error envelopes and CORS not yet recorded."
 follow_up = "T2.3"
 
-[pending."gf.models.anthropic.seat_filtered"]
-reason = "Seat-token listing fetches the hard-coded Claude OAuth PROFILE_URL (services/claude_profile.py:11), which the loopback cannot stand in for without a configurable endpoint."
-follow_up = "T3.5"
-
-[pending."gf.models.claude_autoreg.rejected"]
-reason = "The Claude-family verification probe is hard-coded to https://api.anthropic.com/v1/models/{id} (services/openai_gateway.py _probe_anthropic_model_identifier), so the loopback cannot answer it with a rejection."
-follow_up = "T3.5"
-
 [pending."gf.models.codex.autoreg_disabled"]
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
 follow_up = "T3.8"
@@ -860,18 +732,6 @@ follow_up = "T3.3"
 [pending."gf.provider.alibaba.thinking"]
 reason = "Alibaba Model Studio controls not yet recorded."
 follow_up = "T3.3"
-
-[pending."gf.provider.anthropic.passthrough_error"]
-reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
-follow_up = "T3.1"
-
-[pending."gf.provider.anthropic.passthrough_json"]
-reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
-follow_up = "T3.1"
-
-[pending."gf.provider.anthropic.passthrough_stream"]
-reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
-follow_up = "T3.1"
 
 [pending."gf.provider.azure.entra"]
 reason = "Azure OpenAI and Entra credential paths not yet recorded."

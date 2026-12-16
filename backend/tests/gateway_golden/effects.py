@@ -22,8 +22,11 @@ from sqlalchemy.orm import Session
 from preloop.models.crud import (
     crud_ai_model,
     crud_api_usage,
+    crud_audit_log,
+    crud_gateway_subject,
     crud_managed_agent_ai_model_binding,
     crud_runtime_session,
+    crud_secret_reference,
 )
 
 from .corpus import API_USAGE_FIELDS, API_USAGE_META_KEYS, RUNTIME_SESSION_FIELDS
@@ -126,6 +129,47 @@ def project_model_binding(row: Any) -> dict[str, Any]:
     }
 
 
+def project_gateway_subject(row: Any) -> dict[str, Any]:
+    """Project one ``GatewaySubject`` onto the identity contract (matrix A3-A5).
+
+    Trusted upstreams, Claude seats and IdP tokens all resolve a subject
+    instead of a Preloop user; which key it hangs off and whether it linked
+    to an existing member is the whole of what the gateway decided.
+    """
+    return {
+        "external_subject": row.external_subject,
+        "email": row.email,
+        "api_key_id": str(row.api_key_id),
+        "linked_user": row.linked_user_id is not None,
+    }
+
+
+def project_audit_entry(row: Any) -> dict[str, Any]:
+    """Project one audit row onto what an auth refusal must leave behind."""
+    details = getattr(row, "details", None) or {}
+    return {
+        "action": row.action,
+        "status": row.status,
+        "error_type": details.get("error_type"),
+    }
+
+
+def project_model_secret(row: Any) -> dict[str, Any]:
+    """Project a model's ``SecretReference`` without its material.
+
+    A credential refresh is invisible on the wire except for the new bearer;
+    the version bump and rotation stamp are the durable proof.
+    """
+    meta = getattr(row, "meta_data", None) or {}
+    return {
+        "secret_kind": row.secret_kind,
+        "status": row.status,
+        "version": row.version,
+        "rotated": row.rotated_at is not None,
+        "credential_type": meta.get("credential_type"),
+    }
+
+
 def collect(
     db: Session, account_id: UUID, *, observe: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -135,9 +179,10 @@ def collect(
         db: The session owning the test transaction.
         account_id: Account whose rows to project.
         observe: Opt-in extra projections. ``ai_model: True`` adds the
-            account's model rows; ``agent_ids`` adds those agents' bindings.
-            Both are keyed separately so fixtures that do not ask for them
-            are unchanged.
+            account's model rows; ``agent_ids`` adds those agents' bindings;
+            ``gateway_subject``, ``audit_log`` and ``model_secret`` add those
+            projections. Each is keyed separately so fixtures that do not
+            ask for it are unchanged.
 
     Returns:
         A mapping with ``api_usage`` and ``runtime_session`` lists, each
@@ -174,4 +219,31 @@ def collect(
                 key=lambda b: (b.config_key or "", b.gateway_alias or ""),
             )
         ]
+    if observe.get("gateway_subject"):
+        subjects = crud_gateway_subject.list_for_account(db, account_id=account_id)
+        effects["gateway_subject"] = sorted(
+            (project_gateway_subject(r) for r in subjects),
+            key=lambda s: s["external_subject"],
+        )
+    if observe.get("audit_log"):
+        entries = crud_audit_log.get_by_account(
+            db, account_id=account_id, limit=_ROW_LIMIT
+        )
+        effects["audit_log"] = [
+            project_audit_entry(r)
+            for r in sorted(entries, key=lambda r: (r.timestamp, r.action))
+        ]
+    if observe.get("model_secret"):
+        secrets = []
+        for model in crud_ai_model.get_by_account(db, account_id=account_id):
+            if model.credentials_secret_id is None:
+                continue
+            secret = crud_secret_reference.get_for_account(
+                db,
+                secret_id=str(model.credentials_secret_id),
+                account_id=str(account_id),
+            )
+            if secret is not None:
+                secrets.append(project_model_secret(secret))
+        effects["model_secret"] = secrets
     return effects

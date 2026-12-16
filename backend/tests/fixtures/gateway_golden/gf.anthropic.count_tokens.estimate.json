@@ -1,0 +1,52 @@
+{
+  "id": "gf.anthropic.count_tokens.estimate",
+  "matrix_rows": [
+    "R6"
+  ],
+  "description": "Synthetic. A non-Anthropic model has nowhere to forward to: the gateway answers {input_tokens} from its local estimate and calls no upstream.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages/count_tokens",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "input_tokens": 3
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

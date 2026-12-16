@@ -5,7 +5,7 @@
     "R1"
   ],
   "description": "Synthetic. A plain runtime key lists only gateway-enabled models it may invoke: the disabled row and the subscription-OAuth row are both filtered out. No usage row.",
-  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

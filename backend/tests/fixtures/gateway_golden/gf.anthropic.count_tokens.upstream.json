@@ -1,0 +1,89 @@
+{
+  "id": "gf.anthropic.count_tokens.upstream",
+  "matrix_rows": [
+    "R6",
+    "P10"
+  ],
+  "description": "Synthetic. A subscription model forwards count_tokens upstream with the same bearer and OAuth beta flag as the passthrough, and relays the count. No usage row and no budget charge.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-fable-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-fable-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "credential": "claude_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages/count_tokens",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "anthropic/claude-fable-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/messages/count_tokens",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "anthropic-version": "2023-06-01",
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "claude-fable-5",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "input_tokens": 42
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

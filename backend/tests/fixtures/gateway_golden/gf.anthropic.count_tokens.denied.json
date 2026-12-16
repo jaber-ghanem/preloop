@@ -1,0 +1,62 @@
+{
+  "id": "gf.anthropic.count_tokens.denied",
+  "matrix_rows": [
+    "R6",
+    "M6"
+  ],
+  "description": "Synthetic. count_tokens still enforces allowlists: the key may only use another model, so the Anthropic client gets the 400 invalid_request_error remap and nothing is forwarded.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/claude-api",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "key": {
+      "allowed_models": [
+        "golden/other"
+      ]
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages/count_tokens",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "golden/claude-api",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "Model 'golden/claude-api' is not in this agent's allowed models (golden/other). Edit the agent's governance in the Preloop console or pick an allowed model, then run `preloop agents refresh` to update the local model pins."
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "gf.auth.anthropic.missing_version",
+  "matrix_rows": [
+    "A2"
+  ],
+  "description": "Synthetic. No anthropic-version header: 400 invalid_request_error before authentication runs.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/claude-api",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "golden/claude-api",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "Missing anthropic-version header"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

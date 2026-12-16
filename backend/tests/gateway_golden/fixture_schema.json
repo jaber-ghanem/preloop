@@ -42,7 +42,7 @@
         "principal": { "type": ["object", "null"] },
         "point_at_upstream": { "type": "boolean" },
         "extra_meta": { "type": "object" },
-        "credential": { "enum": ["api_key", "claude_oauth"] },
+        "credential": { "enum": ["api_key", "claude_oauth", "claude_oauth_expired"] },
         "models": { "type": "array", "items": { "type": "object" } },
         "agents": { "type": "array", "items": { "type": "object" } },
         "bindings": { "type": "array", "items": { "type": "object" } },
@@ -50,14 +50,39 @@
         "owner_flow_use": { "type": "array", "items": { "type": "string" } },
         "runtime_session": { "type": "object" },
         "key": { "type": "object" },
-        "bearer": { "enum": ["runtime_key", "oauth_mcp", "paired_chat"] },
+        "bearer": {
+          "enum": ["runtime_key", "oauth_mcp", "paired_chat", "seat", "idp"]
+        },
         "oauth_mcp": { "type": "object" },
         "paired_chat": { "type": "object" },
         "marker": { "enum": ["valid", "forged"] },
+        "claude_org": {
+          "type": "object",
+          "required": ["organization_uuid"],
+          "properties": { "organization_uuid": { "type": "string" } },
+          "additionalProperties": false
+        },
+        "idp": {
+          "type": "object",
+          "properties": {
+            "token": { "enum": ["valid", "wrong_audience", "foreign_key"] },
+            "issuer_down": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "anthropic_hosts": { "enum": ["loopback"] },
         "settings": { "type": "object" },
         "observe": {
           "type": "array",
-          "items": { "enum": ["ai_model", "model_binding"] }
+          "items": {
+            "enum": [
+              "ai_model",
+              "model_binding",
+              "gateway_subject",
+              "audit_log",
+              "model_secret"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -135,6 +160,21 @@
           "description": "Present only when seed.observe asks for it."
         },
         "model_binding": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Present only when seed.observe asks for it."
+        },
+        "gateway_subject": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Present only when seed.observe asks for it."
+        },
+        "audit_log": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Present only when seed.observe asks for it."
+        },
+        "model_secret": {
           "type": "array",
           "items": { "type": "object" },
           "description": "Present only when seed.observe asks for it."

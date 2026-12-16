@@ -39,7 +39,12 @@ HEADER_ALLOWLIST = frozenset(
         "x-codex-turn-state",
         "x-should-retry",
         "retry-after",
+        "www-authenticate",
         "access-control-expose-headers",
+        # Anthropic's unified rate-limit telemetry, relayed to Anthropic
+        # clients on success and error (matrix R5, G9). A family, not a list:
+        # the gateway relays every header with this prefix.
+        "anthropic-ratelimit-unified-*",
     }
 )
 
@@ -49,8 +54,10 @@ REQUEST_HEADER_ALLOWLIST = frozenset(
     {
         "authorization",
         "content-type",
-        "anthropic-version",
-        "anthropic-beta",
+        # Every ``anthropic-*`` header: version and beta, the passthrough's
+        # ``anthropic-client-platform``, and the extra client headers the
+        # gateway forwards verbatim (matrix A2, P10).
+        "anthropic-*",
         "x-api-key",
         "x-goog-api-key",
         "x-preloop-session-id",
@@ -117,6 +124,16 @@ API_USAGE_META_KEYS = (
     "gateway_attempt",
     "pricing_available",
     "gateway_provider",
+    # Anthropic-route attribution (matrix A2-A5): who the request came from
+    # and through which credential path. Only that route writes them.
+    "gateway_source",
+    "client",
+    "client_request_id",
+    "auth_method",
+    "gateway_subject_id",
+    "gateway_subject_email",
+    "idp_provider_id",
+    "claude_org_connection_id",
 )
 
 #: ``RuntimeSession`` columns that form the session-identity contract (S3).
@@ -249,7 +266,8 @@ def filter_headers(
 
     Args:
         headers: Any mapping of header name to value.
-        allowlist: Which header names to keep.
+        allowlist: Which header names to keep. An entry ending in ``*``
+            keeps every header with that prefix.
 
     Returns:
         The retained headers.
@@ -258,6 +276,14 @@ def filter_headers(
     kept = {
         str(name).lower(): str(value)
         for name, value in items
-        if str(name).lower() in allowlist
+        if _allowed(str(name).lower(), allowlist)
     }
     return dict(sorted(kept.items()))
+
+
+def _allowed(name: str, allowlist: frozenset[str]) -> bool:
+    if name in allowlist:
+        return True
+    return any(
+        entry.endswith("*") and name.startswith(entry[:-1]) for entry in allowlist
+    )

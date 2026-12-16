@@ -1,0 +1,114 @@
+{
+  "id": "gf.models.claude_autoreg.rejected",
+  "matrix_rows": [
+    "M7"
+  ],
+  "description": "Synthetic. Autoregistration with upstream verification on: Anthropic's models endpoint answers 404 for the unknown claude-* identifier, so no sibling row or binding is created.",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-fable-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-fable-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "credential": "claude_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    },
+    "anthropic_hosts": "loopback",
+    "settings": {
+      "model_gateway_claude_family_autoregister_verify_upstream": true
+    },
+    "observe": [
+      "ai_model",
+      "model_binding"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "anthropic/claude-sonnet-4-9",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/v1/models/claude-sonnet-4-9",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "anthropic-version": "2023-06-01",
+          "authorization": "Bearer <credential:model_oauth_access>"
+        },
+        "body": null
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "not_found_error",
+        "message": "Requested model not found"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "ai_model": [
+      {
+        "model_alias": "anthropic/claude-fable-5",
+        "provider_name": "anthropic",
+        "model_identifier": "claude-fable-5",
+        "gateway_enabled": true,
+        "credentials_secret_id": "<uuid:1>",
+        "managed_by": null,
+        "upstream_verification": null
+      }
+    ],
+    "model_binding": [
+      {
+        "managed_agent_id": "<uuid:2>",
+        "ai_model_id": "<uuid:3>",
+        "config_key": "primary",
+        "gateway_alias": "anthropic/claude-fable-5",
+        "binding_type": "configured",
+        "is_primary": true,
+        "status": "gateway_ready"
+      }
+    ]
+  }
+}

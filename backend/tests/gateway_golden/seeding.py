@@ -32,7 +32,13 @@ from preloop.models.crud import (
 )
 from preloop.services.secret_service import ANTHROPIC_CLAUDE_CODE_OAUTH_CREDENTIAL_TYPE
 
-from .recorder import BEARER_PLACEHOLDER, MARKER_PLACEHOLDER, TOKEN_PLACEHOLDER
+from .recorder import (
+    BEARER_PLACEHOLDER,
+    CLAUDE_ORG_PLACEHOLDER,
+    MARKER_PLACEHOLDER,
+    TOKEN_PLACEHOLDER,
+    UPSTREAM_SECRET_PLACEHOLDER,
+)
 
 #: Alias used by fixtures that do not care which alias they resolve through.
 DEFAULT_ALIAS = "golden/openai-chat"
@@ -155,6 +161,20 @@ OAUTH_MCP_TOKEN = "golden-oauth-mcp-token"
 #: A managed agent id that names no row, for the missing-agent rejection.
 MISSING_AGENT_ID = "00000000-0000-4000-8000-00000000dead"
 
+#: Refresh token of the ``claude_oauth_expired`` credential, and what the
+#: loopback token endpoint rotates it to. Cases script the token endpoint
+#: with these values; ``seed_case`` masks all three out of the fixture.
+MODEL_OAUTH_REFRESH = "golden-oauth-refresh"
+MODEL_OAUTH_REFRESHED_ACCESS = "golden-oauth-access-refreshed"
+MODEL_OAUTH_ROTATED_REFRESH = "golden-oauth-refresh-rotated"
+
+#: The trusted upstream's shared secret (``x-preloop-upstream-secret``).
+UPSTREAM_SECRET = "golden-upstream-secret-0123456789"
+
+#: A Claude subscription (seat) OAuth token, shaped like the real prefix so
+#: the gateway treats it as a seat candidate.
+SEAT_TOKEN = "sk-ant-oat01-golden-seat-token"
+
 
 @dataclass
 class SeededCase:
@@ -207,6 +227,8 @@ def seed_case(
     account_id = user.account_id
     upstream_root = upstream_base_url.rsplit("/v1", 1)[0]
     literals: dict[str, str] = {upstream_root: "<upstream-root>"}
+    if seed.anthropic_hosts is not None:
+        _point_anthropic_hosts(seed.anthropic_hosts, upstream_root, monkeypatch)
 
     primary = {
         "alias": seed.alias,
@@ -285,24 +307,58 @@ def seed_case(
         runtime_session=runtime_session,
     )
 
+    substitutions: dict[str, str] = {}
+    secrets = [runtime_token, MODEL_API_KEY, MODEL_OAUTH_ACCESS]
+    if seed.claude_org is not None:
+        header, binding_token = _seed_claude_org(db, user, seed.claude_org)
+        substitutions[CLAUDE_ORG_PLACEHOLDER] = header
+        secrets += [header, binding_token]
+    idp_token = None
+    if seed.idp is not None:
+        idp_token = _seed_idp(db, _api_key, seed.idp, monkeypatch)
+
     bearer = runtime_token
     if seed.bearer == "oauth_mcp":
         bearer = _seed_oauth_mcp_token(db, user, seed.oauth_mcp or {})
     elif seed.bearer == "paired_chat":
         bearer = _paired_chat_token(user, seed.paired_chat or {})
+    elif seed.bearer == "seat":
+        assert seed.claude_org is not None, "a seat bearer needs seed.claude_org"
+        bearer = SEAT_TOKEN
+    elif seed.bearer == "idp":
+        assert idp_token is not None, "an IdP bearer needs seed.idp"
+        bearer = idp_token
     elif seed.bearer != "runtime_key":
         raise ValueError(f"unknown bearer kind {seed.bearer!r}")
 
-    substitutions = {
-        BEARER_PLACEHOLDER: f"Bearer {bearer}",
-        TOKEN_PLACEHOLDER: bearer,
-    }
+    substitutions.update(
+        {
+            BEARER_PLACEHOLDER: f"Bearer {bearer}",
+            TOKEN_PLACEHOLDER: bearer,
+        }
+    )
     credentials = {
         MODEL_API_KEY: "<credential:model_api_key>",
         MODEL_OAUTH_ACCESS: "<credential:model_oauth_access>",
         bearer: "<credential:gateway_bearer>",
     }
-    secrets = [bearer, runtime_token, MODEL_API_KEY, MODEL_OAUTH_ACCESS]
+    secrets.append(bearer)
+    if seed.credential == "claude_oauth_expired" or any(
+        spec.get("credential") == "claude_oauth_expired" for spec in seed.models
+    ):
+        # The refresh exchange carries these in the upstream request and
+        # response bodies, not only in headers, so they are literals.
+        refreshed = {
+            MODEL_OAUTH_REFRESH: "<credential:model_oauth_refresh>",
+            MODEL_OAUTH_REFRESHED_ACCESS: "<credential:model_oauth_refreshed>",
+            MODEL_OAUTH_ROTATED_REFRESH: "<credential:model_oauth_rotated>",
+        }
+        credentials.update(refreshed)
+        literals.update(refreshed)
+        secrets += list(refreshed)
+    if (seed.key.get("trusted_upstream") or {}).get("secret"):
+        substitutions[UPSTREAM_SECRET_PLACEHOLDER] = UPSTREAM_SECRET
+        secrets.append(UPSTREAM_SECRET)
     if seed.marker is not None:
         assert flow is not None and execution is not None, "marker needs a flow"
         marker = _execution_marker(account_id, flow, execution, forged=seed.marker)
@@ -311,10 +367,13 @@ def seed_case(
         secrets.append(marker)
 
     observe: dict[str, Any] = {}
-    if "ai_model" in seed.observe:
-        observe["ai_model"] = True
-    if "model_binding" in seed.observe:
-        observe["agent_ids"] = [str(agent.id) for agent in agents.values()]
+    for name in seed.observe:
+        if name == "model_binding":
+            observe["agent_ids"] = [str(agent.id) for agent in agents.values()]
+        elif name in {"ai_model", "gateway_subject", "audit_log", "model_secret"}:
+            observe[name] = True
+        else:
+            raise ValueError(f"unknown observation {name!r}")
     db.flush()
     return SeededCase(
         substitutions=substitutions,
@@ -332,10 +391,18 @@ def _seed_model(
     upstream_base_url: str,
     upstream_root: str,
 ) -> Any:
-    """Create one model from a seed mapping."""
+    """Create one model from a seed mapping.
+
+    Anthropic models are pointed at the upstream root rather than the
+    ``/v1`` base: the subscription passthrough appends ``/v1/messages`` to
+    the endpoint, and litellm's Anthropic route does the same unless the base
+    already ends in it.
+    """
     credential = spec.get("credential", "api_key")
     point = spec.get("point_at_upstream", True)
     alias = spec["alias"]
+    provider = spec.get("provider_name", "openai")
+    endpoint = upstream_root if provider == "anthropic" else upstream_base_url
     gateway: dict[str, Any] = {"enabled": True, "provider_adapter": "preloop"}
     if alias:
         gateway["model_alias"] = alias
@@ -346,17 +413,28 @@ def _seed_model(
             db,
             account_id,
             alias=alias,
-            provider_name=spec.get("provider_name", "openai"),
+            provider_name=provider,
             model_identifier=spec.get("model_identifier", "gpt-4o-mini"),
-            api_endpoint=upstream_base_url if point else None,
+            api_endpoint=endpoint if point else None,
             gateway_meta=spec.get("gateway_meta"),
             extra_meta=spec.get("extra_meta"),
             api_key=MODEL_API_KEY,
             omit_alias=not alias,
         )
-    if credential == "claude_oauth":
-        # The subscription passthrough appends ``/v1/messages`` itself, so it
-        # is pointed at the upstream root rather than the ``/v1`` base.
+    if credential in {"claude_oauth", "claude_oauth_expired"}:
+        payload: dict[str, Any] = {
+            "access": MODEL_OAUTH_ACCESS,
+            "expires": _MODEL_OAUTH_EXPIRES_MS,
+        }
+        if credential == "claude_oauth_expired":
+            # ``refresh_owner: gateway`` makes the gateway refresh it; a login
+            # copied from a workstation is renewed there instead (503 wait).
+            payload = {
+                "access": MODEL_OAUTH_ACCESS,
+                "refresh": MODEL_OAUTH_REFRESH,
+                "expires": int(time.time() * 1000) - 60_000,
+                "refresh_owner": "gateway",
+            }
         return crud_ai_model.create_with_account(
             db=db,
             obj_in={
@@ -364,10 +442,7 @@ def _seed_model(
                 "provider_name": spec.get("provider_name", "anthropic"),
                 "model_identifier": spec["model_identifier"],
                 "credential_type": ANTHROPIC_CLAUDE_CODE_OAUTH_CREDENTIAL_TYPE,
-                "credential_payload": {
-                    "access": MODEL_OAUTH_ACCESS,
-                    "expires": _MODEL_OAUTH_EXPIRES_MS,
-                },
+                "credential_payload": payload,
                 "api_endpoint": upstream_root if point else None,
                 "meta_data": meta,
             },
@@ -475,9 +550,25 @@ def _seed_key(
         assert runtime_session is not None, "key pin needs seed.runtime_session"
         context["runtime_session_id"] = str(runtime_session.id)
 
+    scopes = spec.get("scopes")
+    trusted = spec.get("trusted_upstream")
+    if trusted is not None:
+        from preloop.services.gateway_upstream_identity import (
+            TRUSTED_UPSTREAM_SCOPE,
+            hash_upstream_secret,
+        )
+
+        scopes = [*(scopes or []), TRUSTED_UPSTREAM_SCOPE]
+        if trusted.get("secret"):
+            context["trusted_upstream_secret_hash"] = hash_upstream_secret(
+                UPSTREAM_SECRET
+            )
+        if trusted.get("per_subject_budget"):
+            context["per_subject_budget"] = dict(trusted["per_subject_budget"])
+
     kwargs: dict[str, Any] = {
         "name": "Golden corpus runtime token",
-        "scopes": spec.get("scopes"),
+        "scopes": scopes,
         "context_data": context,
         "restricted_runtime": bool(spec.get("restricted_runtime")),
     }
@@ -522,6 +613,106 @@ def _seed_key(
             },
         )
     return api_key, token
+
+
+def _point_anthropic_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> None:
+    """Point every fixed Anthropic URL the gateway calls at the loopback.
+
+    They are module constants rather than settings, read at call time: the
+    subscription passthrough base (which the Claude-family probe and seat
+    traffic build on), the Claude Code token endpoint and the OAuth profile
+    endpoint.
+    """
+    if mode != "loopback":
+        raise ValueError(f"unknown anthropic_hosts mode {mode!r}")
+    from preloop.services import claude_profile, openai_gateway, secret_service
+
+    monkeypatch.setattr(
+        openai_gateway, "ANTHROPIC_OAUTH_PASSTHROUGH_BASE_URL", upstream_root
+    )
+    monkeypatch.setattr(
+        secret_service,
+        "ANTHROPIC_CLAUDE_CODE_TOKEN_URL",
+        f"{upstream_root}/v1/oauth/token",
+    )
+    monkeypatch.setattr(
+        claude_profile, "PROFILE_URL", f"{upstream_root}/api/oauth/profile"
+    )
+
+
+def _seed_claude_org(db: Session, user: Any, spec: dict[str, Any]) -> tuple[str, str]:
+    """Connect a Claude organization the way the admin API does.
+
+    Mirrors ``api/endpoints/claude_org_connections.py``: a binding key owned
+    by the account, carrying the organization UUID, and the connection row.
+    Profile lookups are cached per process, so the cache is cleared too.
+
+    Returns:
+        The signed connection header and the binding key's token.
+    """
+    from preloop.models.crud import crud_claude_org_connection
+    from preloop.services import gateway_claude_seat_auth as seat
+
+    organization = spec["organization_uuid"]
+    binding, binding_token = crud_api_key.create_runtime_key(
+        db,
+        name="Claude organization: Golden",
+        account_id=str(user.account_id),
+        user_id=str(user.id),
+        scopes=[],
+        context_data={"claude_organization_uuid": organization},
+    )
+    connection = crud_claude_org_connection.create_for_account(
+        db,
+        account_id=user.account_id,
+        api_key_id=binding.id,
+        fields={"name": "Golden", "claude_organization_uuid": organization},
+        commit=False,
+    )
+    seat.default_profile_cache.clear()
+    return seat.connection_header_value(connection.id), binding_token
+
+
+def _seed_idp(db: Session, api_key: Any, spec: dict[str, Any], monkeypatch: Any) -> str:
+    """Register a customer IdP bound to ``api_key`` and mint its JWT.
+
+    Discovery and JWKS come from the suite's in-process stub
+    (``tests/services/idp_test_keys.py``), installed as the verifier's
+    cache, so no network or TLS is involved and the signing key never
+    reaches a fixture: the token is a credential and is masked like one.
+    """
+    from preloop.models.crud import crud_gateway_identity_provider
+    from preloop.services import gateway_idp_auth
+    from preloop.services.gateway_idp_auth import JwksCache
+    from tests.services.idp_test_keys import (
+        AUDIENCE,
+        ISSUER,
+        OTHER_RSA_KEY,
+        StubIdp,
+        claims,
+        sign,
+    )
+
+    crud_gateway_identity_provider.create_for_account(
+        db,
+        account_id=api_key.account_id,
+        audiences=[AUDIENCE],
+        fields={"name": "Golden IdP", "issuer": ISSUER, "api_key_id": api_key.id},
+        commit=False,
+    )
+    monkeypatch.setattr(
+        gateway_idp_auth,
+        "default_jwks_cache",
+        JwksCache(fetcher=StubIdp(fail=bool(spec.get("issuer_down")))),
+    )
+    kind = spec.get("token", "valid")
+    if kind == "valid":
+        return sign(claims())
+    if kind == "wrong_audience":
+        return sign(claims(aud="some-other-client"))
+    if kind == "foreign_key":
+        return sign(claims(), key=OTHER_RSA_KEY)
+    raise ValueError(f"unknown IdP token kind {kind!r}")
 
 
 def _seed_oauth_mcp_token(db: Session, user: Any, spec: dict[str, Any]) -> str:

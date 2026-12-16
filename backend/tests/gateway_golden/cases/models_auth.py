@@ -26,19 +26,16 @@ from ..recorder import (
     SeedSpec,
 )
 from ..upstream import UpstreamReply, UpstreamScript
+from ._shared import ANTHROPIC_HEADERS as _ANTHROPIC_HEADERS
+from ._shared import MESSAGES_PATH as _MESSAGES_PATH
+from ._shared import messages_body as _messages
+from ._shared import script_messages as _script_messages
 from .openai import _CHAT_REPLY
 
 _CHAT_PATH = "/openai/v1/chat/completions"
-_MESSAGES_PATH = "/anthropic/v1/messages"
 
 _JSON_HEADERS = {
     "authorization": BEARER_PLACEHOLDER,
-    "content-type": "application/json",
-}
-
-_ANTHROPIC_HEADERS = {
-    "x-api-key": TOKEN_PLACEHOLDER,
-    "anthropic-version": "2023-06-01",
     "content-type": "application/json",
 }
 
@@ -56,39 +53,9 @@ def _chat(model: str) -> dict[str, Any]:
     return {"model": model, "messages": [{"role": "user", "content": "Say hello."}]}
 
 
-def _messages(model: str) -> dict[str, Any]:
-    return {
-        "model": model,
-        "max_tokens": 64,
-        "messages": [{"role": "user", "content": "Say hello."}],
-    }
-
-
-def _anthropic_reply(model: str) -> dict[str, Any]:
-    return {
-        "id": "msg_golden_1",
-        "type": "message",
-        "role": "assistant",
-        "model": model,
-        "content": [{"type": "text", "text": "Hello there."}],
-        "stop_reason": "end_turn",
-        "stop_sequence": None,
-        "usage": {"input_tokens": 11, "output_tokens": 9},
-    }
-
-
 def _script_chat() -> Any:
     def script(upstream: UpstreamScript) -> None:
         upstream.push("/chat/completions", UpstreamReply(status=200, body=_CHAT_REPLY))
-
-    return script
-
-
-def _script_messages(model: str) -> Any:
-    def script(upstream: UpstreamScript) -> None:
-        upstream.push(
-            "/messages", UpstreamReply(status=200, body=_anthropic_reply(model))
-        )
 
     return script
 
@@ -386,8 +353,9 @@ _AUTOREG_SEED: dict[str, Any] = {
     "agents": [{"name": "a", "agent_kind": "claude_code"}],
     "bindings": [{"agent": "a", "alias": _CLAUDE_ALIAS}],
     "key": {"agent": "a"},
-    # The verification probe is hard-coded to api.anthropic.com; with it off
-    # the sibling is created without an upstream_verification marker.
+    # Verification off: the sibling is created without an
+    # upstream_verification marker. gf.models.claude_autoreg.rejected turns
+    # it on against the loopback.
     "settings": {"model_gateway_claude_family_autoregister_verify_upstream": False},
     "observe": ["ai_model", "model_binding"],
 }

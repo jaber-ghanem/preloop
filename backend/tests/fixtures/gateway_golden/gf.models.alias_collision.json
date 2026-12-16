@@ -5,7 +5,7 @@
     "G2"
   ],
   "description": "Synthetic. 'shared-chat' suffix-matches two rows. The user-created row beats the onboarding import (managed_by), the request is served by it, and X-Preloop-Warning names both rows. The header exists only on /openai/v1.",
-  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "vendor-a/shared-chat",

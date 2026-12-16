@@ -7,6 +7,7 @@ This chapter records technical choices: FastAPI for the REST API, Python, Postgr
 Decisions that need a recorded status (Proposed, Accepted, Superseded) live as numbered records under `decisions/`:
 
 - [ADR 0001: API versioning before 1.0](decisions/0001-api-versioning.md) (Accepted)
+- [ADR 0002: Control-plane and accounting boundary for the Rust gateway](decisions/0002-gateway-rust-boundary.md) (Proposed)
 
 ## Why FastAPI for the REST API
 Preloop implements a RESTful HTTP API using FastAPI, which provides:

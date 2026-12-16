@@ -236,6 +236,7 @@ nav:
   - Models and providers:
       - Overview: guide/providers/index.md
       - Which gateway URL an agent calls: operations/model-gateway-url.md
+      - Gateway Rust migration baseline: operations/gateway-migration-baseline.md
       - Local and OpenAI-compatible models: guide/providers/local-models.md
       - OpenRouter: guide/providers/openrouter.md
       - Amazon Bedrock: guide/providers/bedrock.md
@@ -410,6 +411,7 @@ nav:
       - Technical decisions and ADRs:
           - Technical decisions: architecture/decisions.md
           - 'ADR 0001: API versioning': architecture/decisions/0001-api-versioning.md
+          - 'ADR 0002: Gateway Rust boundary': architecture/decisions/0002-gateway-rust-boundary.md
       - Agent Control: architecture/agent-control.md
       - Managed bundles: architecture/managed-bundles.md
       - Tool configuration and approvals: architecture/approvals.md
@@ -417,6 +419,10 @@ nav:
       - Flows: architecture/flows.md
       - Frontend: architecture/frontend.md
       - Model gateway: architecture/gateway.md
+      - Gateway Rust migration: architecture/gateway-migration/index.md
+      - Gateway migration matrix: architecture/gateway-migration/matrix.md
+      - Gateway golden wire corpus: architecture/gateway-migration/corpus.md
+      - Gateway Rust CI lane: architecture/gateway-migration/rust-ci.md
       - Subject-scoped governance: architecture/governance.md
       - Real-time communication: architecture/realtime.md
       - Security considerations: architecture/security.md

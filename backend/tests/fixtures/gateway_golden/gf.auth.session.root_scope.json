@@ -4,7 +4,7 @@
     "A1"
   ],
   "description": "Synthetic. A paired-chat user token is scoped to the one route it was minted for (POST /openai/v1/chat/completions); presented on /openai/v1/responses it is rejected with the shared 401.",
-  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

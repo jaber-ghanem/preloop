@@ -37,6 +37,20 @@ def _allow_loopback_upstream(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "model_endpoint_allowed_cidrs", "127.0.0.0/8,::1/128")
 
 
+@pytest.fixture(autouse=True)
+def _reset_responses_capability_cache() -> Iterator[None]:
+    """Forget remembered "no /responses here" probes on either side of a case.
+
+    Every case shares one loopback base URL, so a fallback case would
+    otherwise route the next case's native request straight to transcode.
+    """
+    from preloop.services.openai_responses_passthrough import reset_capability_cache
+
+    reset_capability_cache()
+    yield
+    reset_capability_cache()
+
+
 @pytest.fixture(scope="session")
 def revision() -> str:
     """Return the source revision to stamp onto recordings."""

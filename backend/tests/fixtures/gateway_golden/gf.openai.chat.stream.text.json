@@ -6,7 +6,7 @@
     "B12"
   ],
   "description": "Synthetic. Streaming chat completion. Without stream_options.include_usage the synthetic usage chunk is withheld from the client and [DONE] terminates the stream.",
-  "recorded_at_revision": "13376f29684f6d88f4ed3509894edd6b394bab67",
+  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

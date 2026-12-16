@@ -71,6 +71,19 @@
           "additionalProperties": false
         },
         "anthropic_hosts": { "enum": ["loopback"] },
+        "responses_absent": { "type": "boolean" },
+        "deepseek_hosts": { "enum": ["loopback"] },
+        "deepseek_reasoning": {
+          "type": "object",
+          "properties": {
+            "item_id": { "type": "string" },
+            "reasoning_content": { "type": "string" },
+            "call_ids": { "type": "array", "items": { "type": "string" } },
+            "assistant_text": { "type": "string" }
+          },
+          "required": ["item_id", "reasoning_content"],
+          "additionalProperties": false
+        },
         "settings": { "type": "object" },
         "observe": {
           "type": "array",

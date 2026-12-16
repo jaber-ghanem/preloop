@@ -100,6 +100,7 @@ session id that must match the response header.
 | `<upstream-root>` | The same URL without `/v1`, where Anthropic-shaped upstreams are seeded |
 | `<credential:…>` | Credential material the gateway forwarded upstream |
 | `<utc-date>` | The calendar day in a gateway subject's fallback session id (`…:gw:<subject>:<day>`) |
+| `<fernet:N>` | Fernet ciphertext (`gAAAAA…`), such as a DeepSeek reasoning item's `encrypted_content`: a random IV and a timestamp make every encryption distinct |
 | `<seconds-until-period-reset>` | A `retry-after` over 60 seconds: a budget-period countdown from the wall clock. Shorter values are provider or back-off hints and stay exact |
 
 Timestamp and duration detection is key-driven, not value-driven, so token
@@ -133,6 +134,9 @@ that doesn't use it:
 | `claude_org` | A connected Claude organization and its binding key; the signed connection header is sent as `<header:claude_org>` |
 | `idp` | A customer IdP bound to the request key, and which JWT to present (`valid`, `wrong_audience`, `foreign_key`), optionally with the issuer unreachable. Discovery and JWKS come from the suite's in-process stub |
 | `anthropic_hosts` | `loopback` points every fixed Anthropic URL at the upstream root (see below) |
+| `deepseek_hosts` | `loopback` adds the loopback host to the hosts treated as DeepSeek's own API, which gate `reasoning_effort` forwarding and the JSON-mode-only `response_format` downgrade |
+| `responses_absent` | Before the request, remember that the primary model's base URL has no `/responses` endpoint, as an earlier 404/405/501 would have (the 15-minute absence cache) |
+| `deepseek_reasoning` | An encrypted reasoning item minted for the primary DeepSeek model, as the gateway returned it on an earlier turn. It is bound to the account and model row, so it is minted at seed time and sent as `<reasoning:deepseek>` inside the request body |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
 | `observe` | Extra `db_effects` projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type) and `model_secret` (version, status, rotation; never the value) |
@@ -152,6 +156,13 @@ the fixture's statement that those hosts are the fake. A Rust reader must
 honor it by pointing its own configuration at the upstream root, so these
 hosts have to be configurable in the Rust gateway (T2.2). Python reads them
 as module constants at call time, so its harness monkeypatches them.
+`deepseek_hosts` is the same statement for DeepSeek's host gates
+(`openai_gateway._DEEPSEEK_EFFORT_HOSTS`, `_JSON_OBJECT_ONLY_HOSTS`), which
+must be configurable too (T3.4).
+
+Every case shares one loopback base URL, so the Responses absence cache is
+reset before and after each case. Without that, a fallback case would send
+the next case's native request straight to the transcode.
 
 The loopback serves the endpoints these hosts expose (`/api/oauth/profile`,
 `/v1/oauth/token`, `/v1/models/{id}`) next to the provider ones. A scripted
@@ -163,7 +174,9 @@ success.
 Header allowlist entries ending in `*` are prefixes. The response list keeps
 `anthropic-ratelimit-unified-*`. The upstream request list keeps every
 `anthropic-*` header, because forwarding unknown client `anthropic-*` headers
-verbatim is contract (matrix `A2`, `P10`).
+verbatim is contract (matrix `A2`, `P10`). `accept` is not kept: litellm
+sends it on every chat call, so adding it would rewrite every older fixture
+for a header the native passthrough sets from `stream` alone.
 
 ### No credential material, ever
 
@@ -183,12 +196,17 @@ trusted-upstream secret, the Claude org header and any execution marker. `gf.aut
 path where leaking a credential is most tempting, but the rule applies to
 every fixture.
 
+A DeepSeek reasoning item's plaintext is not on that list. The gateway
+restores it into the upstream request, so litellm's DEBUG request dump logs
+it like any prompt. The client only ever sees `<fernet:N>`.
+
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **86** are recorded: the OpenAI
-vertical slice from T0.3a (12), and two T0.3b slices. Slice 1 is model
+The matrix reserves **352** `gf.*` ids. **109** are recorded: the OpenAI
+vertical slice from T0.3a (12), and three T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
-family and its auth chain (35). The other 266 are deferred.
+family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
+reasoning (23). The other 243 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -202,7 +220,7 @@ matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "352 reserved, 86 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 109 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
@@ -212,12 +230,11 @@ recording, and the backlog only moves one way. The deferrals group as:
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
 | T3.3 | 27 | Remaining provider adapters (OpenRouter, Bedrock, Azure, Alibaba), including the Azure Entra and Bedrock credential ids |
 | T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
-| T3.2 | 20 | Responses transcode and native passthrough branches |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T3.6 | 18 | Gemini translation family |
 | T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 50 | See `pending.toml` |
+| others | 47 | See `pending.toml` |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and

@@ -45,6 +45,10 @@ UPSTREAM_SECRET_PLACEHOLDER = "<secret:upstream>"
 #: Stand-in for the signed ``X-Preloop-Claude-Org`` connection header.
 CLAUDE_ORG_PLACEHOLDER = "<header:claude_org>"
 
+#: Stand-in, inside a request body, for the ``encrypted_content`` of a
+#: DeepSeek reasoning item the gateway minted on an earlier turn.
+REASONING_PLACEHOLDER = "<reasoning:deepseek>"
+
 
 def recording_enabled() -> bool:
     """Return whether fixtures should be (re)written this run."""
@@ -116,6 +120,17 @@ class SeedSpec:
         anthropic_hosts: ``loopback`` points every fixed Anthropic URL (the
             subscription passthrough base, the Claude-family probe, the OAuth
             profile and token endpoints) at the upstream root.
+        responses_absent: Remember, before the request, that the primary
+            model's base URL has no ``/responses`` endpoint, as an earlier
+            404/405/501 would have.
+        deepseek_hosts: ``loopback`` adds the loopback host to the hosts the
+            gateway treats as DeepSeek's own API (``reasoning_effort``
+            forwarding, JSON-mode-only ``response_format``).
+        deepseek_reasoning: ``{"item_id", "reasoning_content", "call_ids",
+            "assistant_text"}``: an encrypted reasoning item minted for the
+            primary model, as the gateway would have returned it on a
+            previous turn. Its ``encrypted_content`` is substituted for
+            ``<reasoning:deepseek>`` in the request body.
         settings: ``preloop.config.settings`` overrides for the request.
         observe: Extra side-effect tables to project: ``ai_model``,
             ``model_binding``, ``gateway_subject``, ``audit_log``,
@@ -144,6 +159,9 @@ class SeedSpec:
     claude_org: dict[str, Any] | None = None
     idp: dict[str, Any] | None = None
     anthropic_hosts: str | None = None
+    responses_absent: bool = False
+    deepseek_hosts: str | None = None
+    deepseek_reasoning: dict[str, Any] | None = None
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
 
@@ -187,6 +205,9 @@ _OPTIONAL_SEED_FIELDS = (
     "claude_org",
     "idp",
     "anthropic_hosts",
+    "responses_absent",
+    "deepseek_hosts",
+    "deepseek_reasoning",
     "settings",
     "observe",
 )
@@ -259,6 +280,18 @@ def materialize_headers(
     return materialized
 
 
+def materialize_body(body: Any, substitutions: dict[str, str]) -> Any:
+    """Replace placeholders inside a JSON request body for sending."""
+    if isinstance(body, dict):
+        return {k: materialize_body(v, substitutions) for k, v in body.items()}
+    if isinstance(body, list):
+        return [materialize_body(item, substitutions) for item in body]
+    if isinstance(body, str):
+        for placeholder, live in substitutions.items():
+            body = body.replace(placeholder, live)
+    return body
+
+
 def record_case(
     case: FixtureCase,
     *,
@@ -294,7 +327,8 @@ def record_case(
         The recorded fixture, fully normalized.
     """
     sent_headers = materialize_headers(case.request.headers, substitutions)
-    status, headers, body_bytes = _issue(client, case.request, sent_headers)
+    sent_body = materialize_body(case.request.body, substitutions)
+    status, headers, body_bytes = _issue(client, case.request, sent_headers, sent_body)
 
     normalizer = Normalizer(upstream_base_url=upstream.base_url, literals=literals)
     gateway_response: dict[str, Any] = {
@@ -327,7 +361,7 @@ def record_case(
 
 
 def _issue(
-    client: TestClient, request: RequestSpec, headers: dict[str, str]
+    client: TestClient, request: RequestSpec, headers: dict[str, str], body: Any
 ) -> tuple[int, Any, bytes]:
     """Send the request, returning status, headers and the raw body."""
     if request.stream:
@@ -335,15 +369,13 @@ def _issue(
             request.method,
             request.path,
             headers=headers,
-            json=request.body,
+            json=body,
         ) as response:
             # Read raw bytes rather than ``.text`` so blank-line framing,
             # ``event:`` names and the terminal frame all survive.
             chunks = list(response.iter_bytes())
             return response.status_code, response.headers, b"".join(chunks)
-    response = client.request(
-        request.method, request.path, headers=headers, json=request.body
-    )
+    response = client.request(request.method, request.path, headers=headers, json=body)
     return response.status_code, response.headers, response.content
 
 

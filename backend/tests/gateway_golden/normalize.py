@@ -91,6 +91,11 @@ _GENERATED_ID_RE = re.compile(
     r"\b(?:chatcmpl[-_]|resp_|msg_|fc_|rs_|call_|ws_|req_|gw_)[A-Za-z0-9_-]+\b"
 )
 
+#: Fernet tokens (``preloop.utils.encryption``): a random IV and a timestamp
+#: make every encryption distinct, so ciphertext such as a DeepSeek reasoning
+#: item's ``encrypted_content`` can only be pinned by its presence.
+_FERNET_RE = re.compile(r"\bgAAAAA[A-Za-z0-9_-]+=*")
+
 
 class Normalizer:
     """Assigns stable ordinal placeholders to run-varying values.
@@ -176,6 +181,7 @@ class Normalizer:
         for literal, placeholder in self._literals:
             if literal in text:
                 text = text.replace(literal, placeholder)
+        text = _FERNET_RE.sub(lambda m: self.placeholder("fernet", m.group(0)), text)
         text = _SUBJECT_DAY_RE.sub(r"\1<utc-date>", text)
         text = _ISO_RE.sub("<ts>", text)
         text = _UUID_RE.sub(lambda m: self.placeholder("uuid", m.group(0)), text)

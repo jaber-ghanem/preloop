@@ -1,0 +1,280 @@
+{
+  "id": "gf.openai.responses.stream.tools",
+  "matrix_rows": [
+    "B4"
+  ],
+  "description": "Synthetic. Streamed chat tool-call argument fragments become a `function_call` item with arguments delta/done events.",
+  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {
+      "responses_api": "transcode"
+    },
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/responses",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "input": "Read the README.",
+      "tools": [
+        {
+          "type": "function",
+          "name": "read_file",
+          "description": "Read a file from the workspace",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "stream": true
+    },
+    "stream": true
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Read the README."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "description": "Read a file from the workspace",
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                }
+              }
+            }
+          ],
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream; charset=utf-8"
+    },
+    "sse_frames": [
+      {
+        "event": null,
+        "data": {
+          "type": "response.created",
+          "response": {
+            "id": "<id:1>",
+            "object": "response",
+            "created_at": "<ts>",
+            "model": "golden/openai-chat",
+            "status": "in_progress"
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.output_item.added",
+          "response_id": "<request:1>",
+          "output_index": 0,
+          "item": {
+            "id": "<id:2>",
+            "type": "function_call",
+            "status": "in_progress",
+            "call_id": "<id:3>",
+            "name": "read_file",
+            "arguments": ""
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.function_call_arguments.delta",
+          "item_id": "<id:2>",
+          "output_index": 0,
+          "delta": "{\"path\": "
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.function_call_arguments.delta",
+          "item_id": "<id:2>",
+          "output_index": 0,
+          "delta": "\"README.md\"}"
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.function_call_arguments.done",
+          "item_id": "<id:2>",
+          "output_index": 0,
+          "arguments": "{\"path\": \"README.md\"}"
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.output_item.done",
+          "output_index": 0,
+          "item": {
+            "id": "<id:2>",
+            "type": "function_call",
+            "status": "completed",
+            "call_id": "<id:3>",
+            "name": "read_file",
+            "arguments": "{\"path\": \"README.md\"}"
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "type": "response.completed",
+          "response": {
+            "id": "<id:1>",
+            "object": "response",
+            "created_at": "<ts>",
+            "model": "golden/openai-chat",
+            "status": "completed",
+            "output": [
+              {
+                "id": "<id:2>",
+                "type": "function_call",
+                "status": "completed",
+                "call_id": "<id:3>",
+                "name": "read_file",
+                "arguments": "{\"path\": \"README.md\"}"
+              }
+            ],
+            "output_text": "",
+            "usage": {
+              "input_tokens": 11,
+              "output_tokens": 9,
+              "total_tokens": 20,
+              "cost": 7.05e-06,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            }
+          }
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": "[DONE]",
+        "data_is_json": false
+      }
+    ]
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/responses",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": "<id:4>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": [
+            {
+              "name": "read_file",
+              "source": "payload",
+              "stripped": false,
+              "schema_tokens_estimate": 47
+            }
+          ],
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

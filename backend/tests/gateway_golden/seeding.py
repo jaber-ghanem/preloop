@@ -36,6 +36,7 @@ from .recorder import (
     BEARER_PLACEHOLDER,
     CLAUDE_ORG_PLACEHOLDER,
     MARKER_PLACEHOLDER,
+    REASONING_PLACEHOLDER,
     TOKEN_PLACEHOLDER,
     UPSTREAM_SECRET_PLACEHOLDER,
 )
@@ -229,6 +230,8 @@ def seed_case(
     literals: dict[str, str] = {upstream_root: "<upstream-root>"}
     if seed.anthropic_hosts is not None:
         _point_anthropic_hosts(seed.anthropic_hosts, upstream_root, monkeypatch)
+    if seed.deepseek_hosts is not None:
+        _point_deepseek_hosts(seed.deepseek_hosts, upstream_root, monkeypatch)
 
     primary = {
         "alias": seed.alias,
@@ -309,6 +312,16 @@ def seed_case(
 
     substitutions: dict[str, str] = {}
     secrets = [runtime_token, MODEL_API_KEY, MODEL_OAUTH_ACCESS]
+    primary_model = models[seed.alias]
+    if seed.responses_absent:
+        _mark_responses_absent(primary_model)
+    if seed.deepseek_reasoning is not None:
+        # The plaintext is restored into the upstream request (and so into
+        # litellm's DEBUG request dump, like any prompt); it is not a
+        # credential, so the leak check does not hold it.
+        substitutions[REASONING_PLACEHOLDER] = _mint_deepseek_reasoning(
+            primary_model, account_id, seed.deepseek_reasoning
+        )
     if seed.claude_org is not None:
         header, binding_token = _seed_claude_org(db, user, seed.claude_org)
         substitutions[CLAUDE_ORG_PLACEHOLDER] = header
@@ -613,6 +626,57 @@ def _seed_key(
             },
         )
     return api_key, token
+
+
+def _mark_responses_absent(model: Any) -> None:
+    """Remember that the model's upstream has no ``/responses`` endpoint."""
+    from preloop.services.openai_responses_passthrough import (
+        capability_cache_key,
+        mark_responses_api_absent,
+    )
+
+    mark_responses_api_absent(capability_cache_key(model))
+
+
+def _mint_deepseek_reasoning(model: Any, account_id: Any, spec: dict[str, Any]) -> str:
+    """Encrypt a reasoning item as the gateway returned it on an earlier turn.
+
+    The envelope is bound to the account, the model row and its endpoint, so
+    it can only be minted once the model exists. Returns the item's
+    ``encrypted_content``.
+    """
+    from preloop.services.deepseek_responses_reasoning import (
+        DeepSeekResponsesReasoning,
+    )
+
+    bridge = DeepSeekResponsesReasoning.for_model(model, account_id)
+    assert bridge is not None, "deepseek_reasoning needs a DeepSeek primary model"
+    item = bridge.output_item(
+        spec["reasoning_content"],
+        call_ids=list(spec.get("call_ids", [])),
+        assistant_text=spec.get("assistant_text", ""),
+        item_id=spec["item_id"],
+    )
+    return str(item["encrypted_content"])
+
+
+def _point_deepseek_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> None:
+    """Treat the loopback host as DeepSeek's own API.
+
+    ``reasoning_effort`` is forwarded, and ``json_schema`` downgraded to JSON
+    mode, only for hosts in two module constants read at call time.
+    """
+    if mode != "loopback":
+        raise ValueError(f"unknown deepseek_hosts mode {mode!r}")
+    from urllib.parse import urlsplit
+
+    from preloop.services import openai_gateway
+
+    host = urlsplit(upstream_root).hostname or ""
+    for name in ("_DEEPSEEK_EFFORT_HOSTS", "_JSON_OBJECT_ONLY_HOSTS"):
+        monkeypatch.setattr(
+            openai_gateway, name, getattr(openai_gateway, name) | {host}
+        )
 
 
 def _point_anthropic_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> None:

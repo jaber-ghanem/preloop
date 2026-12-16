@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ..recorder import TOKEN_PLACEHOLDER
+from ..recorder import BEARER_PLACEHOLDER, TOKEN_PLACEHOLDER
 from ..upstream import UpstreamReply, UpstreamScript
 
 MESSAGES_PATH = "/anthropic/v1/messages"
@@ -129,4 +129,84 @@ def anthropic_stream_body(
         ),
         sse_event("message_stop", {"type": "message_stop"}),
     ]
+    return "".join(records)
+
+
+RESPONSES_PATH = "/openai/v1/responses"
+
+#: An OpenAI client authenticating with a bearer key.
+OPENAI_HEADERS = {
+    "authorization": BEARER_PLACEHOLDER,
+    "content-type": "application/json",
+}
+
+
+def responses_reply(model: str, **extra: Any) -> dict[str, Any]:
+    """A non-streaming Responses object, as a native upstream returns it."""
+    return {
+        "id": "resp_golden_1",
+        "object": "response",
+        "created_at": 1710000000,
+        "status": "completed",
+        "model": model,
+        "output": [
+            {
+                "id": "msg_golden_1",
+                "type": "message",
+                "status": "completed",
+                "role": "assistant",
+                "content": [
+                    {"type": "output_text", "text": "Hello there.", "annotations": []}
+                ],
+            }
+        ],
+        "usage": {
+            "input_tokens": 11,
+            "output_tokens": 9,
+            "total_tokens": 20,
+            "output_tokens_details": {"reasoning_tokens": 0},
+        },
+        **extra,
+    }
+
+
+def responses_event(data: dict[str, Any]) -> str:
+    """One native Responses SSE record (``event:`` name plus JSON data)."""
+    return f"event: {data['type']}\ndata: {json.dumps(data)}\n\n"
+
+
+def chat_chunk(delta: dict[str, Any], **extra: Any) -> str:
+    """One chat-completions stream chunk, as an OpenAI-shaped upstream emits."""
+    payload = {
+        "id": "chatcmpl-golden-s1",
+        "object": "chat.completion.chunk",
+        "created": 1710000000,
+        "model": "gpt-4o-mini",
+        "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
+        **extra,
+    }
+    return f"data: {json.dumps(payload)}\n\n"
+
+
+def chat_finish(reason: str, usage: dict[str, Any] | None = None) -> str:
+    """The finishing chunk, usage chunk and ``[DONE]`` of a chat stream."""
+    finish = {
+        "id": "chatcmpl-golden-s1",
+        "object": "chat.completion.chunk",
+        "created": 1710000000,
+        "model": "gpt-4o-mini",
+        "choices": [{"index": 0, "delta": {}, "finish_reason": reason}],
+    }
+    records = [f"data: {json.dumps(finish)}\n\n"]
+    usage_chunk = {
+        "id": "chatcmpl-golden-s1",
+        "object": "chat.completion.chunk",
+        "created": 1710000000,
+        "model": "gpt-4o-mini",
+        "choices": [],
+        "usage": usage
+        or {"prompt_tokens": 11, "completion_tokens": 9, "total_tokens": 20},
+    }
+    records.append(f"data: {json.dumps(usage_chunk)}\n\n")
+    records.append("data: [DONE]\n\n")
     return "".join(records)

@@ -565,70 +565,6 @@ follow_up = "T3.7"
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
 follow_up = "T3.8"
 
-[pending."gf.openai.responses.json"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.native"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.nonstream.native"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.nonstream.reasoning"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.nonstream.text"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.nonstream.tools"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.passthrough.abort"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.passthrough.fallback"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.passthrough.stream"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream.error"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream.freeform"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream.reasoning"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream.text"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.stream.tools"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
-[pending."gf.openai.responses.tools"]
-reason = "Responses transcode and passthrough branches not yet recorded."
-follow_up = "T3.2"
-
 [pending."gf.plugin.absent.core_parity"]
 reason = "Requires the proprietary plugin package or a stub plugin harness."
 follow_up = "T4.9"
@@ -797,18 +733,6 @@ follow_up = "T3.8"
 reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
 follow_up = "T3.8"
 
-[pending."gf.provider.deepseek.json_schema"]
-reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
-follow_up = "T3.4"
-
-[pending."gf.provider.deepseek.reasoning_effort"]
-reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
-follow_up = "T3.4"
-
-[pending."gf.provider.deepseek.responses_replay"]
-reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
-follow_up = "T3.4"
-
 [pending."gf.provider.litellm.chat"]
 reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
 follow_up = "T3.3"
@@ -848,22 +772,6 @@ follow_up = "T3.3"
 [pending."gf.provider.qwen.reasoning"]
 reason = "Qwen reasoning-content handling not yet recorded."
 follow_up = "T3.3"
-
-[pending."gf.provider.responses.absent_cache"]
-reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
-follow_up = "T3.2"
-
-[pending."gf.provider.responses.native_json"]
-reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
-follow_up = "T3.2"
-
-[pending."gf.provider.responses.native_stream"]
-reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
-follow_up = "T3.2"
-
-[pending."gf.provider.responses.transcode_fallback"]
-reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
-follow_up = "T3.2"
 
 [pending."gf.provider.runner.chat"]
 reason = "Runner-bound local models need a runner transport fake."

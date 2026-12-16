@@ -155,10 +155,25 @@ def test_no_fixture_contains_credential_material() -> None:
     rather than trusting it, because a new capture site that forgets to mask
     would otherwise land a secret in the repository silently.
     """
+    from .seeding import AZURE_ENTRA_TOKEN, BEDROCK_AMBIENT_TOKEN, SYNTHETIC_SECRETS
+
+    needles = (
+        "golden-upstream-key",
+        "sk-",
+        "Bearer rk_",
+        "sk-ant-",
+        AZURE_ENTRA_TOKEN,
+        BEDROCK_AMBIENT_TOKEN,
+        *SYNTHETIC_SECRETS.values(),
+        # Fernet ciphertext (encrypted reasoning, stored secrets) and PEM
+        # material (the HTTPS upstream's throwaway CA and key).
+        "gAAAAA",
+        "-----BEGIN",
+    )
     leaked: list[str] = []
     for path in sorted(CORPUS_DIR.glob("*.json")):
         text = path.read_text(encoding="utf-8")
-        for needle in ("golden-upstream-key", "sk-", "Bearer rk_", "sk-ant-"):
+        for needle in needles:
             if needle in text:
                 leaked.append(f"{path.name}: contains {needle!r}")
     assert not leaked, "Credential material in the corpus:\n" + "\n".join(leaked)

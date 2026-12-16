@@ -5,7 +5,7 @@
     "S11"
   ],
   "description": "Synthetic. A 502 is retried by the gateway and the second attempt succeeds; the retry is counted in the usage row.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

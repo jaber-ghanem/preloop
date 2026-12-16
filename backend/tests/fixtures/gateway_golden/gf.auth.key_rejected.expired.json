@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. A key past its expires_at. Every key rejection collapses into the same OpenAI-shaped 401 'Invalid authentication credentials'; only the server log names the reason, so a port must not invent a more specific client message.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

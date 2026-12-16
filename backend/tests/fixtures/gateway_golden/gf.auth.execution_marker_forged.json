@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. A marker signed with the wrong secret: 403 execution_marker_invalid, X-Preloop-Retry-Terminal, no origin field.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

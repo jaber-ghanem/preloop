@@ -77,14 +77,27 @@ def runtime_session_rows(db: Session, account_id: UUID) -> list[Any]:
     return sorted(rows, key=lambda row: row.started_at)
 
 
-def project_api_usage(row: Any) -> dict[str, Any]:
+#: ``ApiUsage.meta_data`` keys a fixture opts into with ``observe:
+#: usage_details``. Every usage row carries ``usage_details`` (the merged
+#: provider usage block), so making it contract for all fixtures would
+#: rewrite every one of them; the provider-adapter fixtures that pin what
+#: lands there (OpenRouter's reported cost, Model Studio's cache mode, the
+#: serving provider) ask for it.
+USAGE_DETAIL_META_KEYS = ("usage_details", "upstream_provider")
+
+
+def project_api_usage(
+    row: Any, extra_meta_keys: tuple[str, ...] = ()
+) -> dict[str, Any]:
     """Project one ``ApiUsage`` row onto the accounting contract fields."""
     projected: dict[str, Any] = {
         name: getattr(row, name, None) for name in API_USAGE_FIELDS
     }
     meta = getattr(row, "meta_data", None) or {}
     projected["meta_data"] = {
-        key: meta[key] for key in API_USAGE_META_KEYS if key in meta
+        key: meta[key]
+        for key in (*API_USAGE_META_KEYS, *extra_meta_keys)
+        if key in meta
     }
     return projected
 
@@ -181,7 +194,8 @@ def collect(
         observe: Opt-in extra projections. ``ai_model: True`` adds the
             account's model rows; ``agent_ids`` adds those agents' bindings;
             ``gateway_subject``, ``audit_log`` and ``model_secret`` add those
-            projections. Each is keyed separately so fixtures that do not
+            projections; ``usage_details`` adds ``USAGE_DETAIL_META_KEYS`` to
+            each usage row's ``meta_data``. Each is keyed separately so fixtures that do not
             ask for it are unchanged.
 
     Returns:
@@ -190,13 +204,17 @@ def collect(
         plus any requested extra projection.
     """
     db.flush()
+    observe = observe or {}
+    extra_meta_keys = USAGE_DETAIL_META_KEYS if observe.get("usage_details") else ()
     effects: dict[str, Any] = {
-        "api_usage": [project_api_usage(r) for r in api_usage_rows(db, account_id)],
+        "api_usage": [
+            project_api_usage(r, extra_meta_keys)
+            for r in api_usage_rows(db, account_id)
+        ],
         "runtime_session": [
             project_runtime_session(r) for r in runtime_session_rows(db, account_id)
         ],
     }
-    observe = observe or {}
     if observe.get("ai_model"):
         rows = crud_ai_model.get_by_account(db, account_id=account_id)
         effects["ai_model"] = sorted(

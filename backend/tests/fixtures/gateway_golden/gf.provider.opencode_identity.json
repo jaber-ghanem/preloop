@@ -1,0 +1,146 @@
+{
+  "id": "gf.provider.opencode_identity",
+  "matrix_rows": [
+    "P2",
+    "R3"
+  ],
+  "description": "Synthetic. A native Responses call to the OpenCode Zen endpoint relays the caller's bounded identity headers (User-Agent and the four x-opencode-* fields) and nothing else the client sent. Only the /responses passthrough does this, and only for that exact endpoint.",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/zen",
+    "provider_name": "openai-compatible",
+    "model_identifier": "gpt-5-nano",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "opencode_zen": "loopback",
+    "observe": [
+      "upstream_user_agent"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/responses",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json",
+      "user-agent": "opencode/1.0.0",
+      "x-opencode-client": "cli",
+      "x-opencode-project": "golden-project",
+      "x-opencode-request": "golden-request-1",
+      "x-opencode-session": "ses_golden_1",
+      "x-opencode-unlisted": "dropped"
+    },
+    "body": {
+      "model": "golden/zen",
+      "input": "Say hello."
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/responses",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json",
+          "user-agent": "opencode/1.0.0",
+          "x-opencode-client": "cli",
+          "x-opencode-project": "golden-project",
+          "x-opencode-request": "golden-request-1",
+          "x-opencode-session": "ses_golden_1"
+        },
+        "body": {
+          "model": "gpt-5-nano",
+          "input": "Say hello."
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-usage-id": "<uuid:1>"
+    },
+    "body": {
+      "id": "<id:1>",
+      "object": "response",
+      "created_at": "<ts>",
+      "status": "completed",
+      "model": "gpt-5-nano",
+      "output": [
+        {
+          "id": "<id:2>",
+          "type": "message",
+          "status": "completed",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello there.",
+              "annotations": []
+            }
+          ]
+        }
+      ],
+      "usage": {
+        "input_tokens": 11,
+        "output_tokens": 9,
+        "total_tokens": 20
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/responses",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/zen",
+        "provider_name": "openai-compatible",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

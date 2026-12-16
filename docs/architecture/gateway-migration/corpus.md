@@ -98,6 +98,7 @@ session id that must match the response header.
 | `<ms>` | Any value under a duration key |
 | `<upstream>` | The loopback upstream's base URL, whose port is per-run |
 | `<upstream-root>` | The same URL without `/v1`, where Anthropic-shaped upstreams are seeded |
+| `<upstream-tls>`, `<upstream-tls-root>` | The upstream's HTTPS listener, for `upstream_tls` cases |
 | `<credential:…>` | Credential material the gateway forwarded upstream |
 | `<utc-date>` | The calendar day in a gateway subject's fallback session id (`…:gw:<subject>:<day>`) |
 | `<fernet:N>` | Fernet ciphertext (`gAAAAA…`), such as a DeepSeek reasoning item's `encrypted_content`: a random IV and a timestamp make every encryption distinct |
@@ -125,7 +126,9 @@ that doesn't use it:
 
 | Key | Builds |
 |---|---|
-| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
+| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. `json_secret` stores `credential_json` as the key, as an imported AWS credential is; `none` stores no secret (ambient and Entra ID credentials). Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
+| `credential_json` | The JSON credential `json_secret` stores. A value written `<secret:NAME>` names a synthetic secret in `seeding.SYNTHETIC_SECRETS`, so the fixture never carries the value; it is masked as `<credential:NAME>` wherever it is forwarded |
+| `model_parameters` | The primary model's `model_parameters` column: a saved OpenRouter routing policy, output caps |
 | `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings |
 | `flow_execution`, `owner_flow_use` | One flow and execution; owner opt-in of a subscription into flows |
 | `runtime_session` | One runtime session, open or ended |
@@ -137,9 +140,15 @@ that doesn't use it:
 | `deepseek_hosts` | `loopback` adds the loopback host to the hosts treated as DeepSeek's own API, which gate `reasoning_effort` forwarding and the JSON-mode-only `response_format` downgrade |
 | `responses_absent` | Before the request, remember that the primary model's base URL has no `/responses` endpoint, as an earlier 404/405/501 would have (the 15-minute absence cache) |
 | `deepseek_reasoning` | An encrypted reasoning item minted for the primary DeepSeek model, as the gateway returned it on an earlier turn. It is bound to the account and model row, so it is minted at seed time and sent as `<reasoning:deepseek>` inside the request body |
+| `azure_entra` | `ok` swaps the Azure identity chain (`azure_entra.credential_factory`) for one that issues a fixed Entra ID token; `fail` for one that cannot issue any |
+| `bedrock_ambient` | `bearer` puts a Bedrock API key in the process environment (`AWS_BEARER_TOKEN_BEDROCK`), the ambient credential a pod would carry |
+| `qwen_hosts` | `loopback` admits the loopback host where `qwen` model rows must otherwise use `*.aliyuncs.com` (seeding only; the gateway does not re-check the host per request) |
+| `endpoint_cidrs` | Replaces `MODEL_ENDPOINT_ALLOWED_CIDRS` after seeding, so a model saved under the test allowance is dispatched under this one |
+| `upstream_tls` | `custom_ca` points the models at the upstream's HTTPS listener and trusts its throwaway CA through `SSL_CERT_FILE` |
+| `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra `db_effects` projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type) and `model_secret` (version, status, rotation; never the value) |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract |
 
 Seeded models are created one second apart, in declaration order. The
 inventory sorts by `(created_at, id)`, and rows created inside one test
@@ -158,14 +167,29 @@ hosts have to be configurable in the Rust gateway (T2.2). Python reads them
 as module constants at call time, so its harness monkeypatches them.
 `deepseek_hosts` is the same statement for DeepSeek's host gates
 (`openai_gateway._DEEPSEEK_EFFORT_HOSTS`, `_JSON_OBJECT_ONLY_HOSTS`), which
-must be configurable too (T3.4).
+must be configurable too (T3.4). `qwen_hosts` (the `*.aliyuncs.com` rule for
+`qwen` rows) and `opencode_zen` (`model_api_protocol.OPENCODE_ZEN_ENDPOINT`)
+are the same kind of statement for T3.3.
+
+Ambient provider credentials and trust-store overrides (`AWS_*`, `AZURE_*`,
+`SSL_CERT_FILE` and its siblings, `PRELOOP_SSL_VERIFY`,
+`OPENROUTER_USAGE_ACCOUNTING`) are cleared before every case, and the Entra
+ID token cache is reset, so a developer shell cannot change a recording; a
+case sets only what its seed names.
+
+The loopback listens twice, on HTTP and on HTTPS, with one script and one
+capture list. The HTTPS certificate is issued for `127.0.0.1` by a throwaway
+CA generated when the upstream starts. A case that trusts that CA reaches it;
+the default trust store does not.
 
 Every case shares one loopback base URL, so the Responses absence cache is
 reset before and after each case. Without that, a fallback case would send
 the next case's native request straight to the transcode.
 
 The loopback serves the endpoints these hosts expose (`/api/oauth/profile`,
-`/v1/oauth/token`, `/v1/models/{id}`) next to the provider ones. A scripted
+`/v1/oauth/token`, `/v1/models/{id}`) next to the provider ones, including
+Bedrock's per-model `/model/<id>/converse` and `/invoke` and Azure's
+`/openai/deployments/<deployment>/chat/completions?api-version=…`. A scripted
 SSE reply can set `truncate`: the connection then closes without the
 terminating chunk, which is the only way to produce a real mid-stream
 transport fault. A clean close without `message_stop` is recorded as a
@@ -176,7 +200,9 @@ Header allowlist entries ending in `*` are prefixes. The response list keeps
 `anthropic-*` header, because forwarding unknown client `anthropic-*` headers
 verbatim is contract (matrix `A2`, `P10`). `accept` is not kept: litellm
 sends it on every chat call, so adding it would rewrite every older fixture
-for a header the native passthrough sets from `stream` alone.
+for a header the native passthrough sets from `stream` alone. `api-key`
+(Azure), `http-referer` and `x-title` (OpenRouter attribution) and
+`x-opencode-*` are kept: only the providers that use them send them.
 
 ### No credential material, ever
 
@@ -192,7 +218,8 @@ On top of the corpus check, every replay asserts that no credential the case
 minted appears in the client response or in anything logged while serving
 it. That covers the bearer (runtime key, seat token or IdP JWT), the model's
 upstream key or OAuth access token, refreshed and rotated tokens, the
-trusted-upstream secret, the Claude org header and any execution marker. `gf.auth.errors.no_secret_leak` pins the rejection
+trusted-upstream secret, the Claude org header, any execution marker, the
+Entra ID token, the ambient Bedrock key and every `<secret:NAME>` value. `gf.auth.errors.no_secret_leak` pins the rejection
 path where leaking a credential is most tempting, but the rule applies to
 every fixture.
 
@@ -202,11 +229,13 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **109** are recorded: the OpenAI
-vertical slice from T0.3a (12), and three T0.3b slices. Slice 1 is model
+The matrix reserves **352** `gf.*` ids. **136** are recorded: the OpenAI
+vertical slice from T0.3a (12), and four T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
-reasoning (23). The other 243 are deferred.
+reasoning (23). Slice 4 is the chat-completions provider adapters: the
+remaining OpenAI chat branches, OpenAI-compatible endpoints, Azure, Bedrock,
+OpenRouter and Qwen (27). The other 216 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -220,7 +249,7 @@ matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "352 reserved, 109 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 136 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
@@ -228,7 +257,6 @@ recording, and the backlog only moves one way. The deferrals group as:
 |---|---:|---|
 | T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus |
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
-| T3.3 | 27 | Remaining provider adapters (OpenRouter, Bedrock, Azure, Alibaba), including the Azure Entra and Bedrock credential ids |
 | T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T3.6 | 18 | Gemini translation family |
@@ -241,8 +269,9 @@ them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
 `claude_autoreg.rejected`. Slice 2 recorded them through `anthropic_hosts` (see
 [Seeding](#seeding)). The fixture states that those hosts are the fake, which
 is what the Rust gateway needs. The remaining two,
-`gf.auth.credentials.azure_entra` and `gf.auth.credentials.bedrock`, need
-provider-shaped upstreams and stay with T3.3.
+`gf.auth.credentials.azure_entra` and `gf.auth.credentials.bedrock`, needed
+provider-shaped upstreams; slice 4 recorded them with the Azure and Bedrock
+adapters.
 
 Slice 2 left three Anthropic-route ids with their own tasks, because the
 behavior they pin belongs there: `gf.gov.kill_switch.anthropic` (T4.3),
@@ -267,6 +296,15 @@ same as a proven cutover.
   replay cannot resolve that ordering at real-uvicorn timing. The lab already
   isolates exactly this interval as `eos_gap_ms`
   (`scripts/capacity/gateway_run.py`); asserting it there is follow-up work.
+- **The loopback is priced as local inference.** `uses_local_inference`
+  (`backend/preloop/services/local_model_pricing.py`) treats an allowed
+  loopback or private IP literal as a local model server, and that check runs
+  before provider-reported cost. So every recorded usage row has
+  `estimated_cost` 0 and `cost_source: model_config`, the budget preflight
+  estimates 0, and the unpriced-model warning cannot fire. OpenRouter's
+  reported cost is visible only in `usage_details` (`observe:
+  usage_details`). Cost-source contracts need a non-literal host and belong
+  with T4.6.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

@@ -77,9 +77,18 @@ class SeedSpec:
             model's ``api_endpoint``. False for cases that must not dispatch.
         extra_meta: Extra top-level ``meta_data`` keys on the primary model.
         credential: How the primary model's secret is stored: ``api_key``
-            (default), ``claude_oauth`` (principal-bound subscription) or
+            (default), ``claude_oauth`` (principal-bound subscription),
             ``claude_oauth_expired`` (the same, with an expired access token
-            and a refresh token, so the first call refreshes it).
+            and a refresh token, so the first call refreshes it),
+            ``json_secret`` (``credential_json`` stored as the key, as an
+            imported AWS credential is) or ``none`` (no stored secret, for
+            ambient and Entra ID credentials).
+        credential_json: The JSON object ``json_secret`` stores. A value
+            written ``<secret:NAME>`` is a synthetic secret
+            (``seeding.SYNTHETIC_SECRETS``): the fixture holds only the
+            placeholder, and the value is masked wherever it is forwarded.
+        model_parameters: The primary model's ``model_parameters`` column
+            (saved OpenRouter routing policy, output caps, sampling).
         models: Further models, each a mapping with the primary model's keys
             (``alias``, ``provider_name``, ``model_identifier``,
             ``gateway_meta``, ``extra_meta``, ``credential``,
@@ -131,10 +140,27 @@ class SeedSpec:
             primary model, as the gateway would have returned it on a
             previous turn. Its ``encrypted_content`` is substituted for
             ``<reasoning:deepseek>`` in the request body.
+        azure_entra: ``ok`` replaces the Azure identity chain with one that
+            issues a fixed Entra ID token; ``fail`` with one that cannot
+            issue any.
+        bedrock_ambient: ``bearer`` puts a Bedrock API key in the process
+            environment (``AWS_BEARER_TOKEN_BEDROCK``), the ambient
+            credential a pod would carry.
+        qwen_hosts: ``loopback`` admits the loopback host as a DashScope /
+            Model Studio endpoint, which ``qwen`` models must otherwise use.
+        endpoint_cidrs: Replaces ``MODEL_ENDPOINT_ALLOWED_CIDRS`` after
+            seeding, so a model stored under the test allowance is
+            dispatched under this one.
+        upstream_tls: ``custom_ca`` points the models at the upstream's
+            HTTPS listener and trusts its CA through ``SSL_CERT_FILE``.
+        opencode_zen: ``loopback`` makes the upstream base the OpenCode Zen
+            endpoint the gateway forwards client identity headers to.
         settings: ``preloop.config.settings`` overrides for the request.
         observe: Extra side-effect tables to project: ``ai_model``,
             ``model_binding``, ``gateway_subject``, ``audit_log``,
-            ``model_secret``.
+            ``model_secret``, ``usage_details`` (more usage ``meta_data``
+            keys), ``upstream_user_agent`` (keep the forwarded
+            ``user-agent`` header).
     """
 
     alias: str = "golden/openai-chat"
@@ -145,6 +171,8 @@ class SeedSpec:
     point_at_upstream: bool = True
     extra_meta: dict[str, Any] = field(default_factory=dict)
     credential: str = "api_key"
+    credential_json: dict[str, Any] | None = None
+    model_parameters: dict[str, Any] | None = None
     models: list[dict[str, Any]] = field(default_factory=list)
     agents: list[dict[str, Any]] = field(default_factory=list)
     bindings: list[dict[str, str]] = field(default_factory=list)
@@ -162,6 +190,12 @@ class SeedSpec:
     responses_absent: bool = False
     deepseek_hosts: str | None = None
     deepseek_reasoning: dict[str, Any] | None = None
+    azure_entra: str | None = None
+    bedrock_ambient: str | None = None
+    qwen_hosts: str | None = None
+    endpoint_cidrs: str | None = None
+    upstream_tls: str | None = None
+    opencode_zen: str | None = None
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
 
@@ -191,6 +225,8 @@ class SeedSpec:
 _OPTIONAL_SEED_FIELDS = (
     "extra_meta",
     "credential",
+    "credential_json",
+    "model_parameters",
     "models",
     "agents",
     "bindings",
@@ -208,6 +244,12 @@ _OPTIONAL_SEED_FIELDS = (
     "responses_absent",
     "deepseek_hosts",
     "deepseek_reasoning",
+    "azure_entra",
+    "bedrock_ambient",
+    "qwen_hosts",
+    "endpoint_cidrs",
+    "upstream_tls",
+    "opencode_zen",
     "settings",
     "observe",
 )
@@ -351,7 +393,10 @@ def record_case(
         seed=case.seed.to_json(),
         client_request=case.request.to_json(),
         upstream_exchange=_capture_upstream(
-            upstream, normalizer, credentials=credentials or {}
+            upstream,
+            normalizer,
+            credentials=credentials or {},
+            keep_user_agent=bool((observe or {}).get("upstream_user_agent")),
         ),
         gateway_response=gateway_response,
         db_effects=normalizer.normalize(
@@ -397,6 +442,7 @@ def _capture_upstream(
     normalizer: Normalizer,
     *,
     credentials: dict[str, str],
+    keep_user_agent: bool = False,
 ) -> dict[str, Any]:
     """Return the normalized record of what the gateway forwarded.
 
@@ -404,14 +450,20 @@ def _capture_upstream(
     ``upstream_credential_type``), so the header is kept — but the material
     is swapped for a placeholder. A corpus file is a checked-in artifact and
     must never carry key-shaped text, synthetic or not.
+
+    ``user-agent`` is kept only when a case asks (``keep_user_agent``): every
+    upstream request carries Preloop's own, and only the client-identity
+    relay makes it a per-case contract.
     """
+    allowlist = REQUEST_HEADER_ALLOWLIST
+    if keep_user_agent:
+        allowlist = allowlist | {"user-agent"}
     forwarded = [
         {
             "method": captured.method,
             "path": captured.path,
             "headers": _mask_credentials(
-                filter_headers(captured.headers, REQUEST_HEADER_ALLOWLIST),
-                credentials,
+                filter_headers(captured.headers, allowlist), credentials
             ),
             "body": captured.body,
         }

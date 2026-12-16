@@ -8,6 +8,7 @@ the inventory to each other.
 from __future__ import annotations
 
 from ..recorder import FixtureCase
+from .adapters import ADAPTER_CASES
 from .anthropic import ANTHROPIC_CASES
 from .models_auth import MODELS_AUTH_CASES
 from .openai import OPENAI_CASES
@@ -18,6 +19,7 @@ CASES: list[FixtureCase] = [
     *MODELS_AUTH_CASES,
     *ANTHROPIC_CASES,
     *RESPONSES_CASES,
+    *ADAPTER_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

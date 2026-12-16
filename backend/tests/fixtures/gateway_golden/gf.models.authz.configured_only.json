@@ -4,7 +4,7 @@
     "M5"
   ],
   "description": "Synthetic. An agent with configured bindings and no allowlist may only use what is bound to it: the account's BYOK alias is refused with 400 model_not_authorized naming the models it can use.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

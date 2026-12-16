@@ -12,6 +12,8 @@ Everything here goes through ``preloop.models.crud`` per ``AGENTS.md``.
 
 from __future__ import annotations
 
+import json
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -58,6 +60,7 @@ def seed_gateway_model(
     extra_meta: dict[str, Any] | None = None,
     api_key: str | None = "golden-upstream-key",
     omit_alias: bool = False,
+    model_parameters: dict[str, Any] | None = None,
 ) -> Any:
     """Create a gateway-enabled ``AIModel`` resolvable by ``alias``.
 
@@ -76,6 +79,7 @@ def seed_gateway_model(
             guard passes; the loopback upstream ignores it.
         omit_alias: Leave ``model_alias`` unset so the gateway derives
             ``provider/model_identifier`` (matrix M9).
+        model_parameters: The ``model_parameters`` column, if any.
 
     Returns:
         The created ``AIModel`` row.
@@ -102,6 +106,7 @@ def seed_gateway_model(
             "api_endpoint": api_endpoint,
             "is_default": is_default,
             "meta_data": meta,
+            **({"model_parameters": model_parameters} if model_parameters else {}),
         },
         account_id=str(account_id),
     )
@@ -176,6 +181,33 @@ UPSTREAM_SECRET = "golden-upstream-secret-0123456789"
 #: the gateway treats it as a seat candidate.
 SEAT_TOKEN = "sk-ant-oat01-golden-seat-token"
 
+#: The Entra ID token the faked Azure identity chain issues.
+AZURE_ENTRA_TOKEN = "golden-azure-entra-token"
+
+#: The Bedrock API key a pod would carry in ``AWS_BEARER_TOKEN_BEDROCK``.
+BEDROCK_AMBIENT_TOKEN = "golden-bedrock-ambient-token"
+
+#: Synthetic secret values a seed's ``credential_json`` names as
+#: ``<secret:NAME>``. The fixture carries only the placeholder; the live value
+#: is stored in the model's credential and masked as ``<credential:NAME>``
+#: wherever it is forwarded.
+SYNTHETIC_SECRETS = {
+    "bedrock_api_key": "golden-bedrock-secret-token",
+    "aws_access_key_id": "golden-aws-access-key-id",
+    "aws_secret_access_key": "golden-aws-secret-access-key",
+}
+
+_SECRET_REF = re.compile(r"^<secret:([a-z_]+)>$")
+
+
+def _resolve_credential_json(document: dict[str, Any]) -> dict[str, Any]:
+    """Return ``document`` with every ``<secret:NAME>`` value made live."""
+    resolved: dict[str, Any] = {}
+    for key, value in document.items():
+        match = _SECRET_REF.match(value) if isinstance(value, str) else None
+        resolved[key] = SYNTHETIC_SECRETS[match.group(1)] if match else value
+    return resolved
+
 
 @dataclass
 class SeededCase:
@@ -206,6 +238,8 @@ def seed_case(
     *,
     upstream_base_url: str,
     monkeypatch: Any,
+    upstream_tls_base_url: str = "",
+    upstream_ca_path: str = "",
 ) -> SeededCase:
     """Build the account state a fixture's ``seed`` block describes.
 
@@ -215,6 +249,8 @@ def seed_case(
         seed: The case's ``SeedSpec``.
         upstream_base_url: The loopback ``/v1`` base URL.
         monkeypatch: Used to apply ``seed.settings`` for this case only.
+        upstream_tls_base_url: The same upstream's HTTPS ``/v1`` base URL.
+        upstream_ca_path: PEM of the CA that issued its certificate.
 
     Returns:
         The values the recorder needs to send, mask and normalize.
@@ -228,10 +264,21 @@ def seed_case(
     account_id = user.account_id
     upstream_root = upstream_base_url.rsplit("/v1", 1)[0]
     literals: dict[str, str] = {upstream_root: "<upstream-root>"}
+    if seed.upstream_tls is not None:
+        upstream_base_url = _point_at_tls_upstream(
+            seed.upstream_tls, upstream_tls_base_url, upstream_ca_path, monkeypatch
+        )
+        upstream_root = upstream_base_url.rsplit("/v1", 1)[0]
+        literals[upstream_base_url] = "<upstream-tls>"
+        literals[upstream_root] = "<upstream-tls-root>"
     if seed.anthropic_hosts is not None:
         _point_anthropic_hosts(seed.anthropic_hosts, upstream_root, monkeypatch)
     if seed.deepseek_hosts is not None:
         _point_deepseek_hosts(seed.deepseek_hosts, upstream_root, monkeypatch)
+    if seed.qwen_hosts is not None:
+        _admit_qwen_hosts(seed.qwen_hosts, monkeypatch)
+    if seed.opencode_zen is not None:
+        _point_opencode_zen(seed.opencode_zen, upstream_base_url, monkeypatch)
 
     primary = {
         "alias": seed.alias,
@@ -240,6 +287,8 @@ def seed_case(
         "gateway_meta": seed.gateway_meta,
         "extra_meta": seed.extra_meta,
         "credential": seed.credential,
+        "credential_json": seed.credential_json,
+        "model_parameters": seed.model_parameters,
         "point_at_upstream": seed.point_at_upstream,
     }
     models: dict[str, Any] = {}
@@ -369,6 +418,22 @@ def seed_case(
         credentials.update(refreshed)
         literals.update(refreshed)
         secrets += list(refreshed)
+    for spec in [primary, *seed.models]:
+        for value in (spec.get("credential_json") or {}).values():
+            match = _SECRET_REF.match(value) if isinstance(value, str) else None
+            if match:
+                live = SYNTHETIC_SECRETS[match.group(1)]
+                credentials[live] = f"<credential:{match.group(1)}>"
+                secrets.append(live)
+    if seed.azure_entra is not None:
+        _fake_azure_identity(seed.azure_entra, monkeypatch)
+        credentials[AZURE_ENTRA_TOKEN] = "<credential:azure_entra_token>"
+        secrets.append(AZURE_ENTRA_TOKEN)
+    if seed.bedrock_ambient is not None:
+        assert seed.bedrock_ambient == "bearer", seed.bedrock_ambient
+        monkeypatch.setenv("AWS_BEARER_TOKEN_BEDROCK", BEDROCK_AMBIENT_TOKEN)
+        credentials[BEDROCK_AMBIENT_TOKEN] = "<credential:bedrock_ambient>"
+        secrets.append(BEDROCK_AMBIENT_TOKEN)
     if (seed.key.get("trusted_upstream") or {}).get("secret"):
         substitutions[UPSTREAM_SECRET_PLACEHOLDER] = UPSTREAM_SECRET
         secrets.append(UPSTREAM_SECRET)
@@ -383,10 +448,25 @@ def seed_case(
     for name in seed.observe:
         if name == "model_binding":
             observe["agent_ids"] = [str(agent.id) for agent in agents.values()]
-        elif name in {"ai_model", "gateway_subject", "audit_log", "model_secret"}:
+        elif name in {
+            "ai_model",
+            "gateway_subject",
+            "audit_log",
+            "model_secret",
+            "usage_details",
+            "upstream_user_agent",
+        }:
             observe[name] = True
         else:
             raise ValueError(f"unknown observation {name!r}")
+    if seed.endpoint_cidrs is not None:
+        # After seeding: the model row was stored under the test allowance,
+        # as one an operator saved before the allowlist was narrowed.
+        from preloop.config import settings as live_settings
+
+        monkeypatch.setattr(
+            live_settings, "model_endpoint_allowed_cidrs", seed.endpoint_cidrs
+        )
     db.flush()
     return SeededCase(
         substitutions=substitutions,
@@ -421,7 +501,14 @@ def _seed_model(
         gateway["model_alias"] = alias
     gateway.update(spec.get("gateway_meta") or {})
     meta: dict[str, Any] = {"gateway": gateway, **(spec.get("extra_meta") or {})}
-    if credential == "api_key":
+    if credential in {"api_key", "json_secret", "none"}:
+        api_key: str | None = MODEL_API_KEY
+        if credential == "json_secret":
+            api_key = json.dumps(
+                _resolve_credential_json(spec["credential_json"]), sort_keys=True
+            )
+        elif credential == "none":
+            api_key = None
         return seed_gateway_model(
             db,
             account_id,
@@ -431,8 +518,9 @@ def _seed_model(
             api_endpoint=endpoint if point else None,
             gateway_meta=spec.get("gateway_meta"),
             extra_meta=spec.get("extra_meta"),
-            api_key=MODEL_API_KEY,
+            api_key=api_key,
             omit_alias=not alias,
+            model_parameters=spec.get("model_parameters"),
         )
     if credential in {"claude_oauth", "claude_oauth_expired"}:
         payload: dict[str, Any] = {
@@ -677,6 +765,79 @@ def _point_deepseek_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> No
         monkeypatch.setattr(
             openai_gateway, name, getattr(openai_gateway, name) | {host}
         )
+
+
+def _point_at_tls_upstream(
+    mode: str, tls_base_url: str, ca_path: str, monkeypatch: Any
+) -> str:
+    """Trust the upstream's CA and return its HTTPS base URL.
+
+    ``SSL_CERT_FILE`` is the operator's way to mount a private CA
+    (``preloop.services.tls_verify``); the gateway applies it only to custom
+    upstreams.
+    """
+    assert mode == "custom_ca", f"unknown upstream_tls mode {mode!r}"
+    assert tls_base_url and ca_path, "upstream_tls needs the HTTPS listener"
+    monkeypatch.setenv("SSL_CERT_FILE", ca_path)
+    return tls_base_url
+
+
+def _admit_qwen_hosts(mode: str, monkeypatch: Any) -> None:
+    """Accept the loopback host where only ``*.aliyuncs.com`` is allowed.
+
+    ``validate_qwen_endpoint`` guards ``qwen`` model rows on create and
+    update; the gateway itself does not re-check the host per request, so
+    this matters only while seeding. Like the DeepSeek hosts, the Rust
+    gateway must take this host set from configuration.
+    """
+    assert mode == "loopback", f"unknown qwen_hosts mode {mode!r}"
+    from preloop.services import ai_model_provider
+
+    allowed = ai_model_provider._is_qwen_allowed_host
+    monkeypatch.setattr(
+        ai_model_provider,
+        "_is_qwen_allowed_host",
+        lambda host: host == "127.0.0.1" or allowed(host),
+    )
+
+
+def _point_opencode_zen(mode: str, upstream_base_url: str, monkeypatch: Any) -> None:
+    """Make the loopback base the OpenCode Zen endpoint.
+
+    The gateway relays the caller's identity headers only to that exact
+    endpoint (``https://opencode.ai/zen/v1``), a module constant.
+    """
+    assert mode == "loopback", f"unknown opencode_zen mode {mode!r}"
+    from preloop.services import model_api_protocol, openai_gateway
+
+    monkeypatch.setattr(openai_gateway, "OPENCODE_ZEN_ENDPOINT", upstream_base_url)
+    monkeypatch.setattr(model_api_protocol, "OPENCODE_ZEN_ENDPOINT", upstream_base_url)
+
+
+def _fake_azure_identity(mode: str, monkeypatch: Any) -> None:
+    """Replace the Azure identity chain the Entra ID token comes from.
+
+    Production builds a ``DefaultAzureCredential``; a pod's workload
+    identity is not something a loopback can stand in for, so the chain is
+    swapped at the module's own seam (``azure_entra.credential_factory``).
+    """
+    from types import SimpleNamespace
+
+    from preloop.services import azure_entra
+
+    class _Identity:
+        def get_token(self, *_scopes: str) -> Any:
+            if mode == "fail":
+                raise RuntimeError("no managed identity endpoint")
+            return SimpleNamespace(
+                token=AZURE_ENTRA_TOKEN, expires_on=int(time.time()) + 3600
+            )
+
+    assert mode in {"ok", "fail"}, f"unknown azure_entra mode {mode!r}"
+    azure_entra.reset_token_cache()
+    monkeypatch.setattr(
+        azure_entra, "credential_factory", lambda _client_id: _Identity()
+    )
 
 
 def _point_anthropic_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> None:

@@ -15,9 +15,12 @@ fallback fixtures are defined by what the upstream does on the second call.
 from __future__ import annotations
 
 import json
+import ssl
+import tempfile
 import threading
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from types import TracebackType
 from typing import Any, Iterator
 
@@ -93,9 +96,13 @@ class UpstreamScript:
 
 
 #: Path suffix -> endpoint key. Matched longest-first so
-#: ``/v1/messages/count_tokens`` never resolves to ``/v1/messages``. The last
-#: two are Anthropic's OAuth profile (Claude seat auth) and token (Claude Code
-#: credential refresh) endpoints, which the gateway reaches at the root.
+#: ``/v1/messages/count_tokens`` never resolves to ``/v1/messages``.
+#: ``/api/oauth/profile`` and ``/oauth/token`` are Anthropic's OAuth profile
+#: (Claude seat auth) and token (Claude Code credential refresh) endpoints,
+#: which the gateway reaches at the root. ``/converse`` and ``/invoke`` are
+#: Bedrock's per-model runtime calls (``/model/<id>/converse``, ``/invoke``).
+#: Azure's ``/openai/deployments/<dep>/chat/completions?api-version=`` needs
+#: no key of its own: the query string is stripped before matching.
 _ENDPOINTS = (
     "/messages/count_tokens",
     "/chat/completions",
@@ -105,6 +112,8 @@ _ENDPOINTS = (
     "/models",
     "/api/oauth/profile",
     "/oauth/token",
+    "/converse",
+    "/invoke",
 )
 
 #: Endpoint key for ``GET /v1/models/<id>``, the Claude-family verification
@@ -125,20 +134,40 @@ def endpoint_for(path: str) -> str | None:
 
 
 class GoldenUpstream:
-    """A running loopback upstream. Use as a context manager."""
+    """A running loopback upstream. Use as a context manager.
+
+    It listens twice, on plain HTTP (``base_url``) and on HTTPS
+    (``tls_base_url``), and both listeners share one script and one capture
+    list. The HTTPS certificate is issued for ``127.0.0.1`` by a throwaway CA
+    generated on entry, whose PEM is at ``ca_path``: a case that trusts that
+    file reaches the upstream, one that uses the default trust store does
+    not. That is the whole TLS contract a fixture can observe (matrix P2).
+    """
 
     def __init__(self) -> None:
-        """Start nothing yet; ``__enter__`` binds the socket."""
+        """Start nothing yet; ``__enter__`` binds the sockets."""
         self.script = UpstreamScript()
         self.requests: list[CapturedRequest] = []
-        self._server: ThreadingHTTPServer | None = None
-        self._thread: threading.Thread | None = None
+        self._servers: list[ThreadingHTTPServer] = []
         self._base_url = ""
+        self._tls_base_url = ""
+        self._tmp: tempfile.TemporaryDirectory[str] | None = None
+        self._ca_path = ""
 
     @property
     def base_url(self) -> str:
         """Return the ``/v1`` base URL to seed into ``AIModel.api_endpoint``."""
         return self._base_url
+
+    @property
+    def tls_base_url(self) -> str:
+        """Return the HTTPS ``/v1`` base URL of the same upstream."""
+        return self._tls_base_url
+
+    @property
+    def ca_path(self) -> str:
+        """Return the path of the PEM CA that issued the HTTPS certificate."""
+        return self._ca_path
 
     def reset(self) -> None:
         """Forget captured requests and scripted replies."""
@@ -150,16 +179,27 @@ class GoldenUpstream:
         return [r for r in self.requests if endpoint_for(r.path) == endpoint]
 
     def __enter__(self) -> GoldenUpstream:
-        """Bind an ephemeral port and serve in a daemon thread."""
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(self))
-        host, port = self._server.server_address[0], self._server.server_address[1]
+        """Bind two ephemeral ports and serve each in a daemon thread."""
+        self._tmp = tempfile.TemporaryDirectory(prefix="golden-upstream-")
+        ca_path, cert_path, key_path = _issue_loopback_certificate(Path(self._tmp.name))
+        self._ca_path = str(ca_path)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert_path, key_path)
+        self._base_url = self._serve("http", None)
+        self._tls_base_url = self._serve("https", context)
+        return self
+
+    def _serve(self, scheme: str, context: ssl.SSLContext | None) -> str:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(self))
+        if context is not None:
+            server.socket = context.wrap_socket(server.socket, server_side=True)
+        host, port = server.server_address[0], server.server_address[1]
         # ``server_address`` is typed as ``str | bytes`` for AF_UNIX sockets;
         # this is an AF_INET bind, so the host is always text.
         hostname = host.decode() if isinstance(host, bytes) else str(host)
-        self._base_url = f"http://{hostname}:{port}/v1"
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
-        self._thread.start()
-        return self
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self._servers.append(server)
+        return f"{scheme}://{hostname}:{port}/v1"
 
     def __exit__(
         self,
@@ -167,11 +207,105 @@ class GoldenUpstream:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
-        """Stop serving and release the port."""
-        if self._server is not None:
-            self._server.shutdown()
-            self._server.server_close()
-            self._server = None
+        """Stop serving and release the ports."""
+        for server in self._servers:
+            server.shutdown()
+            server.server_close()
+        self._servers.clear()
+        if self._tmp is not None:
+            self._tmp.cleanup()
+            self._tmp = None
+
+
+def _issue_loopback_certificate(directory: Path) -> tuple[Path, Path, Path]:
+    """Write a throwaway CA and a ``127.0.0.1`` leaf it signed.
+
+    Returns:
+        The CA certificate, leaf certificate and leaf key paths.
+    """
+    import datetime
+    import ipaddress
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    now = datetime.datetime.now(datetime.UTC)
+    validity = (now - datetime.timedelta(minutes=5), now + datetime.timedelta(days=1))
+
+    ca_key = ec.generate_private_key(ec.SECP256R1())
+    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Golden upstream CA")])
+    ca_cert = (
+        x509.CertificateBuilder()
+        .subject_name(ca_name)
+        .issuer_name(ca_name)
+        .public_key(ca_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(validity[0])
+        .not_valid_after(validity[1])
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(
+            x509.KeyUsage(
+                digital_signature=True,
+                content_commitment=False,
+                key_encipherment=False,
+                data_encipherment=False,
+                key_agreement=False,
+                key_cert_sign=True,
+                crl_sign=True,
+                encipher_only=False,
+                decipher_only=False,
+            ),
+            critical=True,
+        )
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()),
+            critical=False,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+
+    leaf_key = ec.generate_private_key(ec.SECP256R1())
+    leaf_cert = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")]))
+        .issuer_name(ca_name)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(validity[0])
+        .not_valid_after(validity[1])
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
+            ),
+            critical=False,
+        )
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(
+            x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),
+            critical=False,
+        )
+        .add_extension(
+            x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()),
+            critical=False,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+
+    ca_path = directory / "ca.pem"
+    cert_path = directory / "leaf.pem"
+    key_path = directory / "leaf.key"
+    ca_path.write_bytes(ca_cert.public_bytes(serialization.Encoding.PEM))
+    cert_path.write_bytes(leaf_cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        leaf_key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    return ca_path, cert_path, key_path
 
 
 def _make_handler(upstream: GoldenUpstream) -> type[BaseHTTPRequestHandler]:

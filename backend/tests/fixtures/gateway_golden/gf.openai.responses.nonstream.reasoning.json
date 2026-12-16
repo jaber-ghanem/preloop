@@ -5,7 +5,7 @@
     "P7"
   ],
   "description": "Synthetic. DeepSeek (chat-only, always transcoded) returns `reasoning_content`; the client gets an opaque encrypted `reasoning` item ahead of the message, never the plaintext.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/deepseek",

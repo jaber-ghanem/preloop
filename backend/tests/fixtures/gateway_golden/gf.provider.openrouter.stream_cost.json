@@ -1,0 +1,219 @@
+{
+  "id": "gf.provider.openrouter.stream_cost",
+  "matrix_rows": [
+    "P5",
+    "S1"
+  ],
+  "description": "Synthetic. A streamed OpenRouter answer whose final usage chunk reports cost and cost_details: the gateway reads them from the raw chunks before LiteLLM strips them, and records them with the serving provider and gen- id. The loopback is priced as local inference, so estimated_cost stays 0 (see corpus.md).",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openrouter",
+    "provider_name": "openrouter",
+    "model_identifier": "openai/gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "observe": [
+      "usage_details"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openrouter",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "stream": true
+    },
+    "stream": true
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json",
+          "http-referer": "https://preloop.ai",
+          "x-title": "Preloop"
+        },
+        "body": {
+          "model": "openai/gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          },
+          "usage": {
+            "include": true
+          }
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream; charset=utf-8"
+    },
+    "sse_frames": [
+      {
+        "event": null,
+        "data": {
+          "id": "gen-golden-s1",
+          "object": "chat.completion.chunk",
+          "created": "<ts>",
+          "model": "golden/openrouter",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "provider_specific_fields": null,
+                "content": "Hello",
+                "role": "assistant",
+                "function_call": null,
+                "tool_calls": null,
+                "audio": null
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "id": "gen-golden-s1",
+          "object": "chat.completion.chunk",
+          "created": "<ts>",
+          "model": "golden/openrouter",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "provider_specific_fields": null,
+                "content": " there.",
+                "role": null,
+                "function_call": null,
+                "tool_calls": null,
+                "audio": null
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "id": "gen-golden-s1",
+          "object": "chat.completion.chunk",
+          "created": "<ts>",
+          "model": "golden/openrouter",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": null,
+                "role": null,
+                "function_call": null,
+                "tool_calls": null,
+                "audio": null
+              },
+              "finish_reason": "stop"
+            }
+          ]
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": "[DONE]",
+        "data_is_json": false
+      }
+    ]
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openrouter",
+        "provider_name": "openrouter",
+        "upstream_request_id": "gen-golden-s1",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": 0,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "usage_details": {
+            "cost": 0.00042,
+            "is_byok": false,
+            "cost_details": {
+              "upstream_inference_cost": 0.0004
+            },
+            "total_tokens": 20,
+            "prompt_tokens": 11,
+            "completion_tokens": 9,
+            "completion_tokens_details": {
+              "text_tokens": 9,
+              "reasoning_tokens": 0
+            }
+          },
+          "upstream_provider": "OpenAI"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

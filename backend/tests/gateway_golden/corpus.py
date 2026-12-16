@@ -59,7 +59,14 @@ REQUEST_HEADER_ALLOWLIST = frozenset(
         # gateway forwards verbatim (matrix A2, P10).
         "anthropic-*",
         "x-api-key",
+        # Azure OpenAI's key header (dated api-versions; ``v1`` uses bearer).
+        "api-key",
         "x-goog-api-key",
+        # OpenRouter app attribution (matrix P5).
+        "http-referer",
+        "x-title",
+        # OpenCode Zen client identity, forwarded only to that host (P2).
+        "x-opencode-*",
         "x-preloop-session-id",
         "x-parent-session-id",
         "x-preloop-execution",

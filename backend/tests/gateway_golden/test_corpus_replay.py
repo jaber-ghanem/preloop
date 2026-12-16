@@ -49,6 +49,8 @@ def test_fixture_matches_recorded_behavior(
         case.seed,
         upstream_base_url=golden_upstream.base_url,
         monkeypatch=monkeypatch,
+        upstream_tls_base_url=golden_upstream.tls_base_url,
+        upstream_ca_path=golden_upstream.ca_path,
     )
 
     case.script(golden_upstream.script)

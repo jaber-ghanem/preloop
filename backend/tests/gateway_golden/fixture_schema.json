@@ -42,7 +42,17 @@
         "principal": { "type": ["object", "null"] },
         "point_at_upstream": { "type": "boolean" },
         "extra_meta": { "type": "object" },
-        "credential": { "enum": ["api_key", "claude_oauth", "claude_oauth_expired"] },
+        "credential": {
+          "enum": [
+            "api_key",
+            "claude_oauth",
+            "claude_oauth_expired",
+            "json_secret",
+            "none"
+          ]
+        },
+        "credential_json": { "type": "object" },
+        "model_parameters": { "type": "object" },
         "models": { "type": "array", "items": { "type": "object" } },
         "agents": { "type": "array", "items": { "type": "object" } },
         "bindings": { "type": "array", "items": { "type": "object" } },
@@ -84,6 +94,12 @@
           "required": ["item_id", "reasoning_content"],
           "additionalProperties": false
         },
+        "azure_entra": { "enum": ["ok", "fail"] },
+        "bedrock_ambient": { "enum": ["bearer"] },
+        "qwen_hosts": { "enum": ["loopback"] },
+        "endpoint_cidrs": { "type": "string" },
+        "upstream_tls": { "enum": ["custom_ca"] },
+        "opencode_zen": { "enum": ["loopback"] },
         "settings": { "type": "object" },
         "observe": {
           "type": "array",
@@ -93,7 +109,9 @@
               "model_binding",
               "gateway_subject",
               "audit_log",
-              "model_secret"
+              "model_secret",
+              "usage_details",
+              "upstream_user_agent"
             ]
           }
         }

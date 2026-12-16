@@ -37,6 +37,44 @@ def _allow_loopback_upstream(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "model_endpoint_allowed_cidrs", "127.0.0.0/8,::1/128")
 
 
+#: Ambient provider credentials and trust-store overrides litellm and the
+#: gateway read from the process environment. A developer shell or CI runner
+#: may carry any of them; a fixture must see only what its seed sets.
+_AMBIENT_ENV = (
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "AWS_BEARER_TOKEN_BEDROCK",
+    "AWS_PROFILE",
+    "AWS_REGION",
+    "AWS_REGION_NAME",
+    "AWS_DEFAULT_REGION",
+    "AWS_BEDROCK_RUNTIME_ENDPOINT",
+    "AZURE_API_KEY",
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_AD_TOKEN",
+    "AZURE_API_VERSION",
+    "AZURE_API_BASE",
+    "SSL_CERT_FILE",
+    "REQUESTS_CA_BUNDLE",
+    "CURL_CA_BUNDLE",
+    "PRELOOP_SSL_VERIFY",
+    "OPENROUTER_USAGE_ACCOUNTING",
+)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_ambient_credentials(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Clear ambient credentials and forget cached Entra ID tokens."""
+    from preloop.services import azure_entra
+
+    for name in _AMBIENT_ENV:
+        monkeypatch.delenv(name, raising=False)
+    azure_entra.reset_token_cache()
+    yield
+    azure_entra.reset_token_cache()
+
+
 @pytest.fixture(autouse=True)
 def _reset_responses_capability_cache() -> Iterator[None]:
     """Forget remembered "no /responses here" probes on either side of a case.

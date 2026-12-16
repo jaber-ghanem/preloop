@@ -5,14 +5,6 @@
 # here with a reason and the follow-up task that will record it. Entries are
 # removed as fixtures land; the list must never grow.
 
-[pending."gf.auth.credentials.azure_entra"]
-reason = "Azure Entra credentials dispatch to an Azure-shaped upstream that the loopback does not speak yet; recorded with the Azure adapter."
-follow_up = "T3.3"
-
-[pending."gf.auth.credentials.bedrock"]
-reason = "Bedrock ambient/bearer credentials dispatch to a Bedrock-shaped upstream that the loopback does not speak yet; recorded with the Bedrock adapter."
-follow_up = "T3.3"
-
 [pending."gf.auth.gemini.header"]
 reason = "Gemini auth variants not yet recorded."
 follow_up = "T3.6"
@@ -513,34 +505,6 @@ follow_up = "T3.6"
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
 
-[pending."gf.openai.chat.headers"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.json"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.nonstream.qwen"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.stream"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.stream.error"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.stream.tools"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
-[pending."gf.openai.chat.tools"]
-reason = "Remaining chat branches beyond the recorded slice."
-follow_up = "T3.3"
-
 [pending."gf.openai.embeddings.errors"]
 reason = "Remaining embeddings branches beyond the recorded slice."
 follow_up = "T3.7"
@@ -661,38 +625,6 @@ follow_up = "T4.9"
 reason = "Requires the proprietary plugin package or a stub plugin harness."
 follow_up = "T4.9"
 
-[pending."gf.provider.alibaba.cache_control"]
-reason = "Alibaba Model Studio controls not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.alibaba.thinking"]
-reason = "Alibaba Model Studio controls not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.azure.entra"]
-reason = "Azure OpenAI and Entra credential paths not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.azure.kwargs"]
-reason = "Azure OpenAI and Entra credential paths not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.azure.stream"]
-reason = "Azure OpenAI and Entra credential paths not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.bedrock.ambient"]
-reason = "Bedrock ambient/imported credential paths not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.bedrock.embedding"]
-reason = "Bedrock ambient/imported credential paths not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.bedrock.imported_secret"]
-reason = "Bedrock ambient/imported credential paths not yet recorded."
-follow_up = "T3.3"
-
 [pending."gf.provider.codex.chat_stream_bridge"]
 reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
 follow_up = "T3.8"
@@ -732,46 +664,6 @@ follow_up = "T3.8"
 [pending."gf.provider.codex.ws_incremental"]
 reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
 follow_up = "T3.8"
-
-[pending."gf.provider.litellm.chat"]
-reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
-follow_up = "T3.3"
-
-[pending."gf.provider.litellm.embed"]
-reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
-follow_up = "T3.3"
-
-[pending."gf.provider.litellm.errors"]
-reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
-follow_up = "T3.3"
-
-[pending."gf.provider.openai_compatible.private_endpoint"]
-reason = "Custom and OpenAI-compatible endpoint handling not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.openai_compatible.tls"]
-reason = "Custom and OpenAI-compatible endpoint handling not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.opencode_identity"]
-reason = "OpenCode identity header allowlist not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.openrouter.routing"]
-reason = "OpenRouter adapter behavior not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.openrouter.stream_cost"]
-reason = "OpenRouter adapter behavior not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.openrouter.usage_flag"]
-reason = "OpenRouter adapter behavior not yet recorded."
-follow_up = "T3.3"
-
-[pending."gf.provider.qwen.reasoning"]
-reason = "Qwen reasoning-content handling not yet recorded."
-follow_up = "T3.3"
 
 [pending."gf.provider.runner.chat"]
 reason = "Runner-bound local models need a runner transport fake."

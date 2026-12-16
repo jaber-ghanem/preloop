@@ -4,7 +4,7 @@
     "B3"
   ],
   "description": "Synthetic. Transcode-pinned second tool turn: the history's `function_call` and `function_call_output` items are rebuilt as an assistant tool_calls message and a tool message upstream.",
-  "recorded_at_revision": "1fb68e9258feaa00595e46653170b7ae3031011c",
+  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

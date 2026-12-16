@@ -33,6 +33,17 @@ updates:
     multi-ecosystem-group: routine-dependencies
     labels: [dependencies, cli]
 
+  # The Rust gateway workspace. rust/Cargo.lock is a plain cargo lockfile with
+  # no separate compile step, so unlike the backend's uv-compiled locks it is
+  # safe for dependabot to rewrite directly. rust-toolchain.toml is not a
+  # manifest and dependabot does not touch it: a compiler bump stays a
+  # deliberate change, for the reason recorded in that file.
+  - package-ecosystem: cargo
+    directory: /rust
+    patterns: ["*"]
+    multi-ecosystem-group: routine-dependencies
+    labels: [dependencies, rust]
+
   # ------------------------------------------------------------------------
   # Backend (Python)
   # ------------------------------------------------------------------------

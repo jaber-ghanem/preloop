@@ -1,0 +1,30 @@
+# Workspace for the Rust model gateway (see docs/architecture/gateway-migration/).
+#
+# T0.5 lands one crate. The remaining crates named in T2.1 — gateway-http,
+# gateway-providers, gateway-relay, gateway-accounting, gateway-control-client
+# — join this members list as they are written; the CI lane already covers
+# them, because it builds, lints and tests the workspace rather than a list of
+# crate names.
+[workspace]
+resolver = "3"
+members = ["crates/gateway-core"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+repository = "https://github.com/preloop/preloop"
+publish = false
+
+# Lint policy lives here, not in the CI command line. A developer running
+# `cargo clippy` locally gets the same verdict CI does, and adding a lint is a
+# reviewable diff in a manifest rather than an edit to a workflow file.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

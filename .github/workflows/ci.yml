@@ -95,6 +95,7 @@ jobs:
       backend: ${{ steps.out.outputs.backend }}
       frontend: ${{ steps.out.outputs.frontend }}
       cli: ${{ steps.out.outputs.cli }}
+      rust: ${{ steps.out.outputs.rust }}
       egress: ${{ steps.out.outputs.egress }}
       browser: ${{ steps.out.outputs.browser }}
       plugins: ${{ steps.out.outputs.plugins }}
@@ -590,6 +591,79 @@ jobs:
       - name: All Linux CLI unit tests
         run: python3 ../scripts/ci_test_retry.py
 
+  # The Rust gateway lane (docs/architecture/gateway-migration/rust-ci.md).
+  # One job, not the Go lane's fast/full pair: the workspace is small enough
+  # that splitting it would cost more in queueing than it saves in wall clock.
+  rust-fast:
+    name: Rust Fast
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.rust == 'true' }}
+    permissions:
+      contents: read
+    # Hosted, deliberately not routed through pick-runners: the toolchain
+    # comes from the runner image's rustup, and the self-hosted images are not
+    # known to carry one. Routing is a follow-up, not a prerequisite.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rust
+    env:
+      CARGO_TERM_COLOR: always
+      # Pinned like every other tool this repository downloads: version and
+      # digest together, checked before the binary runs.
+      CARGO_DENY_VERSION: 0.22.3
+      CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      # rust-toolchain.toml pins the compiler; rustup installs exactly it.
+      # Printing the versions makes a toolchain bump visible in the log.
+      - name: Install the pinned toolchain
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+          cargo clippy --version
+          cargo fmt --version
+      - name: Restore cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust/target
+          key: rust-v1-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-v1-${{ runner.os }}-
+      - name: Set up cargo-deny
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/cargo-deny.tar.gz"
+          name="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL -o "$archive" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${name}.tar.gz"
+          echo "${CARGO_DENY_SHA256}  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/cargo-deny"
+          tar -xzf "$archive" --strip-components=1 -C "$RUNNER_TEMP/cargo-deny"
+          echo "$RUNNER_TEMP/cargo-deny" >> "$GITHUB_PATH"
+      # --locked everywhere: Cargo.lock in the tree is the build, not a
+      # starting suggestion. A dependency bump is a reviewed commit.
+      - name: Format, lint, build and test
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets --all-features -- -D warnings
+          cargo build --locked
+          cargo test --locked
+      - name: Check supply-chain policy
+        run: cargo deny check
+      # Not published and not the release image: this proves the container
+      # path works from the first commit. See rust/Dockerfile.
+      - name: Build the gateway image
+        run: docker build --build-arg GIT_SHA="${GITHUB_SHA::12}" .
+
   fast:
     name: CI Fast
     permissions:
@@ -597,7 +671,7 @@ jobs:
       actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [changes, lint, requirements-resolve, backend-fast, cli-fast]
+    needs: [changes, lint, requirements-resolve, backend-fast, cli-fast, rust-fast]
     if: always() && !cancelled()
     outputs:
       routes: ${{ steps.pick.outputs.routes }}
@@ -611,7 +685,7 @@ jobs:
           needs = json.loads(os.environ['RESULTS'])
           assert needs['changes']['result'] == 'success'
           assert needs['lint']['result'] == 'success'
-          for job, output in [('requirements-resolve', 'requirements'), ('backend-fast', 'backend'), ('cli-fast', 'cli')]:
+          for job, output in [('requirements-resolve', 'requirements'), ('backend-fast', 'backend'), ('cli-fast', 'cli'), ('rust-fast', 'rust')]:
               expected = 'success' if needs['changes']['outputs'][output] == 'true' else 'skipped'
               assert needs[job]['result'] == expected, (job, needs[job]['result'])
           PYTHON
@@ -1840,7 +1914,7 @@ jobs:
 
   cancel-fast-failure:
     name: Cancel after fast failure
-    needs: [changes, lint, requirements-resolve, backend-fast, cli-fast]
+    needs: [changes, lint, requirements-resolve, backend-fast, cli-fast, rust-fast]
     if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

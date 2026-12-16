@@ -1,0 +1,70 @@
+# Supply-chain policy for the Rust workspace, enforced by `cargo deny check`
+# in the Rust Fast CI job.
+#
+# Dependabot proposes version bumps (see .github/dependabot.yml, which explains
+# why a mechanism and not "someone notices"); this file is the gate that says
+# what may enter the tree at all. The two are complements: one keeps versions
+# moving, the other keeps licences, duplicate versions and unvetted sources
+# out.
+#
+# The workspace has no dependencies yet. The policy is written now, while
+# every answer is cheap, rather than at the first pull request that adds a
+# hundred transitive crates.
+
+[graph]
+# The gateway runs on Linux. gnu is what CI builds; musl is listed because a
+# static binary is the obvious container base once there is one to ship, and a
+# crate that cannot resolve for musl should fail here rather than in Phase 5.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+]
+all-features = true
+
+[advisories]
+# Unmaintained and unsound crates fail the gate. A dependency nobody is fixing
+# is a liability on the request path of every model call.
+unmaintained = "all"
+# Each entry here must carry the advisory id and why it is accepted.
+ignore = []
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+# Deny by default anything whose job is already done elsewhere in the stack.
+deny = [
+    { crate = "openssl", use-instead = "rustls", reason = "TLS is rustls; a second TLS stack doubles the audit surface" },
+    { crate = "openssl-sys", use-instead = "rustls", reason = "TLS is rustls; a second TLS stack doubles the audit surface" },
+]
+skip = []
+skip-tree = []
+
+[licenses]
+# Inferring a licence from prose is a guess; demand high confidence.
+confidence-threshold = 0.93
+# The allow-list is written ahead of the dependencies it will govern, so every
+# entry is currently unmatched. Warning on each one would mean eight warnings
+# on every CI run that mean nothing, which is how a build log stops being
+# read. Revisit once the workspace has a dependency graph worth auditing.
+unused-allowed-license = "allow"
+# Permissive licences only. A copyleft dependency in a gateway binary that
+# ships in the Preloop image is a distribution question, not a build question,
+# and must be answered deliberately rather than by a transitive pull.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Zlib",
+]
+exceptions = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

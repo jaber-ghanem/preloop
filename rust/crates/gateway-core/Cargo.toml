@@ -1,0 +1,22 @@
+[package]
+name = "gateway-core"
+description = "Shared types and build provenance for the Preloop Rust gateway."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+
+# The binary lives here while the workspace has one crate. T2.1 splits the
+# server across gateway-http/-providers/-relay and moves this target to its
+# own crate; what survives is the contract it establishes — `--version`
+# answers with the three facts in `BuildInfo`.
+[[bin]]
+name = "preloop-gateway"
+path = "src/main.rs"

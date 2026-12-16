@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gateway golden wire fixture",
+  "description": "One recorded gateway interaction. See docs/architecture/gateway-migration/corpus.md.",
+  "type": "object",
+  "required": [
+    "id",
+    "matrix_rows",
+    "description",
+    "recorded_at_revision",
+    "asgi_spec_version",
+    "seed",
+    "client_request",
+    "upstream_exchange",
+    "gateway_response",
+    "db_effects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^gf\\.[a-z0-9_.]+$",
+      "description": "Reserved fixture id from the T0.2 matrix."
+    },
+    "matrix_rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[A-Z][0-9]+$" },
+      "description": "Matrix row ids this fixture proves."
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "recorded_at_revision": { "type": "string", "minLength": 1 },
+    "asgi_spec_version": { "type": "string", "minLength": 1 },
+    "seed": {
+      "type": "object",
+      "required": ["alias", "provider_name", "model_identifier"],
+      "properties": {
+        "alias": { "type": "string" },
+        "provider_name": { "type": "string" },
+        "model_identifier": { "type": "string" },
+        "gateway_meta": { "type": "object" },
+        "principal": { "type": ["object", "null"] },
+        "point_at_upstream": { "type": "boolean" }
+      }
+    },
+    "client_request": {
+      "type": "object",
+      "required": ["method", "path", "headers"],
+      "properties": {
+        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+        "path": { "type": "string", "pattern": "^/" },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "body": {},
+        "stream": { "type": "boolean" }
+      }
+    },
+    "upstream_exchange": {
+      "type": "object",
+      "required": ["requests"],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["method", "path", "headers"],
+            "properties": {
+              "method": { "type": "string" },
+              "path": { "type": "string" },
+              "headers": {
+                "type": "object",
+                "additionalProperties": { "type": "string" }
+              },
+              "body": {}
+            }
+          }
+        }
+      }
+    },
+    "gateway_response": {
+      "type": "object",
+      "required": ["status", "headers"],
+      "properties": {
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "body": {},
+        "sse_frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["event", "data", "data_is_json"],
+            "additionalProperties": false,
+            "properties": {
+              "event": { "type": ["string", "null"] },
+              "data": {},
+              "data_is_json": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "db_effects": {
+      "type": "object",
+      "properties": {
+        "api_usage": { "type": "array", "items": { "type": "object" } },
+        "runtime_session": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

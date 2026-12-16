@@ -1,0 +1,239 @@
+"""A loopback upstream that answers from a script and records what it was sent.
+
+``tests/integration/test_gateway_e2e.py`` already proved the shape: stand up a
+real HTTP server, point ``AIModel.api_endpoint`` at it, and let litellm make a
+genuine round trip. That server only counts requests and only speaks
+non-streaming chat completions.
+
+A golden corpus needs two more things from it. It must **capture** the request
+the gateway forwarded — the rewritten body, the translated auth, the headers
+chosen per provider are all drop-in contract, and nothing else in the suite
+records them. And it must be **scriptable**, because the retry, error and
+fallback fixtures are defined by what the upstream does on the second call.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import TracebackType
+from typing import Any, Iterator
+
+
+@dataclass(frozen=True)
+class CapturedRequest:
+    """One request the gateway sent to the upstream."""
+
+    method: str
+    path: str
+    headers: dict[str, str]
+    body: Any
+    raw_body: str
+
+
+@dataclass
+class UpstreamReply:
+    """A scripted upstream answer.
+
+    Attributes:
+        status: HTTP status to return.
+        body: A JSON-serializable body, for non-streaming replies.
+        sse: Raw SSE text, for streaming replies. Mutually exclusive with
+            ``body``.
+        headers: Extra response headers (rate-limit telemetry, ``retry-after``).
+    """
+
+    status: int = 200
+    body: Any = None
+    sse: str | None = None
+    headers: dict[str, str] = field(default_factory=dict)
+
+
+class UpstreamScript:
+    """Per-endpoint queues of replies, consumed in order.
+
+    The last reply for an endpoint repeats once the queue is drained, so a
+    fixture that only cares about a steady-state answer declares it once.
+    """
+
+    def __init__(self) -> None:
+        """Initialize an empty script."""
+        self._queues: dict[str, list[UpstreamReply]] = {}
+        self._last: dict[str, UpstreamReply] = {}
+        self._lock = threading.Lock()
+
+    def push(self, endpoint: str, *replies: UpstreamReply) -> UpstreamScript:
+        """Queue ``replies`` for ``endpoint`` and return self for chaining."""
+        with self._lock:
+            self._queues.setdefault(endpoint, []).extend(replies)
+        return self
+
+    def next_reply(self, endpoint: str) -> UpstreamReply:
+        """Pop the next reply for ``endpoint``, repeating the last one."""
+        with self._lock:
+            queue = self._queues.get(endpoint) or []
+            if queue:
+                reply = queue.pop(0)
+                self._last[endpoint] = reply
+                return reply
+            if endpoint in self._last:
+                return self._last[endpoint]
+        return UpstreamReply(
+            status=404,
+            body={"error": {"message": f"no scripted reply for {endpoint}"}},
+        )
+
+
+#: Path suffix -> endpoint key. Matched longest-first so
+#: ``/v1/messages/count_tokens`` never resolves to ``/v1/messages``.
+_ENDPOINTS = (
+    "/messages/count_tokens",
+    "/chat/completions",
+    "/responses",
+    "/embeddings",
+    "/messages",
+    "/models",
+)
+
+
+def endpoint_for(path: str) -> str | None:
+    """Return the endpoint key a request path maps to, if any."""
+    clean = path.split("?", 1)[0].rstrip("/")
+    for suffix in _ENDPOINTS:
+        if clean.endswith(suffix):
+            return suffix
+    return None
+
+
+class GoldenUpstream:
+    """A running loopback upstream. Use as a context manager."""
+
+    def __init__(self) -> None:
+        """Start nothing yet; ``__enter__`` binds the socket."""
+        self.script = UpstreamScript()
+        self.requests: list[CapturedRequest] = []
+        self._server: ThreadingHTTPServer | None = None
+        self._thread: threading.Thread | None = None
+        self._base_url = ""
+
+    @property
+    def base_url(self) -> str:
+        """Return the ``/v1`` base URL to seed into ``AIModel.api_endpoint``."""
+        return self._base_url
+
+    def reset(self) -> None:
+        """Forget captured requests and scripted replies."""
+        self.requests.clear()
+        self.script = UpstreamScript()
+
+    def requests_for(self, endpoint: str) -> list[CapturedRequest]:
+        """Return captured requests whose path maps to ``endpoint``."""
+        return [r for r in self.requests if endpoint_for(r.path) == endpoint]
+
+    def __enter__(self) -> GoldenUpstream:
+        """Bind an ephemeral port and serve in a daemon thread."""
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(self))
+        host, port = self._server.server_address[0], self._server.server_address[1]
+        # ``server_address`` is typed as ``str | bytes`` for AF_UNIX sockets;
+        # this is an AF_INET bind, so the host is always text.
+        hostname = host.decode() if isinstance(host, bytes) else str(host)
+        self._base_url = f"http://{hostname}:{port}/v1"
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        """Stop serving and release the port."""
+        if self._server is not None:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+
+
+def _make_handler(upstream: GoldenUpstream) -> type[BaseHTTPRequestHandler]:
+    class _Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self) -> None:  # noqa: N802 - stdlib naming
+            self._handle("GET")
+
+        def do_POST(self) -> None:  # noqa: N802 - stdlib naming
+            self._handle("POST")
+
+        def _handle(self, method: str) -> None:
+            raw = self._read_body()
+            try:
+                parsed = json.loads(raw) if raw else None
+            except json.JSONDecodeError:
+                parsed = None
+            upstream.requests.append(
+                CapturedRequest(
+                    method=method,
+                    path=self.path,
+                    headers={k.lower(): v for k, v in self.headers.items()},
+                    body=parsed,
+                    raw_body=raw,
+                )
+            )
+            endpoint = endpoint_for(self.path)
+            if endpoint is None:
+                self._send_json(404, {"error": {"message": "not found"}}, {})
+                return
+            reply = upstream.script.next_reply(endpoint)
+            if reply.sse is not None:
+                self._send_sse(reply)
+            else:
+                self._send_json(reply.status, reply.body, reply.headers)
+
+        def _read_body(self) -> str:
+            length = int(self.headers.get("Content-Length") or 0)
+            if not length:
+                return ""
+            return self.rfile.read(length).decode("utf-8", "replace")
+
+        def _send_json(self, status: int, body: Any, headers: dict[str, str]) -> None:
+            raw = json.dumps(body if body is not None else {}).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_sse(self, reply: UpstreamReply) -> None:
+            self.send_response(reply.status)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Transfer-Encoding", "chunked")
+            for name, value in reply.headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            for chunk in _sse_chunks(reply.sse or ""):
+                payload = chunk.encode("utf-8")
+                self.wfile.write(f"{len(payload):X}\r\n".encode("ascii"))
+                self.wfile.write(payload)
+                self.wfile.write(b"\r\n")
+                self.wfile.flush()
+            self.wfile.write(b"0\r\n\r\n")
+            self.wfile.flush()
+
+        def log_message(self, *_args: Any) -> None:
+            """Stay quiet; pytest output is not a web server log."""
+            return
+
+    return _Handler
+
+
+def _sse_chunks(body: str) -> Iterator[str]:
+    """Yield one chunk per SSE record so the client sees real frame arrival."""
+    for record in body.split("\n\n"):
+        if record.strip():
+            yield f"{record}\n\n"

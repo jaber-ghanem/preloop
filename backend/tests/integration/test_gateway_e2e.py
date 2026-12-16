@@ -53,7 +53,6 @@ from preloop.models import models
 from preloop.models.crud import (
     crud_account,
     crud_ai_model,
-    crud_api_key,
 )
 from preloop.models.crud.plan import plan as crud_plan
 from preloop.models.crud.plan import subscription as crud_subscription
@@ -64,6 +63,8 @@ from preloop.services.subject_governance import (
 )
 from tests.e2e_support.fake_upstream import _Handler as _BaseUpstreamHandler
 from tests.e2e_support.fake_upstream import _completion_body
+from tests.gateway_golden.effects import api_usage_rows
+from tests.gateway_golden.seeding import mint_runtime_token, seed_gateway_model
 
 
 # ---------------------------------------------------------------------------
@@ -170,28 +171,20 @@ def _seed_gateway_model(
     is_default: bool = False,
     extra_meta: Optional[Dict[str, Any]] = None,
 ) -> Any:
-    """Create a gateway-enabled AIModel resolvable by ``alias``."""
-    meta: Dict[str, Any] = {
-        "gateway": {
-            "enabled": True,
-            "model_alias": alias,
-            "provider_adapter": "preloop",
-        }
-    }
-    if extra_meta:
-        meta.update(extra_meta)
-    return crud_ai_model.create_with_account(
-        db=db_session,
-        obj_in={
-            "name": f"E2E Gateway Model {alias}",
-            "provider_name": provider_name,
-            "model_identifier": model_identifier,
-            "api_key": "e2e-fake-upstream-key",
-            "api_endpoint": api_endpoint,
-            "is_default": is_default,
-            "meta_data": meta,
-        },
-        account_id=account_id,
+    """Create a gateway-enabled AIModel resolvable by ``alias``.
+
+    Delegates to the shared definition in ``tests/gateway_golden/seeding.py``
+    so this suite and the golden corpus agree on what "a gateway model" is.
+    """
+    return seed_gateway_model(
+        db_session,
+        account_id,
+        alias=alias,
+        provider_name=provider_name,
+        model_identifier=model_identifier,
+        api_endpoint=api_endpoint,
+        is_default=is_default,
+        extra_meta=extra_meta,
     )
 
 
@@ -203,27 +196,17 @@ def _mint_runtime_token(
     context_extra: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Any, str]:
     """Mint a real runtime API key; returns ``(api_key, bearer_token)``."""
-    context_data: Dict[str, Any] = {}
-    if principal is not None:
-        context_data["runtime_principal"] = principal
-    if context_extra:
-        context_data.update(context_extra)
-    return crud_api_key.create_runtime_key(
+    return mint_runtime_token(
         db_session,
-        name="E2E Gateway Runtime Token",
-        account_id=test_user.account_id,
-        user_id=test_user.id,
-        context_data=context_data,
+        test_user.account_id,
+        test_user.id,
+        principal=principal,
+        context_extra=context_extra,
     )
 
 
 def _usage_rows(db_session: Any, endpoint: str) -> List[ApiUsage]:
-    return (
-        db_session.query(ApiUsage)
-        .filter(ApiUsage.endpoint == endpoint)
-        .order_by(ApiUsage.timestamp.asc())
-        .all()
-    )
+    return api_usage_rows(db_session, endpoint=endpoint)
 
 
 def _latest_usage(db_session: Any, endpoint: str) -> Optional[ApiUsage]:

@@ -1,0 +1,57 @@
+{
+  "id": "gf.auth.openai.missing",
+  "matrix_rows": [
+    "A1",
+    "R14"
+  ],
+  "description": "Synthetic. No bearer token: the gateway fails closed with an OpenAI-shaped 401 before any upstream dispatch.",
+  "recorded_at_revision": "c0c1226e6bbc6672943135735f6b7aaaa2e8d04c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Missing bearer token",
+        "type": "authentication_error",
+        "param": null,
+        "code": null,
+        "origin": "gateway"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

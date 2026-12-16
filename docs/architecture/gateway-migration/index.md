@@ -1,0 +1,439 @@
+# Gateway Rust Migration
+
+Status: Draft (exploration complete, implementation pending)
+Scope: Replace Preloop's Python model gateway data plane with a Rust implementation that is a **drop-in replacement** — same routes, wire behavior, accounting, governance, plugins, configuration, observability, and deployment surfaces — to cut per-request CPU/RAM and reduce serving cost.
+
+**Hard requirement:** the Rust gateway must maintain *everything that already exists*. No feature may be silently dropped, permanently flag-gated off, or simplified. During migration an internal Python forward path may be used as a temporary safety net for a not-yet-ported branch, but the final release must remove that dependency for all gateway routes and pass a full compatibility contract (Section 4) before Python gateway serving is retired.
+
+---
+
+## 1. What "the gateway" is today
+
+The gateway is Preloop's OpenAI-, Anthropic-, and Gemini-compatible LLM proxy. All managed-runtime model traffic enters here for auth, governance, model resolution, provider translation, streaming relay, and usage/cost accounting.
+
+### 1.1 Ingress routes (mounted in `backend/preloop/api/app.py::_register_gateway_routes`, ~line 995)
+
+| Prefix | Endpoint module | Routes |
+|---|---|---|
+| `/openai/v1` | `api/endpoints/openai_gateway.py` | `GET /models`, `POST /chat/completions`, `POST /responses`, `POST /embeddings` |
+| `/anthropic/v1` | `api/endpoints/anthropic_gateway.py` | `POST /messages`, `POST /messages/count_tokens`, `GET /models` |
+| `/gemini/v1beta` | `api/endpoints/gemini_gateway.py` | `GET /models`, `GET /models/{name}`, `POST /models/{name}:generateContent`, `POST /models/{name}:streamGenerateContent` |
+
+`OPENAPI` schema excluded (`include_in_schema=False`) for gateway routers.
+
+### 1.2 Service layer sizes (approximate, Python lines)
+
+| File | Lines | Role |
+|---|---:|---|
+| `services/openai_gateway.py` | 13,951 | Monolithic core: auth context enrichment, model resolution/aliasing/autoregistration, policy hooks, budgets, provider dispatch (LiteLLM + passthroughs), streaming translation, usage recording, session summaries, error normalization |
+| `services/model_gateway_events.py` | 1,290 | Event emission + secret redaction |
+| `services/model_gateway_usage.py` | 899 | Usage query/reporting service |
+| `services/gemini_gateway.py` | 696 | Gemini translation/adapter |
+| `services/model_gateway_auth.py` | 656 | Bearer/runtime-principal auth, model allowlists |
+| `services/model_gateway_budget_enforcer.py` | 651 | Budget/plan enforcement wrapper |
+| `services/model_gateway_budget.py` | 629 | Budget policies and checks |
+| `services/model_gateway_errors.py` | 472 | Error taxonomy + upstream error classification |
+| `api/endpoints/anthropic_gateway.py` | 402 | Anthropic ingress + seat/IdP/trusted-upstream auth |
+| `services/gateway_streaming.py` | 147 | ASGI streaming response finishing bookkeeping after last body frame |
+| `services/gateway_execution.py` | 144 | Immutable snapshots passed across DB phases |
+| `api/gateway_auth_dependency.py` | 136 | Shared bearer auth dependency |
+| `services/model_gateway_stream_observer.py` | 135 | Stream observation/usage extraction |
+| `services/model_gateway_denials.py` | 180 | Denial classification/messages |
+| **Supporting** | | `gateway_accounting_check.py`, `gateway_activity_body.py`, `gateway_activity_maintenance.py`, `gateway_claude_seat_auth.py`, `gateway_error_alerts.py`, `gateway_event_history.py`, `gateway_idp_auth.py`, `gateway_tool_activity.py`, `gateway_upstream_identity.py`, `gateway_usage_export.py`, `gateway_usage_index_queue.py`, `gateway_usage_search.py`, `host_exec_gateway.py` |
+
+### 1.3 Runtime role / deployment
+
+- Dedicated process role via `PRELOOP_SERVICE_ROLE=gateway` (also `all`, `chat`); see `api/app.py:327-330`, `services/service_roles.py`.
+- Gateway-only processes skip control-plane routes, API background workers, sweepers, MCP, flow orchestration (`api/app.py::_register_control_plane_routes` is API-only). They DO load gateway plugin lifecycle hooks (`on_gateway_startup` / `on_gateway_shutdown`; required hook failure blocks traffic).
+- Docker Compose: `gateway` service in `docker-compose.yml` (~line 127), host port 8001 → container 8000, same image, `command: python -m preloop.server ...`.
+- Helm: `helm/preloop/templates/gateway-deployment.yaml`, `gateway-hpa.yaml`, `configmap-nginx.yaml`, `control-plane-networkpolicy.yaml`.
+- `api`/`all` roles still own background passes; a split deploy needs at least one of them.
+
+### 1.4 Request hot path (per model call)
+
+1. **HTTP ingress** (FastAPI/Starlette) — parse body, extract headers.
+2. **Auth** (`gateway_auth_dependency.py`, `model_gateway_auth.py`): bearer token hash lookup, runtime-session revocation/ended checks, tenant/account checks, runtime principal, model allowlists, flow-execution marker (`host_exec_gateway`). Anthropic adds IdP bearer, Claude seat bearer, trusted-upstream identity.
+3. **Model resolution** (`OpenAIGatewayService._resolve_requested_model*`): account-scoped aliases, gateway alias collisions, flow-bound model, Claude/Codex subscription-OAuth family autoregistration + upstream verification.
+4. **Preflight governance**: gateway halt/kill switch, per-execution ceilings (`max_total_tokens`, `max_usd`, `max_turns`), repeated identical upstream failure breaker, budget policies (`model_gateway_budget*`), context-window checks, model allowlists.
+5. **Request policy & optimization**: `enforce_request_policy` / response policy (`model_content_policy`), governance tool stripping, context optimization (`context_optimization.py`), hosted-spend plugin meter hooks, operator notes.
+6. **Session identity**: resolve/create `RuntimeSession` from `X-Preloop-Session-Id`, vendor headers (Claude/Codex/OpenCode), `prompt_cache_key`, idle closer, parent lineage.
+7. **Credential resolution**: secret service / vault, OAuth refresh with per-account serialized lock, API-key/ambient (Bedrock/Azure) credentials.
+8. **Provider dispatch**:
+   - LiteLLM SDK (`litellm.completion` / `litellm.embedding`, pinned `>=1.103.9,<1.114`) as the default transcode adapter.
+   - Native passthroughs with direct `httpx`: Anthropic subscription-OAuth verbatim (`/v1/messages`), OpenAI-shaped `/responses` native passthrough, OpenRouter adapter, DeepSeek reasoning continuation, Codex ChatGPT-OAuth (`/backend-api/codex/responses`, optional WebSocket transport with warm sockets/session-affinity).
+   - Gemini translation adapter.
+   - Runner-bound local models over bounded runner transport.
+9. **Retry ownership**: gateway-owned bounded retries (nested LiteLLM/SDK retries disabled), Retry-After handling, terminal vs retryable classification.
+10. **Streaming relay**: sync generator → thread offload (`run_db_off_loop`) → ASGI `GatewayStreamingResponse`; SSE translation/normalization for OpenAI Chat/Responses/Anthropic/Gemini, tool-call deltas, usage chunks, `[DONE]`/`message_stop`; headers (`X-Preloop-Warning`, `X-Preloop-Usage-Id`, `X-Preloop-Runtime-Session-Id`, `x-codex-turn-state`).
+11. **Accounting/observability** (post-stream via deferred record): `ApiUsage` row, budget rollups, usage search indexing (queued worker), `ModelGatewayEventEmitter` redacted request/response events, tool activity, runtime session summary cadence (1/10/20…), OTLP GenAI spans, error alerts via NATS JetStream KV throttle.
+12. **DB ownership model**: no SQLAlchemy session spans provider I/O. Each phase opens/closes its own worker session ("Gateway database ownership" in `docs/architecture/gateway.md`). OAuth refresh is the explicit exception (holds serialized lock across bounded HTTP refresh).
+
+### 1.5 Hot-path dependencies
+
+- **Python-only / hard to port**: LiteLLM provider adapter breadth (price map, param support, OpenRouter/Anthropic/Azure/Bedrock quirks), Python in-process plugin system (`preloop.plugins`, `on_gateway_startup`, request/response policy hooks, service registry), content policy engine, context optimization, tokenizer-based preflight estimation (chars/4 fallback), OAuth refresh + Fernet encryption, account/session CRUD semantics via `preloop.models.crud`, SQLAlchemy/Alembic models, Pydantic schemas.
+- **External infra**: PostgreSQL (SQLAlchemy sync + async), NATS JetStream (alerts/KV, events, usage index queue), secrets/vault, price catalog (`services/data/model_prices.json` + runtime refresher), OTLP.
+- **Existing observability/perf harnesses**: `scripts/measure_gateway_overhead.py` (TTFB/TTLB/EOS gap, paired direct-upstream comparison), `scripts/perf/benchmark_gateway_usage.py`, `scripts/measure_gateway_index_memory.py`, `scripts/capacity/`, `docs/operations/gateway-memory.md`, `docs/operations/gateway-activity-storage.md`.
+
+### 1.6 Tests today
+
+- `backend/tests/endpoints/test_*gateway*.py` (~22 files) + `backend/tests/services/test_*gateway*.py`, prompt-cache/streaming/usage parity suites (see `.github/pytest-split-durations.json` for the full list).
+- Known contract tests: `test_gateway_worker_ownership.py`, `test_gateway_streaming_accuracy.py`, `test_gateway_pool_lifetime.py`, `test_gateway_usage_total_consistency.py`, `test_gateway_json_mode_translation.py`, `test_gateway_late_usage_rollup.py`, `test_openai_gateway_retry.py`, `test_gateway_error_origin.py`, Anthropic/IdP/trusted-upstream suites, Gemini suite.
+
+---
+
+## 2. Why Rust, and what to expect
+
+Cost driver is not raw request throughput alone — it is **replica count and memory per concurrent stream**:
+
+- Python process holds request + response bodies (parsed multiple times), LiteLLM objects, and thread-offloaded sync generators per in-flight stream; doc notes per-request memory sizing and OOMKill incidents (#670).
+- Each in-flight stream occupies Python CPU for SSE parsing/translation and GIL-bound JSON work; concurrency scales with workers/threads and RAM.
+
+Rust wins where:
+- HTTP/1.1+HTTP/2 framing, header handling, connection pooling, keep-alive (hyper/reqwest/tower).
+- Zero-copy/streaming SSE parsing and byte relay with small, bounded per-connection memory.
+- High concurrency of I/O-bound streams with no GIL, async tasks cheap (~KB per task).
+- Lower baseline RSS → denser pods / fewer replicas, lower TTFB overhead, less CPU per streamed token.
+- Predictable memory bounds and graceful cancellation/drop semantics.
+
+Rust does **not** automatically eliminate cost from:
+- Database queries/writes per request (auth, budget/usage rows, session lookup) — still Postgres round-trips unless cached/batched.
+- Provider adapter complexity (LiteLLM is large and changes).
+- Python plugin/governance logic if left in-process or called synchronously.
+
+**Key implication:** the biggest win comes from moving the **HTTP/SSE data plane** and keeping stateful/complex governance on a stable boundary (Python control plane or async event pipeline), while still guaranteeing a 100% drop-in behavior contract.
+
+---
+
+## 3. Migration approach
+
+### 3.0 Replacement scope (confirmed with the author)
+
+Rust replaces **only the dedicated gateway service/process**, not the entire backend. Concretely:
+
+- The Rust binary/container takes the place of the `PRELOOP_SERVICE_ROLE=gateway` deployment (docker-compose `gateway`, Helm `gateway-deployment`). It serves only `/openai/v1`, `/anthropic/v1` and `/gemini/v1beta`, with no control-plane/API routes and no background passes.
+- The Python API/control plane, CRUD layer, auth/budget/policy services, plugin system, accounting workers, scheduler and `chat-worker` remain as they are (Option A below). In the drop-in contract, "same persistent side effects" means Rust produces the same DB/accounting/event effects through those existing Python services/components or approved direct writes, not that Rust reimplements the whole backend.
+- Single-process `all`-role installs (native/single-node) currently mount gateway routes in the Python process as well. That is outside the Rust replacement target: those installs keep using the Python gateway path unless/until an internal proxy from the Python `all` process to the Rust gateway is added. Clients and deployments that use the dedicated gateway role see no difference.
+
+### 3.1 Non-negotiable: drop-in replacement
+
+Within the scope above, the Rust service must be deployable in the exact same slot as the Python gateway process:
+
+- Same image entry contract: serves the three gateway route prefixes on the configured port, honours `PRELOOP_SERVICE_ROLE=gateway` (plus `all`/`chat` if the Rust process is ever embedded), starts only gateway work (no API routes, no background passes), exposes the same `/health` fields.
+- Same environment variables, defaults, validation, feature flags, per-account `meta_data` overrides, per-model `meta_data` overrides, and per-deployment settings as the Python gateway today.
+- Same request/response wire contract for every route, provider, streaming and non-streaming variant, including status codes, error bodies/classes/origins, headers, SSE event sequences, and timing semantics.
+- Same persistent side effects: `ApiUsage` rows, budget rollups, runtime-session creation/closure/lineage, usage search documents, gateway events, tool activity, admin alerts, OTLP spans, plugin lifecycle hooks.
+- Same security and locking behavior: auth rejection rules, secret handling, log redaction, OAuth refresh locking, trusted-upstream/IdP/seat authentication.
+
+### 3.2 Architecture: Rust data plane + Python control plane (or full port), behind one drop-in service
+
+Two implementation shapes can satisfy the drop-in requirement:
+
+- **Option A (recommended): Rust gateway service + Python control plane behind an internal contract.**
+  The Rust binary replaces the Python `gateway` role as the externally visible service. For complex/stateful operations (auth/model resolution, policies, budgets, credential resolution/OAuth refresh, plugins, autoregistration, accounting writes) it calls a Python control-plane service over an internal versioned RPC (or consumes/publishes events). This keeps plugin/EE behavior intact while moving HTTP parsing, SSE translation/relay, provider HTTP calls, connections, retries, and metering emission into Rust. The internal hop must be fast (cached, batched, or async where contract allows) and health-checked; it is an implementation detail invisible to clients.
+- **Option B: Full Rust port including control plane and DB.** All logic and persistence move to Rust (`sqlx`/`tokio-postgres`), including ported adapters, policy engine, plugins (WASM or sidecar), pricing, and usage queries. Higher effort and higher parity risk for plugin/EE surfaces, but single binary.
+
+In both cases, the external contract is identical and drop-in. During migration only, a **compatibility fallback** may forward unported internal branches to the existing Python gateway implementation so early traffic can shift safely; every fallback branch must have a removal ticket and the final gate is zero fallback usage (Section 4, G4).
+
+### 3.3 Recommended rollout shape
+
+1. Build contract fixtures and parity harness first from the current implementation.
+2. Implement Rust ingress + passthrough providers + accounting contract, parity-tested route by route.
+3. Port each remaining feature/provider branch until the compatibility fallback has no reachable route.
+4. Run shadow/dual-run comparisons, then canary cutover per route/provider, then swap the `gateway` deployment.
+5. Retire Python gateway serving only after the full drop-in compatibility contract passes on production-equivalent fixtures and a steady-state dual-run window.
+
+### 3.4 Target Rust service topology
+
+```
+Clients (Claude Code, Codex, OpenCode, agents)
+        │  HTTP/1.1, HTTP/2, SSE, WebSocket (Codex)
+        ▼
+┌──────────────────────────── Rust `preloop-gateway` ────────────────────────────┐
+│ ingress (axum/hyper/tower)                                                     │
+│  ├─ body limit / decompress / request-id / OTLP trace extraction               │
+│  ├─ route group: openai | anthropic | gemini                                   │
+│  ├─ auth + model resolution + preflight (cached control-plane client)          │
+│  ├─ request/response policy, tool stripping, context optimization hooks        │
+│  ├─ provider adapter layer:                                                    │
+│  │    passthrough (raw stream copy) | transcode (JSON rewrite + SSE mapping)   │
+│  │    OpenAI chat/responses, Anthropic messages, Gemini, embeddings,           │
+│  │    Codex HTTP + WebSocket, runner-local transport                           │
+│  ├─ retry/error classifier (shared taxonomy contract)                          │
+│  ├─ streaming relay: backpressure, cancellation, client-disconnect handling    │
+│  ├─ runtime session resolution/headers + idle closer                           │
+│  └─ metering emitter (bounded channel → durable queue → accounting)            │
+└───────────────┬──────────────────────────────┬─────────────────────────────────┘
+                │ control-plane RPC            │ usage/events (async, durable)
+                ▼                              ▼
+   Python control plane (existing services)   Python accounting/workers
+   - auth/model resolution, allowlists        - ApiUsage write, budget rollups
+   - budget/policy/plugin/custom hooks         - search index queue, summaries
+   - credential resolution/OAuth refresh       - events, alerts, OTLP export
+   - autoregistration, session lookup/create
+```
+
+Design points:
+- **Control-plane RPC contract**: versioned internal API (gRPC via tonic or JSON/HTTP over mTLS) returning immutable snapshots (mirror `gateway_execution.py` dataclasses). Must define timeouts, fail-closed vs fail-open per check (match today: budget eval fail-open on unpriced, auth fail-closed).
+- **Caching**: price/budget cache and the two short-TTL caches that exist today (kill-switch halted scopes, account governance metadata) with revocation pub/sub (NATS) for invalidation. Never cache secrets longer than needed; OAuth refresh stays in Python lock. **Authentication is not cached**: `model_gateway_auth.py` states as a deliberate rule that credentials and their current bindings are checked on every call, and authentication also writes `last_used_at` per request. [ADR 0002](../decisions/0002-gateway-rust-boundary.md) declines the auth cache this section originally proposed; reinstating it needs its own record and its own G3 argument.
+- **Metering path**: emit a versioned usage event (request id, account/key/model, tokens, cost inputs, timings, error class, redacted payload refs) synchronously to a bounded in-memory queue; flush after response body completion semantics match current deferred recording; backpressure policy must be explicit (drop vs block) and preserve exactly-once row semantics via idempotency key (request id).
+- **Streaming semantics**: port `GatewayStreamingResponse` behavior — finish terminal SSE frame before bookkeeping, cancellation/drop drains pull, late usage rollup on incomplete streams, header emission before body generator resolution where currently true (streaming ignores some headers).
+- **Provider transports**: reqwest/hyper for HTTP/1.1+2; `tokio-tungstenite` for Codex WS; connection pool per upstream/credential; proxy support; TLS/CA; HTTP/2 keepalive.
+- **Config parity**: env vars, feature flags (`model_gateway_*`, `CODEX_UPSTREAM_WEBSOCKET*`, `MODEL_GATEWAY_*`, `GATEWAY_ERROR_ALERT_INTERVAL_SECONDS`, HSTS, OTLP etc.), per-account `meta_data`, per-model overrides.
+- **Plugin boundary**: Python plugin hooks (`request_dependency`, policy, hosted_spend, session title service registry) exposed via control-plane RPC or local Unix socket; define hook ordering and failure behavior identical to today. Keep gateway startup hook handshake so dedicated Rust process fails closed if required plugin hook fails.
+- **Observability**: OTLP GenAI spans matching `gen_ai.conversation.id`; structured logs with redaction parity; `/health` fields (model price map, etc.); error alert throttle via NATS KV.
+
+---
+
+## 4. Drop-in compatibility contract (release gate)
+
+The Rust gateway is only accepted as a drop-in replacement when **all** of the following pass against the production-equivalent fixture corpus and dual-run comparison. Any single failure blocks cutover.
+
+### G1. Route and protocol parity
+- Every route in Section 1.1 exists with identical method/path/prefix, status codes, and `include_in_schema` behavior.
+- OpenAI Chat Completions, Responses (native passthrough + transcode fallback + Codex payload), Embeddings; Anthropic Messages + count_tokens + models; Gemini generate/stream/models; model listing.
+- Streaming and non-streaming variants for every supported branch.
+- Provider coverage matches today: LiteLLM-routed providers, OpenRouter, DeepSeek reasoning continuity, Anthropic subscription-OAuth passthrough, OpenAI native Responses passthrough, Azure/Bedrock ambient credentials, Codex ChatGPT-OAuth HTTP + opt-in WebSocket, runner-bound local models.
+
+### G2. Wire-fidelity parity
+- Byte/event-level SSE parity: event names, JSON field shapes, order, terminal events (`[DONE]`, `message_stop`), tool-call deltas, usage chunks, keepalives, error events after stream open.
+- Headers: `X-Preloop-Warning` (order, 256-char truncation), `X-Preloop-Usage-Id` (non-streaming `/openai/v1` only when row written), `X-Preloop-Runtime-Session-Id` (all three prefixes incl. streaming), `x-codex-turn-state` relay, Anthropic header relay rules, CORS exposure, Codex routing headers, OpenCode identity allowlist, no credential relaying.
+- Error parity: status, body shape, `origin`, error class/status taxonomy, terminal vs retryable behavior, `Retry-After`, `upstream_protocol` 400, `hosted_tariff_unconfigured` 503, `gateway_translation_error` 500, `repeated_upstream_failure` 424, `execution_budget_exceeded`, budget/protocol denials.
+- Request/response transformations: max token alias precedence, reasoning effort, JSON mode/schema translation, tool normalization/stripping, context optimization, response output item construction, Anthropic blocks/cache_control/beta merge, DeepSeek encrypted reasoning items (scope binding, 4 MiB limit, invalid_reasoning_content).
+- Timing/ordering: no bookkeeping before final body frame; late usage rollup; stream disconnect abort; no replay after stream output.
+
+### G3. Auth and governance parity
+- All credential types: plain API key, runtime-principal bearer, flow-execution marker, read-only review, ended-session rejection, Anthropic seat bearer, IdP bearer, trusted-upstream identity (only when credential flagged), host-exec marker.
+- Model resolution: account aliases, alias collisions/warnings, flow-bound model, Claude/Codex family autoregistration (flags, verification, cache TTLs), subject allowlists.
+- Kill switch/halt, per-execution ceilings (env defaults + flow overrides + messages), repeated-failure breaker (fingerprint logic, default N, terminal classes), budget policy evaluation (account/flow/agent/key/user/alias), unpriced fail-open + warning header + admin alert, pricing overrides/prepaid/fx, subscription $0 spend + API-equivalent metadata.
+- Content policy request/response hooks, governance tool stripping, hosted-spend metering plugin, context optimization, operator notes, session summary/title service boundaries.
+- Gateway startup/shutdown plugin handshake; required startup hook failure blocks serving; dedicated gateway runs zero background passes.
+
+### G4. Persistence and accounting parity
+- `ApiUsage` rows: account/key/model/alias/provider, tokens incl. cache breakdown and warnings, cost source (`unpriced`/override/subscription), rate-limit telemetry columns/snapshot, provider identity, tool meta/fingerprint, error class/status/timings, transport/ws fields, purposes/summary tagging.
+- Budget rollup and spend semantics; execution metrics/failure categories; runtime-session creation, parent lineage, idle closer, summaries, titles; usage search documents/queue; gateway events + redactions; tool activity; admin alert KV throttle semantics.
+- DB ownership rule: no long-lived DB transaction/session across provider I/O; OAuth refresh serialization preserved; repeated-cancellation worker drain semantics preserved. Per [ADR 0002](../decisions/0002-gateway-rust-boundary.md) the ledger is written by a Python consumer through `preloop.models.crud`, so no exception to the DB-access rule is claimed; the consumer keeps the usage row and its budget rollups in one transaction.
+- **G4 fallback-zero gate:** the compatibility forward-to-Python path is disabled and verified unreachable/zero-hit in production metrics; deleting it is part of the final release.
+
+### G5. Config, observability, deployment parity
+- All gateway env vars/flags and defaults/validation match; config diff test passes.
+- `/health` payload fields match (including model price map state); OTLP GenAI spans/attributes; structured log fields/redaction; Sentry boundary behavior; error alert metrics.
+- `PRELOOP_SERVICE_ROLE` behavior, `docker-compose.yml` gateway service, Helm `gateway-deployment.yaml`/HPA/nginx/network policy, ports, graceful shutdown/drain, resource limits re-sized from measured use.
+
+---
+
+## 5. Task breakdown
+
+Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria. Estimates are rough t-shirt sizes for orientation. Every task must preserve the drop-in contract; tasks that cannot guarantee parity must use a temporary compatibility fallback tracked with a removal ticket.
+
+### Phase 0 — Baseline, inventory, and decision gates
+
+- [x] **T0.1 Capture current cost/latency baseline** (M)
+  - Canonical target: dedicated `PRELOOP_SERVICE_ROLE=gateway` process only (1 CPU / 1 GiB caps from `scripts/capacity/compose.yaml`), deterministic local fake upstream (no provider keys), concurrency levels 1, 8, 32, 64.
+  - Cover OpenAI Chat Completions, Responses, Embeddings, Anthropic Messages, Gemini generate/stream and model listing (streaming and non-streaming where supported), tiny and large payloads; measure paired direct-to-fake vs through-gateway latency plus per-stage client latency, errors, throughput, gateway RSS/CPU, DB pool and usage-queue health.
+  - Store checked-in summary in `scripts/perf/results/gateway-baseline-<date>.json` and method/tables in `docs/operations/gateway-migration-baseline.md`; keep the rerun command as the Phase 5 comparison protocol.
+  - Results recorded 2026-12-14: [baseline doc](../../operations/gateway-migration-baseline.md), checked-in JSON `scripts/perf/results/gateway-baseline-2026-12-14.json`, harness `scripts/capacity/gateway_run.py` + `scripts/perf/summarize_gateway_baseline.py`.
+  - Optional deferred check (needs real provider keys): `scripts/measure_gateway_overhead.py` paired real-upstream series.
+- [x] **T0.2 Feature/route inventory complete** (S)
+  - Walk every code path in `openai_gateway.py` and endpoints; produce feature matrix: route/provider/streaming/auth type/feature flags (`meta_data.gateway.*`, account flags)/DB tables touched/plugin hooks invoked.
+  - Mark which features are OSS core vs EE plugin-provided (hosted_spend, billing entitlement hooks, session title/summary service registry).
+  - Tag each row with the golden fixture IDs that prove parity (feeds G1–G5).
+  - Results recorded 2026-12-14: [gateway migration matrix](matrix.md), covering routes, auth, model resolution, providers/transports, protocol/streaming behavior, governance, accounting side effects, plugin/EE hooks, flags/deployment, and explicit out-of-scope surfaces.
+  - Exit: reviewed matrix in `docs/architecture/gateway-migration/matrix.md`, every row mapped to tests and reserved golden fixture IDs.
+- [x] **T0.3a Golden wire corpus — harness, format and first slice** (M)
+  - Deterministic fixture format, in-process recorder, replay suite, structural diff and a coverage gate tying the corpus to the T0.2 inventory.
+  - Delivered 2026-12-15: [corpus format and burn-down](corpus.md); harness in `backend/tests/gateway_golden/`, fixtures in `backend/tests/fixtures/gateway_golden/`.
+  - Recording runs in-process against the real app, real auth and a scriptable capturing loopback upstream: `PRELOOP_RECORD_GATEWAY_GOLDEN=1 pytest backend/tests/gateway_golden/`. Without the flag the same suite replays and asserts. The capacity lab is payload-free by policy and is deliberately not used as a recorder.
+  - First slice recorded: the OpenAI family — chat stream/non-stream, tool calls, embeddings, model listing, auth failures, upstream 4xx, retry success/terminal, explicit session header. Each fixture captures the forwarded upstream request, the client-facing response or SSE frame sequence, and the `ApiUsage`/`RuntimeSession` rows it wrote.
+  - Exit: ✅ recorder proven end to end — two consecutive recordings are byte-identical, a tampered fixture fails replay with a readable diff, and the coverage gate accounts for every reserved id.
+- [ ] **T0.3b Record the remaining fixture families** (L)
+  - **12 of the 345 reserved `gf.*` ids are recorded.** The other 333 are enumerated in `backend/tests/gateway_golden/pending.toml`, each with its blocker and the follow-up task that will record it; `test_corpus_coverage.py` fails if that list grows or if any reserved id is unaccounted for.
+  - Largest blocks: model resolution/authorization (T4.1), Anthropic incl. seat/IdP/trusted-upstream (T3.5), plugin-dependent rows (T4.9), remaining provider adapters (T3.3), governance (T4.4), Responses branches (T3.2), Gemini (T3.6), Codex HTTP/WS (T3.8/T3.9).
+  - Known fidelity limits recorded in [the corpus doc](corpus.md): `TestClient` only exercises the pre-2.4 `GatewayStreamingResponse` branch, and EOS-gap ordering must be asserted lab-side.
+  - Exit: deterministic fixture corpus usable by Rust and Python contract tests; covers 100% of T0.2 rows and `pending.toml` is empty.
+- [ ] **T0.4 Decide boundary for control plane & accounting** (S)
+  - Choose gRPC vs HTTP/JSON RPC; choose synchronous preflight set vs async-only checks; define fail-open/closed semantics; choose usage write path (Rust direct Postgres vs event → Python).
+  - Confirm the choice preserves the drop-in contract and `preloop.models.crud` DB-access rule (or document an approved exception).
+  - Record drafted 2026-12-15: [ADR 0002: control-plane and accounting boundary](../decisions/0002-gateway-rust-boundary.md), status **Proposed**. Each of the four points carries a recommendation and the evidence for it; the appendix cites the tree at `c0c1226e6`.
+  - Recommendations: HTTP/JSON transport on the API service; at most two blocking control-plane round trips per request (batched preflight + credentials) with authentication *not* cached; fail-open/closed recorded as a per-check inventory rather than a new policy; usage written by a Python consumer from a durable event, with the row id minted by the gateway as both idempotency key and `X-Preloop-Usage-Id`.
+  - Exit: ADR **Accepted** (founder sign-off). T1.1–T1.5 encode its decisions and are blocked until then.
+- [x] **T0.5 CI plan for Rust crate** (S)
+  - Add Rust unit/integration test job, clippy/fmt/audit, cargo cache, build reproducibility (pinned toolchain), image build changes.
+  - Delivered 2026-12-15: [Rust CI lane](rust-ci.md); workspace in `rust/`, job `rust-fast` in `.github/workflows/ci.yml`, guard test `backend/tests/test_rust_ci_workflow.py`.
+  - One crate (`gateway-core`), an exact-pinned toolchain, `--locked` everywhere, lint policy in `[workspace.lints]`, `cargo deny` over advisories/bans/licences/sources, and a digest-pinned two-stage container build that CI builds and does not publish. The lane is path-filtered on `rust/**` and gates `fast`.
+  - The 31 `gf.deploy.*` fixture ids previously deferred to T0.5 are config, deployment and health contracts, not CI work; they move to **T2.2**, whose exit is the config diff against the Python settings inventory. The [corpus burn-down](corpus.md#coverage-and-the-burn-down) records the new grouping.
+  - Deferred with reasons in the doc: picker routing for Rust jobs, release-image wiring (including `scripts/release.py --check-versions`), musl/cross builds, and splitting the lane into a fast/full pair.
+  - Exit: ✅ the lane runs green on the workspace, and the guarantees it rests on — exact toolchain, committed lockfile, `-D warnings`, verified cargo-deny download — are asserted by a test rather than by convention.
+
+### Phase 1 — Contracts and control-plane extraction (Python side prep)
+
+- [ ] **T1.1 Define immutable gateway snapshot/RPC schemas** (M)
+  - Extract current phase boundaries (`gateway_execution.py` snapshots) into versioned wire contracts: auth context, model snapshot, budget decision, policy decision, credential handle, session id, usage record inputs.
+  - Generate shared types (protobuf/JSON schema) with compatibility tests.
+- [ ] **T1.2 Build internal control-plane endpoints** (L)
+  - Wrap existing Python service functions behind authenticated internal RPC:
+    - `POST /internal/gateway/auth-context` (bearer/seat/IdP/trusted-upstream)
+    - `POST /internal/gateway/resolve-model` (aliases, flow binding, autoregistration hooks)
+    - `POST /internal/gateway/preflight` (allowlists, halt, per-execution ceilings, repeated-failure breaker, budget, context-window)
+    - `POST /internal/gateway/request-policy` + response-policy hook (stream-aware wrapper contract)
+    - `POST /internal/gateway/credentials` (resolve/refresh, returns short-lived handle/material per current security rules)
+    - `POST /internal/gateway/session` (resolve/create/idle/parent)
+    - `POST /internal/gateway/plugins/hooks` (startup handshake, operator notes, titles/summaries opt-in)
+    - `POST /internal/gateway/model-list` (inventory, unpriced filtering, Codex catalog filter)
+  - Reuse gateway service code (avoid duplicated logic). Respect DB ownership rules (short worker sessions).
+  - Exit: Python endpoints covered by tests; latency measured; timeout/circuit-breaker behavior defined; responses proven identical to in-process results via fixtures.
+- [ ] **T1.3 Usage/event ingestion API + idempotency** (M)
+  - Define versioned usage event schema matching `_record_gateway_request_inner` inputs and post-stream semantics.
+  - Decide transport (NATS JetStream durable subject vs authenticated HTTP batch); implement Python consumer that writes via existing CRUD with dedupe on `request_id` and preserves budget rollup/summary/index triggers.
+  - Handle partial/aborted streams and late usage rollups.
+- [ ] **T1.4 Revocation/cache invalidation channel** (M)
+  - Publish key/model/session revocation & config changes over NATS; define TTL cache semantics and fail-closed auth.
+- [ ] **T1.5 Policy/plugin contract for streaming** (M)
+  - Specify how Rust calls Python request/response policy on complete SSE events/frames with bounded buffering; define behavior when control plane is slow/unavailable; define hosted_spend meter hook call points (currently in passthrough streams).
+  - Include token-count estimation contract (`services/token_counter`/chars/4 fallback) and context optimization opt-in.
+- [ ] **T1.6 Parity harness scaffolding** (M)
+  - Python test server + Rust gateway harness sharing golden corpus; diff tool comparing status, headers (allowlist), normalized JSON, SSE event sequence, usage rows, session/event side effects.
+  - Harness must enforce G1–G5 as executable checks.
+- [ ] **T1.7 Temporary compatibility fallback mechanism** (S)
+  - Internal-only per-route/provider forward from Rust to existing Python gateway implementation, disabled by default, with metrics per fallback branch and a single feature flag; every fallback branch recorded in a tracking table with removal task IDs.
+  - Exit: fallback can route any unported branch; tests prove transparent wire behavior; G4 gate measures zero hits at release.
+
+### Phase 2 — Rust gateway skeleton (data plane core)
+
+- [ ] **T2.1 Workspace and service skeleton** (S)
+  - Crates: `gateway-core` (types/config/shared error), `gateway-http` (axum/tower ingress), `gateway-providers` (reqwest/adapters), `gateway-relay` (SSE/streaming), `gateway-accounting` (event emitter), `gateway-control-client`.
+  - Add `Dockerfile` target/multi-stage build; binary `preloop-gateway`; versioning (`--version`, build info).
+  - T0.5 already landed the workspace, the `gateway-core` crate, the `preloop-gateway` binary with its `--version` contract, `rust/Dockerfile` and the CI lane — see [Rust CI lane](rust-ci.md). T2.1 adds the remaining crates to `members` and moves the binary target out of `gateway-core`; the lane needs no change to cover them.
+  - Exit: `/health` + echo route compiling in CI; image builds.
+- [ ] **T2.2 Config/env parity layer** (M)
+  - Parse all gateway-relevant env vars/flags with same defaults/validation; startup validation; secret loading; log sanitization.
+  - Owns the 31 `gf.deploy.*` contracts reassigned from T0.5 (47 pending ids in total) — config, env, role, health, OTLP, drain and deployment surfaces. ADR 0002 notes there is no existing base to diff against: `config.py` is 2,451 lines whose `from_env` reads ~500 explicit `os.getenv` calls, so the inventory is part of this task.
+  - Exit: config diff test against Python settings inventory.
+- [ ] **T2.3 HTTP ingress + limits + errors** (M)
+  - Body size limits, decompression, timeouts, request IDs, CORS, header sanitation (`_sanitize_header_value` parity), ASGI-equivalent status codes, OpenAI/Anthropic/Gemini error body shapes.
+- [ ] **T2.4 Streaming relay core** (L)
+  - SSE parser/encoder with bounded buffers, backpressure, cancellation/client disconnect, terminal-frame-before-bookkeeping ordering, drop-drain semantics, keepalive handling, metrics (TTFB/TTLB/EOS gap).
+  - Exit: parity against Python streaming accuracy tests/fixtures; load test memory bound per stream.
+- [ ] **T2.5 Retry/timeout/error taxonomy** (M)
+  - Port retry ownership rules, nested-retry disable semantics (no double retry), status/error classification (`upstream_protocol`, `hosted_tariff_unconfigured`, `gateway_translation_error`, etc.), Retry-After, 'stream already emitted ⇒ no replay'.
+- [ ] **T2.6 Control-plane client** (M)
+  - Typed client with deadlines, connection pooling, retries only where safe, circuit breaker, tracing propagation; fail-closed/fail-open policy per call.
+
+### Phase 3 — Provider adapters (incremental, route by route)
+
+Order chosen by traffic share and adapter simplicity. Each task includes golden-corpus parity tests; any branch not yet ported must be routed through T1.7 fallback (never rejected or altered).
+
+- [ ] **T3.1 Anthropic subscription-OAuth passthrough** (M)
+  - Verbatim `/v1/messages` forward with beta header merge, system block/cache_control preservation, bounded headers, usage side-parser, tool stripping/governance hooks still applied, errors.
+- [ ] **T3.2 OpenAI native Responses passthrough (API-key / openai-shaped)** (M)
+  - Forward `/responses` verbatim (stream + non-stream), side-parser for response id/usage/text, 404/405/501 capability memory TTL 15m, `meta_data.gateway.responses_api` auto/native/transcode, OpenCode identity header allowlist.
+- [ ] **T3.3 OpenAI Chat Completions via provider adapter** (L)
+  - Replace LiteLLM call path for major providers (openai, anthropic API-key, openrouter, deepseek, bedrock/azure ambient if in scope) — request translation, supported-param filtering, max_tokens aliases, reasoning_effort, JSON mode/schema translation, response normalization, SSE chunk normalization, usage extraction.
+  - Start with OpenAI-compatible direct providers (`openai`, `openai-compatible` custom endpoints) to limit scope; unported providers go through compatibility fallback until their adapter parity passes.
+- [ ] **T3.4 OpenAI Responses transcode fallback** (L)
+  - Responses→chat translation parity when upstream lacks `/responses`; instructions/reasoning/include/store/prompt_cache_key preservation; Codex tool restoration; DeepSeek reasoning item encryption/continuity (needs shared Fernet key or control-plane crypto endpoint).
+- [ ] **T3.5 Anthropic Messages + count_tokens** (L)
+  - Client translation/forwarding, seat auth, IdP auth, trusted-upstream identity, tool normalization, streaming events (`message_start`, content blocks, deltas, `message_stop`), token counting fallback/upstream.
+- [ ] **T3.6 Gemini generateContent / streamGenerateContent** (M)
+  - Nested translation layer parity, model listing, SSE mapping.
+- [ ] **T3.7 Embeddings** (S/M)
+  - OpenAI embeddings body validation, retry/accounting parity (no streaming/tool handling), vector storage policy (count/width only).
+- [ ] **T3.8 Codex ChatGPT-OAuth HTTP path** (L)
+  - Payload build/sanitize from chat/responses, tool choice translation, routing headers, `x-codex-turn-state`, response→chat normalization, usage accounting, model autoregistration hooks via control plane.
+- [ ] **T3.9 Codex upstream WebSocket (opt-in)** (L)
+  - Warm socket pool per (account, `session-id`), incremental vs full resend diff rule, age/idle/max-socket limits, fallback-to-HTTP window, per-model/account/global override precedence, usage `transport`/`ws_mode`/`ws_override_source`.
+- [ ] **T3.10 Runner-bound local models** (M/L)
+  - Bounded runner transport parity (required for drop-in; may be scheduled after main providers using fallback in the interim).
+- [ ] **T3.11 Model listing endpoints** (S)
+  - `/models` parity including unpriced hosted model filtering plugin hook, Codex catalog filter, Anthropic model shape.
+- [ ] **T3.12 Remove all compatibility fallback branches** (M)
+  - After T3.1–T3.11 pass parity, remove Rust→Python gateway forwarding code and flags; assert zero reachable fallback routes in tests; record in G4 evidence.
+
+### Phase 4 — Governance, sessions, accounting parity
+
+- [ ] **T4.1 Auth + model allowlists integration** (M)
+  - Runtime principals, ended-session reject, host-exec marker, flow-bound model, plain-key session opt-in semantics; caching + revocation.
+- [ ] **T4.2 Budget preflight + warnings** (M)
+  - Account/flow/agent/key policy evaluation via control plane; unpriced-model warning header + admin alert path; `X-Preloop-Warning` ordering/truncation.
+- [ ] **T4.3 Kill switch / execution ceilings / repeated-failure breaker** (M)
+  - Gateway halt, per-execution token/USD/turn ceilings, default limits env, fingerprint failure breaker (HTTP 424 `repeated_upstream_failure`, terminal classes).
+- [ ] **T4.4 Content policy hooks + tool stripping + context optimization** (L)
+  - Request/response policy via control-plane RPC; stream wrapper parity; governance tool stripping (passthrough and transcode); context optimization opt-in; hosted_spend meter.
+- [ ] **T4.5 Runtime session resolution + response headers** (M)
+  - Full precedence chain, parent lineage, idle closer (writes via control plane), `X-Preloop-Runtime-Session-Id`, `/runtime-sessions/resolve`.
+- [ ] **T4.6 Usage recording parity** (L)
+  - All fields: tokens/cache breakdown, cost source/pricing override, `api_equivalent_cost` subscription zero-dollar, rate-limit telemetry snapshot, provider identity, tool meta/fingerprint, error class/status, timings, transport fields.
+  - Verify totals consistency tests.
+- [ ] **T4.7 Events/redaction + search indexing hooks** (M)
+  - Redacted payload capture limits (`MODEL_GATEWAY_MAX_PREVIEW_CHARS`, capture-content flag), search corpus writes via queue, session summaries/titles ownership boundaries.
+- [ ] **T4.8 Alerts/OTLP/health parity** (M)
+  - Error alert throttle (NATS JetStream KV semantics, local budget, 4MiB cap), OTLP GenAI spans, `/health` price map fields, Sentry filtering boundary.
+- [ ] **T4.9 Plugin lifecycle + startup hook fail-closed** (S/M)
+  - Gateway-only process handshake with Python plugin manager; required hook failure prevents serving.
+
+### Phase 5 — Shadow mode, cutover, decommission
+
+- [ ] **T5.1 Shadow/dual-run mode** (M)
+  - Mirror production requests to Rust gateway (no upstream side effects: replay against mock/stubbed upstream or compare pre-dispatch decisions + response transforms from recorded upstream), diff decisions/headers/usage events/SSE sequences against Python.
+  - Define shadow sampling, SLO, diff triage; run G1–G5 suite continuously.
+- [ ] **T5.2 Route-by-route canary cutover** (M)
+  - Feature flag at proxy/ingress (nginx/helm) to send % traffic per route/provider to Rust; automated rollback; per-account overrides.
+  - Order: `/models` → embeddings → non-streaming chat/responses → Anthropic passthrough → streaming chat/responses → Anthropic messages → Gemini → Codex HTTP → Codex WS → runner-local.
+  - Exit: every route/provider canary at 100% for the agreed soak window with zero parity defects and G1–G5 green.
+- [ ] **T5.3 Dedicated gateway deployment swap** (M)
+  - Helm `gateway-deployment.yaml` runs Rust image; readiness/liveness, graceful shutdown (drain in-flight streams), resource requests/limits re-sized from measured RSS; HPA metrics; network policy; compose profile update; keep Python control-plane deployment available where Option A applies.
+  - Same service/port/env contract so existing deployments need no client-side change (drop-in).
+- [ ] **T5.4 Remove Python gateway data-plane code** (L)
+  - After dual-run period with zero parity defects and G4 fallback-zero proof: delete/deprecate route mounting in `api/app.py`, split/remove data-plane parts of `openai_gateway.py` (retain control-plane modules required by Option A), migrate/retain tests as Rust contract/integration + Python control-plane tests; update docs (`docs/architecture/gateway.md`, `docs/guide/concepts/model-gateway.md`, operations docs, README/ARCHITECTURE, AGENTS if commands/build change).
+- [ ] **T5.5 Post-cutover cost/perf verification** (S)
+  - Re-run T0.1 benchmark; report RSS/CPU/replica count/cost delta; set capacity docs.
+
+### Phase 6 — Hardening & ongoing parity
+
+- [ ] **T6.1 Fuzz/property tests** for SSE parsing/translation, header sanitization, error normalization, retry classification.
+- [ ] **T6.2 Security review**: secret handling in Rust/control-plane RPC, OAuth lock ownership, header injection, SSRF via custom `api_endpoint`, log redaction.
+- [ ] **T6.3 Load/soak tests** with long SSE streams, disconnects, slow clients, upstream stalls.
+- [ ] **T6.4 Runbook + alerts** for Rust gateway (crash loops, control-plane degradation, queue overflow/usage loss alerting).
+- [ ] **T6.5 Provider adapter contribution guide** (how to add a provider without LiteLLM, or decide to keep LiteLLM fallback service).
+
+---
+
+## 6. Critical parity constraints (must not regress)
+
+1. **Streaming finish ordering**: usage recording/deferred callback occurs after final SSE body frame (`GatewayStreamingResponse` docstring). Client stop-at-`[DONE]` timing counts must match.
+2. **No SQLAlchemy session across provider I/O**; repeated cancellation drains workers; OAuth refresh lock spans refresh only. Rust control-plane RPC must preserve equivalent ownership/locking (refresh only in Python lock).
+3. **DB access rule** (from `AGENTS.md`): backend code must use `preloop.models.crud`. Settled by [ADR 0002](../decisions/0002-gateway-rust-boundary.md): all gateway DB writes flow through a Python consumer, so no exception is claimed. The consumer additionally needs a DB-level idempotency constraint that does not exist today (gateway usage rows have none), following the partial-unique-index precedent already used for imported usage.
+4. **Observability/accounting fields**: `X-Preloop-Warning` order/truncation (256 chars), `X-Preloop-Usage-Id` only non-streaming `/openai/v1` when row written, `X-Preloop-Runtime-Session-Id` on all three prefixes incl. streaming, `x-codex-turn-state`.
+5. **Retry ownership**: gateway owns retries; no nested retries; terminal errors single-attempt (`hosted_tariff_unconfigured`, `gateway_translation_error`, protocol errors); no replay after stream output.
+6. **Budget fail-open on unpriced**: hard limit warns and serves when pricing unavailable, with header + admin alert; subscription OAuth $0 spend with API-equivalent metadata.
+7. **Auth fail-closed**; ended runtime session rejects inference; trusted-upstream identity headers ignored unless credential flagged; IdP/seat auth semantics.
+8. **Header/body fidelity** on passthrough branches: Anthropic system block array + cache_control + beta merge; Codex routing headers; OpenRouter app attribution; DeepSeek encrypted reasoning items bound to account/model/tool IDs (4 MiB ASCII envelope).
+9. **Plugin/gateway startup**: required gateway startup hook failure prevents serving traffic; dedicated gateway runs no background passes (`service_roles.background_passes_allowed`).
+10. **Unpriced hosted model filtering** on model listing when hosted metering plugin loaded, admin `unpriced:true` variant.
+
+---
+
+## 7. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| LiteLLM behavior gap (param support, provider quirks, streaming usage) | Wrong request/Rate errors per provider | Hybrid fallback (T1.7) for unported branches; golden corpus per provider; only remove fallback after parity passes |
+| Policy/plugin hooks too slow over RPC | Added latency eats cost win | Cache policy decisions by (account, key, model, request fingerprint) with invalidation; evaluate only changed/needed hooks; local WASM option later |
+| Usage event loss/duplication on crash/disconnect | Billing/analytics inaccuracy | Durable queue (NATS JetStream or outbox), idempotency key, reconciliation job comparing request ids, alert on consumer lag |
+| Control plane outage takes gateway down | Model traffic outage | Separate failure domains; fail-closed auth/budget per spec; circuit breaker with explicit error codes; keep Python gateway as rollback path |
+| OAuth refresh concurrency/corruption | Credential invalidation | Keep refresh in single Python lock owner; Rust requests only resolved short-lived access credentials |
+| SSE semantic drift (tool-call deltas, DeepSeek reasoning, Codex WS) | Client breakage | Golden transcript corpus + byte/event-level parity tests in CI before cutover |
+| Security regression (secret leakage/log redaction, SSRF) | Critical | Reuse redaction rules/tests; security review task T6.2; fuzz headers/URLs |
+| Scope creep from full rewrite | Schedule blowup | Enforce compatibility contract + incremental fallback; do not port EE plugin internals initially if Option A retained |
+| Rust team unfamiliar with LiteLLM/provider matrices | Velocity/quality | Adapter interface + per-provider independent crates; Python reference implementation stays runnable |
+| Drop-in contract drift (silently dropping a feature/flag) | Existing customers break | T0.2 matrix keys every feature to fixture IDs; G1–G5 executable gates; no feature removed or permanently disabled |
+
+---
+
+## 8. Open questions for the author / team
+
+1. Which providers/routes dominate cost/traffic today (to prioritize adapter order — OpenAI chat vs Responses vs Anthropic vs Codex)?
+2. ~~Is direct Rust→PostgreSQL access acceptable, or should all writes flow through Python consumers?~~ Answered by [ADR 0002](../decisions/0002-gateway-rust-boundary.md) point 4: writes flow through a Python consumer from a durable event. Direct access was rejected mainly because the recording path is not one write but a 24-step pipeline including pricing and a session-summary model call, so Rust would inherit the migration's largest parity surface for no gain. Pending founder sign-off.
+3. Performance target: desired % reduction in replicas/RSS/CPU or target p95 overhead/TTFB?
+4. Can we run dual-run/shadow traffic against production upstreams safely with sampling and zero-side-effect stubs, or only in staging?
+5. What is the required dual-run soak duration and defect threshold before retiring the Python gateway data plane?
+6. For single-process `all`-role installs, should they keep the Python gateway indefinitely or eventually route gateway prefixes internally to the Rust process? (Dedicated gateway service replacement is confirmed in scope; `all` mode is currently out of scope.)

@@ -1,0 +1,1338 @@
+# Reserved golden-fixture ids that T0.3 has not recorded yet.
+#
+# Enforced by test_corpus_coverage.py: every id reserved in the T0.2 matrix
+# must be either recorded under tests/fixtures/gateway_golden/ or listed
+# here with a reason and the follow-up task that will record it. Entries are
+# removed as fixtures land; the list must never grow.
+
+[pending."gf.anthropic.count_tokens.denied"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.count_tokens.estimate"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.count_tokens.estimated"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.count_tokens.forwarded"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.count_tokens.upstream"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.errors"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.headers"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.headers"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.json"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.nonstream.passthrough"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.nonstream.transcode"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.passthrough"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.stream"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.stream.error"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.stream.passthrough"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.messages.stream.transcode"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.models.list"]
+reason = "Anthropic protocol family not yet recorded; needs Anthropic request/SSE shapes on the loopback upstream."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.seat_stream"]
+reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint."
+follow_up = "T3.5"
+
+[pending."gf.anthropic.trusted_denial_429"]
+reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.bearer"]
+reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.idp_fail_closed"]
+reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.idp_rejected"]
+reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.idp_valid"]
+reason = "Needs an IdP discovery/JWKS fixture served over HTTPS with the outbound address guard satisfied."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.missing_version"]
+reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.seat_rejected"]
+reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint; no fake exists yet."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.seat_valid"]
+reason = "Needs a configured ClaudeOrgConnection and a seat OAuth profile endpoint; no fake exists yet."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.trusted_secret_wrong"]
+reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.trusted_valid"]
+reason = "Needs a trusted-upstream scoped key and the upstream-secret handshake."
+follow_up = "T3.5"
+
+[pending."gf.auth.anthropic.x_api_key"]
+reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
+follow_up = "T3.5"
+
+[pending."gf.auth.api_key.revoked"]
+reason = "API-key revocation paths not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.credentials.api_key"]
+reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
+follow_up = "T4.1"
+
+[pending."gf.auth.credentials.azure_entra"]
+reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
+follow_up = "T4.1"
+
+[pending."gf.auth.credentials.bedrock"]
+reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
+follow_up = "T4.1"
+
+[pending."gf.auth.credentials.oauth_refresh"]
+reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
+follow_up = "T4.1"
+
+[pending."gf.auth.errors.401"]
+reason = "Remaining auth error shapes not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.errors.403"]
+reason = "Remaining auth error shapes not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.errors.no_secret_leak"]
+reason = "Remaining auth error shapes not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.execution_marker_finished"]
+reason = "Host-execution marker paths need a flow execution fixture."
+follow_up = "T4.1"
+
+[pending."gf.auth.execution_marker_forged"]
+reason = "Host-execution marker paths need a flow execution fixture."
+follow_up = "T4.1"
+
+[pending."gf.auth.execution_marker_valid"]
+reason = "Host-execution marker paths need a flow execution fixture."
+follow_up = "T4.1"
+
+[pending."gf.auth.gemini.header"]
+reason = "Gemini auth variants not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.auth.gemini.invalid"]
+reason = "Gemini auth variants not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.auth.gemini.query"]
+reason = "Gemini auth variants not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.auth.key_rejected.*"]
+reason = "API-key rejection variants not yet enumerated into concrete ids."
+follow_up = "T4.1"
+
+[pending."gf.auth.model_not_authorized"]
+reason = "Model authorization denials not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.oauth_mcp.*"]
+reason = "OAuth MCP token paths not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.oauth_mcp.revoked"]
+reason = "OAuth MCP token paths not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.oauth_mcp.valid"]
+reason = "OAuth MCP token paths not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.session.root_scope"]
+reason = "Session-scope auth variants not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.auth.session_pinned_ended"]
+reason = "Session-scope auth variants not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.deploy.activity_storage"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.anthropic_oauth_env"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.autoreg_flags"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.billing_flags"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.capture_index"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.codex_ws_config"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.compose"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.crypto_config"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.db_monitor"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.db_pool"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.default_execution_limits"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.endpoint_cidr"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.health.gateway"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.health.plugins"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.helm_manifest"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.hosted_reasoning_budget"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.http_runtime"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.idp_network"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.ingress_proxy"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.nats"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.otlp"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.ping"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.plugin_flag"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.provider_env"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.role_api_diff"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.role_gateway"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.sigterm_drain"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.telemetry_opt_out"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.testing_gates"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.upstream_retry"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.deploy.version"]
+reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
+follow_up = "T2.2"
+
+[pending."gf.errors.alert"]
+reason = "Remaining upstream error taxonomy branches not yet recorded."
+follow_up = "T2.5"
+
+[pending."gf.errors.policy_refusal"]
+reason = "Remaining upstream error taxonomy branches not yet recorded."
+follow_up = "T2.5"
+
+[pending."gf.errors.translation"]
+reason = "Remaining upstream error taxonomy branches not yet recorded."
+follow_up = "T2.5"
+
+[pending."gf.errors.upstream.5xx"]
+reason = "Remaining upstream error taxonomy branches not yet recorded."
+follow_up = "T2.5"
+
+[pending."gf.flag.account.codex_ws"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.codex_ws.account"]
+reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
+follow_up = "T3.9"
+
+[pending."gf.flag.codex_ws.global"]
+reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
+follow_up = "T3.9"
+
+[pending."gf.flag.codex_ws.model"]
+reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
+follow_up = "T3.9"
+
+[pending."gf.flag.governance.allowlist"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.governance.context_opt"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.governance.scope_chain"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.key.per_subject_budget"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.key.runtime_context"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.key.trusted_scope"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.bedrock_region"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.gateway_default_alias"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.gateway_url"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.hosted"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.hosted_metering_missing"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.managed_by"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.model.responses_api.native"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.policy.model_io_rules"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.flag.policy.sensitive_data"]
+reason = "Feature-flag and metadata-override matrix not yet recorded."
+follow_up = "T2.2"
+
+[pending."gf.gemini.generate.errors"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.generate.text"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.generate.tools"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.generate.translation"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.models.get"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.models.list"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.models.not_found"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.stream.error"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.stream.errors"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.stream.text"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.stream.tools"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gemini.stream.translation"]
+reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
+follow_up = "T3.6"
+
+[pending."gf.gov.budget.account"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.budget.allowlist"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.budget.flow"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.budget.hosted_trial"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.budget.unpriced"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.budget.user_agent"]
+reason = "Budget preflight variants need budget policy fixtures."
+follow_up = "T4.2"
+
+[pending."gf.gov.context.preflight_denied"]
+reason = "Context window and truncation checks not yet recorded."
+follow_up = "T4.3"
+
+[pending."gf.gov.context.truncation_detected"]
+reason = "Context window and truncation checks not yet recorded."
+follow_up = "T4.3"
+
+[pending."gf.gov.context_optimize.dedupe"]
+reason = "Context window and truncation checks not yet recorded."
+follow_up = "T4.3"
+
+[pending."gf.gov.execution.ceiling_denied"]
+reason = "Per-execution ceilings and the failure breaker need flow execution fixtures."
+follow_up = "T4.3"
+
+[pending."gf.gov.execution.failure_breaker"]
+reason = "Per-execution ceilings and the failure breaker need flow execution fixtures."
+follow_up = "T4.3"
+
+[pending."gf.gov.hosted.guard_unmetered_refusal"]
+reason = "Hosted spend metering requires the proprietary billing plugin."
+follow_up = "T4.4"
+
+[pending."gf.gov.hosted.no_plugin"]
+reason = "Hosted spend metering requires the proprietary billing plugin."
+follow_up = "T4.4"
+
+[pending."gf.gov.hosted.reserve_litellm"]
+reason = "Hosted spend metering requires the proprietary billing plugin."
+follow_up = "T4.4"
+
+[pending."gf.gov.hosted.reserve_native"]
+reason = "Hosted spend metering requires the proprietary billing plugin."
+follow_up = "T4.4"
+
+[pending."gf.gov.kill_switch.ancestor"]
+reason = "Kill-switch paths need account halt fixtures."
+follow_up = "T4.3"
+
+[pending."gf.gov.kill_switch.anthropic"]
+reason = "Kill-switch paths need account halt fixtures."
+follow_up = "T4.3"
+
+[pending."gf.gov.kill_switch.openai"]
+reason = "Kill-switch paths need account halt fixtures."
+follow_up = "T4.3"
+
+[pending."gf.gov.notes.anthropic"]
+reason = "Operator note delivery needs agent_control_command fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.notes.chat"]
+reason = "Operator note delivery needs agent_control_command fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.notes.none"]
+reason = "Operator note delivery needs agent_control_command fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.notes.responses"]
+reason = "Operator note delivery needs agent_control_command fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.notes.store_failure"]
+reason = "Operator note delivery needs agent_control_command fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.plugin_dependency_override"]
+reason = "Plugin extension boundary requires plugin fixtures."
+follow_up = "T4.9"
+
+[pending."gf.gov.plugin_middleware"]
+reason = "Plugin extension boundary requires plugin fixtures."
+follow_up = "T4.9"
+
+[pending."gf.gov.plugin_startup_failure"]
+reason = "Plugin extension boundary requires plugin fixtures."
+follow_up = "T4.9"
+
+[pending."gf.gov.policy.no_plugin_contract"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.notify"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.redaction"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.request_allow"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.request_approval"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.request_deny"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.response_deny"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.response_stream_buffer"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.policy.unavailable"]
+reason = "Content policy request/response hooks need policy rule fixtures."
+follow_up = "T4.4"
+
+[pending."gf.gov.rate_limit.headers_429"]
+reason = "Rate-limit telemetry capture not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.gov.rate_limit.headers_success"]
+reason = "Rate-limit telemetry capture not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.gov.subscription_quota.capture"]
+reason = "Subscription quota capture needs OAuth/seat responses."
+follow_up = "T4.6"
+
+[pending."gf.gov.tools.choice_sanitize"]
+reason = "Governance tool stripping not yet recorded."
+follow_up = "T4.4"
+
+[pending."gf.gov.tools.strip"]
+reason = "Governance tool stripping not yet recorded."
+follow_up = "T4.4"
+
+[pending."gf.gov.tools_meta.present"]
+reason = "Governance tool stripping not yet recorded."
+follow_up = "T4.4"
+
+[pending."gf.gov.tools_meta.stripped"]
+reason = "Governance tool stripping not yet recorded."
+follow_up = "T4.4"
+
+[pending."gf.http.cors"]
+reason = "Shared ASGI error envelopes and CORS not yet recorded."
+follow_up = "T2.3"
+
+[pending."gf.http.errors.anthropic"]
+reason = "Shared ASGI error envelopes and CORS not yet recorded."
+follow_up = "T2.3"
+
+[pending."gf.http.errors.gemini"]
+reason = "Shared ASGI error envelopes and CORS not yet recorded."
+follow_up = "T2.3"
+
+[pending."gf.http.errors.openai"]
+reason = "Shared ASGI error envelopes and CORS not yet recorded."
+follow_up = "T2.3"
+
+[pending."gf.http.pool_timeout"]
+reason = "Shared ASGI error envelopes and CORS not yet recorded."
+follow_up = "T2.3"
+
+[pending."gf.models.alias_collision"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.alias_exact"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.alias_suffix"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.allowlist.anthropic_400"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.allowlist.deny_403"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.allowlist.permit"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.anthropic.list"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.anthropic.seat_filtered"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.authz.bound_visible"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.authz.configured_only"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.authz.denied"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.authz.flow_opt_in"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.claude_autoreg.new"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.claude_autoreg.rejected"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.claude_variant_marker"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.codex.autoreg_disabled"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.models.codex.binding_changed"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.models.codex.catalog"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.models.codex_autoreg.denied"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.models.codex_autoreg.new"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.models.gemini.alias_resolution"]
+reason = "Gemini model listing/resolution not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.models.gemini.get"]
+reason = "Gemini model listing/resolution not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.models.gemini.list"]
+reason = "Gemini model listing/resolution not yet recorded."
+follow_up = "T3.6"
+
+[pending."gf.models.openai.list"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.runtime.gateway_alias"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.runtime.provider_adapter"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.runtime.runner"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.models.unknown"]
+reason = "Model resolution, authorization and autoregistration not yet recorded."
+follow_up = "T4.1"
+
+[pending."gf.openai.chat.headers"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.json"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.nonstream.qwen"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.stream"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.stream.error"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.stream.tools"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.chat.tools"]
+reason = "Remaining chat branches beyond the recorded slice."
+follow_up = "T3.3"
+
+[pending."gf.openai.embeddings.errors"]
+reason = "Remaining embeddings branches beyond the recorded slice."
+follow_up = "T3.7"
+
+[pending."gf.openai.embeddings.json"]
+reason = "Remaining embeddings branches beyond the recorded slice."
+follow_up = "T3.7"
+
+[pending."gf.openai.embeddings.multimodal_input"]
+reason = "Remaining embeddings branches beyond the recorded slice."
+follow_up = "T3.7"
+
+[pending."gf.openai.embeddings.recording"]
+reason = "Remaining embeddings branches beyond the recorded slice."
+follow_up = "T3.7"
+
+[pending."gf.openai.embeddings.usage"]
+reason = "Remaining embeddings branches beyond the recorded slice."
+follow_up = "T3.7"
+
+[pending."gf.openai.models.codex_catalog"]
+reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
+follow_up = "T3.8"
+
+[pending."gf.openai.responses.json"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.native"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.nonstream.native"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.nonstream.reasoning"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.nonstream.text"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.nonstream.tools"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.passthrough.abort"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.passthrough.fallback"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.passthrough.stream"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream.error"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream.freeform"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream.reasoning"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream.text"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.stream.tools"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.openai.responses.tools"]
+reason = "Responses transcode and passthrough branches not yet recorded."
+follow_up = "T3.2"
+
+[pending."gf.plugin.absent.core_parity"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.analysis_authorizer.allow"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.analysis_authorizer.deny"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.dependency_override"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.entitlement.disabled"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.entitlement.enabled"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.entitlement.service_error_fallback"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h4.allow_default"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h4.deny_model"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h5.budget_enforcer_override"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h5.extra_policy_deny"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h6.ancestor_halt"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h6.no_hook"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h7.billing_account"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.h7.no_hook"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.hosted.guard_unmetered"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.hosted.prepare_litellm"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.hosted.prepare_native"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.hosted.selectable_api_only"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.lifecycle.start_stop"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.lifecycle.startup_failure"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.middleware_install"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.title_scheduler.absent"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.plugin.title_scheduler.admit"]
+reason = "Requires the proprietary plugin package or a stub plugin harness."
+follow_up = "T4.9"
+
+[pending."gf.provider.alibaba.cache_control"]
+reason = "Alibaba Model Studio controls not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.alibaba.thinking"]
+reason = "Alibaba Model Studio controls not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.anthropic.passthrough_error"]
+reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
+follow_up = "T3.1"
+
+[pending."gf.provider.anthropic.passthrough_json"]
+reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
+follow_up = "T3.1"
+
+[pending."gf.provider.anthropic.passthrough_stream"]
+reason = "Anthropic subscription-OAuth passthrough needs an OAuth credential and the passthrough client seam."
+follow_up = "T3.1"
+
+[pending."gf.provider.azure.entra"]
+reason = "Azure OpenAI and Entra credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.azure.kwargs"]
+reason = "Azure OpenAI and Entra credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.azure.stream"]
+reason = "Azure OpenAI and Entra credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.bedrock.ambient"]
+reason = "Bedrock ambient/imported credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.bedrock.embedding"]
+reason = "Bedrock ambient/imported credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.bedrock.imported_secret"]
+reason = "Bedrock ambient/imported credential paths not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.codex.chat_stream_bridge"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.http_chat_bridge"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.http_responses"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.responses_aggregate"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.tools"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.turn_state"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.turn_state_header"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.ws_full_resend"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.ws_http_fallback"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.codex.ws_incremental"]
+reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
+follow_up = "T3.8"
+
+[pending."gf.provider.deepseek.json_schema"]
+reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
+follow_up = "T3.4"
+
+[pending."gf.provider.deepseek.reasoning_effort"]
+reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
+follow_up = "T3.4"
+
+[pending."gf.provider.deepseek.responses_replay"]
+reason = "DeepSeek reasoning replay needs the encrypted-reasoning envelope key."
+follow_up = "T3.4"
+
+[pending."gf.provider.litellm.chat"]
+reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
+follow_up = "T3.3"
+
+[pending."gf.provider.litellm.embed"]
+reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
+follow_up = "T3.3"
+
+[pending."gf.provider.litellm.errors"]
+reason = "Remaining LiteLLM adapter branches beyond the recorded OpenAI slice."
+follow_up = "T3.3"
+
+[pending."gf.provider.openai_compatible.private_endpoint"]
+reason = "Custom and OpenAI-compatible endpoint handling not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.openai_compatible.tls"]
+reason = "Custom and OpenAI-compatible endpoint handling not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.opencode_identity"]
+reason = "OpenCode identity header allowlist not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.openrouter.routing"]
+reason = "OpenRouter adapter behavior not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.openrouter.stream_cost"]
+reason = "OpenRouter adapter behavior not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.openrouter.usage_flag"]
+reason = "OpenRouter adapter behavior not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.qwen.reasoning"]
+reason = "Qwen reasoning-content handling not yet recorded."
+follow_up = "T3.3"
+
+[pending."gf.provider.responses.absent_cache"]
+reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
+follow_up = "T3.2"
+
+[pending."gf.provider.responses.native_json"]
+reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
+follow_up = "T3.2"
+
+[pending."gf.provider.responses.native_stream"]
+reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
+follow_up = "T3.2"
+
+[pending."gf.provider.responses.transcode_fallback"]
+reason = "Native Responses passthrough needs the passthrough client seam pointed at the loopback upstream."
+follow_up = "T3.2"
+
+[pending."gf.provider.runner.chat"]
+reason = "Runner-bound local models need a runner transport fake."
+follow_up = "T3.10"
+
+[pending."gf.provider.runner.offline"]
+reason = "Runner-bound local models need a runner transport fake."
+follow_up = "T3.10"
+
+[pending."gf.provider.runner.refused_protocol"]
+reason = "Runner-bound local models need a runner transport fake."
+follow_up = "T3.10"
+
+[pending."gf.provider.runner.responses_translate"]
+reason = "Runner-bound local models need a runner transport fake."
+follow_up = "T3.10"
+
+[pending."gf.retry.exhausted"]
+reason = "Remaining retry branches beyond the recorded slice."
+follow_up = "T2.5"
+
+[pending."gf.retry.first_chunk_prefetch"]
+reason = "Remaining retry branches beyond the recorded slice."
+follow_up = "T2.5"
+
+[pending."gf.side.activity.flow_log"]
+reason = "Activity and tool evidence not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.activity.redaction"]
+reason = "Activity and tool evidence not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.activity.session_activity"]
+reason = "Activity and tool evidence not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.activity.tool_evidence"]
+reason = "Activity and tool evidence not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.api_usage.budget_rollup"]
+reason = "Remaining ApiUsage branches beyond the recorded slice."
+follow_up = "T4.6"
+
+[pending."gf.side.api_usage.error"]
+reason = "Remaining ApiUsage branches beyond the recorded slice."
+follow_up = "T4.6"
+
+[pending."gf.side.api_usage.stream_deferred"]
+reason = "Remaining ApiUsage branches beyond the recorded slice."
+follow_up = "T4.6"
+
+[pending."gf.side.api_usage.success"]
+reason = "Remaining ApiUsage branches beyond the recorded slice."
+follow_up = "T4.6"
+
+[pending."gf.side.audit.budget_denied"]
+reason = "Audit rows not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.audit.failure"]
+reason = "Audit rows not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.audit.success"]
+reason = "Audit rows not yet projected into the corpus."
+follow_up = "T4.7"
+
+[pending."gf.side.credential_health.clear"]
+reason = "Credential health verdicts not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.credential_health.reject"]
+reason = "Credential health verdicts not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.events.budget_health"]
+reason = "NATS-backed event emission needs a broker or a capture seam."
+follow_up = "T4.7"
+
+[pending."gf.side.events.completed"]
+reason = "NATS-backed event emission needs a broker or a capture seam."
+follow_up = "T4.7"
+
+[pending."gf.side.events.nats_flow"]
+reason = "NATS-backed event emission needs a broker or a capture seam."
+follow_up = "T4.7"
+
+[pending."gf.side.events.request_started"]
+reason = "NATS-backed event emission needs a broker or a capture seam."
+follow_up = "T4.7"
+
+[pending."gf.side.otlp.failure_nonfatal"]
+reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
+follow_up = "T4.8"
+
+[pending."gf.side.otlp.list_models"]
+reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
+follow_up = "T4.8"
+
+[pending."gf.side.otlp.usage_span"]
+reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
+follow_up = "T4.8"
+
+[pending."gf.side.pricing.override"]
+reason = "Pricing and cost-source variants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.pricing.provider_cost"]
+reason = "Pricing and cost-source variants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.pricing.subscription_zero"]
+reason = "Pricing and cost-source variants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.pricing.unpriced_lookup"]
+reason = "Pricing and cost-source variants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.quota.windows"]
+reason = "Seat/subscription quota windows not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.search.capture_disabled"]
+reason = "Search indexing side effects need the index queue drained deterministically."
+follow_up = "T4.7"
+
+[pending."gf.side.search.gateway_document"]
+reason = "Search indexing side effects need the index queue drained deterministically."
+follow_up = "T4.7"
+
+[pending."gf.side.search.session_chunks"]
+reason = "Search indexing side effects need the index queue drained deterministically."
+follow_up = "T4.7"
+
+[pending."gf.side.session.body_id"]
+reason = "Remaining session-identity branches beyond the recorded slice."
+follow_up = "T4.5"
+
+[pending."gf.side.session.idle_generation"]
+reason = "Remaining session-identity branches beyond the recorded slice."
+follow_up = "T4.5"
+
+[pending."gf.side.session.parent_lineage"]
+reason = "Remaining session-identity branches beyond the recorded slice."
+follow_up = "T4.5"
+
+[pending."gf.side.session.vendor_header"]
+reason = "Remaining session-identity branches beyond the recorded slice."
+follow_up = "T4.5"
+
+[pending."gf.side.summary.budget_denied"]
+reason = "Runtime session summary generation needs a default model and the summary cadence."
+follow_up = "T4.7"
+
+[pending."gf.side.summary.empty_output"]
+reason = "Runtime session summary generation needs a default model and the summary cadence."
+follow_up = "T4.7"
+
+[pending."gf.side.summary.generated"]
+reason = "Runtime session summary generation needs a default model and the summary cadence."
+follow_up = "T4.7"
+
+[pending."gf.side.summary.oss_core"]
+reason = "Runtime session summary generation needs a default model and the summary cadence."
+follow_up = "T4.7"
+
+[pending."gf.side.summary.usage_row"]
+reason = "Runtime session summary generation needs a default model and the summary cadence."
+follow_up = "T4.7"
+
+[pending."gf.side.usage.fingerprint_retry"]
+reason = "Remaining usage-ledger invariants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.usage.internal_summary"]
+reason = "Remaining usage-ledger invariants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.side.usage.total_consistent"]
+reason = "Remaining usage-ledger invariants not yet recorded."
+follow_up = "T4.6"
+
+[pending."gf.stream.abandoned"]
+reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
+follow_up = "T2.4"
+
+[pending."gf.stream.abort.partial"]
+reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
+follow_up = "T2.4"
+
+[pending."gf.stream.eos.*"]
+reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
+follow_up = "T2.4"
+
+[pending."gf.stream.policy_buffer"]
+reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
+follow_up = "T2.4"
+
+[pending."gf.stream.shutdown_drain"]
+reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
+follow_up = "T2.4"

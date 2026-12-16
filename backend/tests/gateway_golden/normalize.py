@@ -60,6 +60,13 @@ DURATION_KEYS = frozenset(
 #: those are capped at a few seconds (matrix P13) and stay exact.
 RETRY_AFTER_COUNTDOWN_SECONDS = 60
 
+#: The gateway's fixed ``Retry-After`` for a refusal with no period to wait
+#: out (an ``all_time`` budget, an execution ceiling, the hosted caps,
+#: policy denials to trusted upstreams). It is contract, so it stays exact. A
+#: real countdown equals it only in the one second an hourly period is
+#: exactly an hour from its end; no fixture records an hourly policy.
+FIXED_RETRY_AFTER = "3600"
+
 #: Keys whose value is an opaque per-request identifier. These are matched by
 #: key rather than by shape: the gateway writes them as dashless 32-hex text
 #: (``error.request_id``), and a regex loose enough to catch that would also
@@ -159,6 +166,7 @@ class Normalizer:
             and isinstance(value, str)
             and value.isdigit()
             and int(value) > RETRY_AFTER_COUNTDOWN_SECONDS
+            and value != FIXED_RETRY_AFTER
         ):
             return "<seconds-until-period-reset>"
         if lowered in OPAQUE_ID_KEYS and isinstance(value, str) and value:

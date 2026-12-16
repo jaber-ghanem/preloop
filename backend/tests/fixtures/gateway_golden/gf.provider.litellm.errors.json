@@ -6,7 +6,7 @@
     "S1"
   ],
   "description": "Synthetic. A custom upstream rejects the request with a non-OpenAI error body (422, FastAPI-style detail). The client gets the upstream status in the gateway's OpenAI error shape; the foreign body is not relayed (the message is 'Error code: 422'). The usage row records the 422 and the 4xx is not retried.",
-  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/local",

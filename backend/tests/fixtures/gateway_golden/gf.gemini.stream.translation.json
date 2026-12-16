@@ -5,7 +5,7 @@
     "R11"
   ],
   "description": "Synthetic. Native stream: only text deltas and the terminal `response.completed` produce frames (`response.created` is consumed), and modelVersion is the upstream's model, where the transcode reports the gateway alias. `X-Preloop-Session-Id` opts into a runtime session, returned as `X-Preloop-Runtime-Session-Id`; Gemini routes send no `X-Preloop-Usage-Id`. The new session triggers the session summarizer: a second, chat-completions call on the same model, recorded as a `session-summary` usage row.",
-  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

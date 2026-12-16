@@ -349,17 +349,19 @@ _BUDGET_CASES = [
     _case(
         "gf.gov.budget.user_agent",
         ["G3", "S1"],
-        "Synthetic. A managed-agent key: its spend counts against its "
-        "owner's user budget, so a user-level limit that is already spent "
-        "refuses it, and the message names the `user` scope.",
+        "Synthetic. A managed-agent key created by the fixture user, for an "
+        "agent another user owns. Agent traffic counts against the agent "
+        "owner's user budget, not the key creator's: the owner's spent "
+        "user-level limit refuses it, though the creator has no limit at "
+        "all, and the message names the `user` scope.",
         SeedSpec(
             extra_meta=_PRICED,
-            agents=[{"name": "a", "agent_kind": "claude_code", "owned": True}],
+            agents=[{"name": "a", "agent_kind": "claude_code", "owner": "other_user"}],
             bindings=[{"agent": "a", "alias": _ALIAS}],
             key={"agent": "a"},
             budget_policies=[
                 {
-                    "subject": "user",
+                    "subject": "agent_owner:a",
                     "period": "all_time",
                     "hard_limit_usd": 0.01,
                     "spend_usd": 0.01,
@@ -524,7 +526,8 @@ _POLICY_CASES = [
         "Synthetic. A response rule denies an upstream answer that contains "
         "an email address. The upstream is called and its tokens are spent, "
         "then the client gets the 403 `content_policy_denied`. The usage row "
-        "is a 403 that keeps none of the withheld answer.",
+        "is a 403 that keeps none of the withheld answer but bills the tokens "
+        "it cost upstream.",
         SeedSpec(account_meta=_rules(_DENY_EMAIL_RESPONSE), observe=_POLICY_OBSERVE),
         _chat(),
         _upstream(_reply_saying(_CONTACT)),
@@ -535,9 +538,9 @@ _POLICY_CASES = [
         "Synthetic. A response rule that can block buffers the whole "
         "upstream stream before the first byte reaches the client. On deny "
         "the client sees HTTP 200 with exactly two frames, the error and "
-        "`[DONE]`, and never the withheld text. The usage row is a 403 with "
-        "no answer in it (the gateway used to keep a 200 row holding the "
-        "refused output).",
+        "`[DONE]`, and never the withheld text. The usage row is a 403 that "
+        "bills the stream's tokens but keeps no answer (the gateway used to "
+        "keep a 200 row holding the refused output).",
         SeedSpec(account_meta=_rules(_DENY_EMAIL_RESPONSE), observe=_POLICY_OBSERVE),
         _chat(stream=True),
         _stream_upstream(_CONTACT),

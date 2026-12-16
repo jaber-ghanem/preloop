@@ -95,7 +95,8 @@ class SeedSpec:
             ``point_at_upstream``).
         agents: Managed agents: ``name`` (seed-local handle),
             ``agent_kind``, ``lifecycle_state``, ``owned`` (owner is the
-            test user).
+            test user), ``owner: "other_user"`` (owner is a second user, not
+            the key's creator).
         bindings: ``{"agent": name, "alias": alias}`` model bindings.
         flow_execution: ``{"status": ..., "model": alias}`` for one flow and
             execution; ``model`` sets the flow's ``ai_model_id``.
@@ -160,7 +161,8 @@ class SeedSpec:
         halt_ancestry: Scopes a registered H6 ``HaltAncestry`` reports as
             halted for this account, with no halt row of its own.
         budget_policies: ``BudgetPolicy`` rows, each ``{"subject":
-            "account" | "user" | "api_key", "period": ..., "hard_limit_usd":
+            "account" | "user" | "api_key" | "agent_owner:NAME", "period": ...,
+            "hard_limit_usd":
             float, "spend_usd": float}``; ``spend_usd`` seeds the matching
             spend bucket.
         prior_usage: Usage rows already written for the flow execution

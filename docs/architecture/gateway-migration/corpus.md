@@ -102,7 +102,7 @@ session id that must match the response header.
 | `<credential:…>` | Credential material the gateway forwarded upstream |
 | `<utc-date>` | The calendar day in a gateway subject's fallback session id (`…:gw:<subject>:<day>`) |
 | `<fernet:N>` | Fernet ciphertext (`gAAAAA…`), such as a DeepSeek reasoning item's `encrypted_content`: a random IV and a timestamp make every encryption distinct |
-| `<seconds-until-period-reset>` | A `retry-after` over 60 seconds: a budget-period countdown from the wall clock. Shorter values are provider or back-off hints and stay exact |
+| `<seconds-until-period-reset>` | A `retry-after` over 60 seconds: a budget-period countdown from the wall clock. Shorter values are provider or back-off hints and stay exact. So does `3600`, the gateway's fixed value for a refusal with no period to wait out (an `all_time` budget, an execution ceiling, the hosted caps); a real countdown matches it only in the one second an hourly period is exactly an hour from its end, and no fixture records an hourly policy |
 
 Timestamp and duration detection is key-driven, not value-driven, so token
 counts and other meaningful integers survive untouched.
@@ -129,7 +129,7 @@ that doesn't use it:
 | `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. `json_secret` stores `credential_json` as the key, as an imported AWS credential is; `none` stores no secret (ambient and Entra ID credentials). Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
 | `credential_json` | The JSON credential `json_secret` stores. A value written `<secret:NAME>` names a synthetic secret in `seeding.SYNTHETIC_SECRETS`, so the fixture never carries the value; it is masked as `<credential:NAME>` wherever it is forwarded |
 | `model_parameters` | The primary model's `model_parameters` column: a saved OpenRouter routing policy, output caps |
-| `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings |
+| `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings. An agent is `owned` by the fixture user, or has `owner: other_user`, a second user who did not create the key |
 | `flow_execution`, `owner_flow_use` | One flow and execution (`limits` becomes the flow's `agent_config.limits`); owner opt-in of a subscription into flows |
 | `runtime_session` | One runtime session, open or ended |
 | `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, the flow's `flow_allowed_models`, api-key `context_optimization`, and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
@@ -147,7 +147,7 @@ that doesn't use it:
 | `upstream_tls` | `custom_ca` points the models at the upstream's HTTPS listener and trusts its throwaway CA through `SSL_CERT_FILE` |
 | `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
 | `halt`, `halt_ancestry` | The account's active `gateway` halt with its reason; or scopes a registered H6 `HaltAncestry` reports for an account with no halt of its own (core reads no hierarchy) |
-| `budget_policies` | `BudgetPolicy` rows (`account`, `user` or `api_key` subject, period, hard limit) and the spend already booked in their bucket. `all_time` has no period end, so `retry-after` is the fixed 3600 |
+| `budget_policies` | `BudgetPolicy` rows (`account`, `user`, `api_key`, or `agent_owner:NAME` for a `user` policy on that agent's owner; period, hard limit) and the spend already booked in their bucket. `all_time` has no period end, so `retry-after` is the fixed 3600 |
 | `prior_usage` | Usage rows the flow execution already has (status, error class, tokens, fingerprint): the input of the ceilings and the failure breaker. The side-effect projection leaves them out, because they are inputs |
 | `subscription`, `hosted` | A trialing subscription; and a hosted instance (`PRELOOP_HOSTED`) with no plugin registered, so the core trial and free hosted-model caps apply |
 | `public_endpoint` | Prices the loopback upstream as a public provider endpoint. A private or loopback `api_endpoint` is local inference and priced at $0, so without this no model could be unpriced |

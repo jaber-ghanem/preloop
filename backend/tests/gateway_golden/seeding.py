@@ -364,6 +364,7 @@ def seed_case(
         db,
         user,
         seed,
+        agents=agents,
         api_key=_api_key,
         flow=flow,
         execution=execution,
@@ -520,6 +521,7 @@ def _seed_governance(
     user: Any,
     seed: Any,
     *,
+    agents: dict[str, Any],
     api_key: Any,
     flow: Any,
     execution: Any,
@@ -565,7 +567,7 @@ def _seed_governance(
         )
 
     for policy in seed.budget_policies:
-        _seed_budget_policy(db, user, api_key, policy)
+        _seed_budget_policy(db, user, api_key, agents, policy)
 
     if seed.subscription is not None:
         _seed_subscription(db, account_id, seed.subscription)
@@ -595,9 +597,17 @@ def _register_halt_ancestry(scopes: list[str]) -> None:
 
 
 def _seed_budget_policy(
-    db: Session, user: Any, api_key: Any, spec: dict[str, Any]
+    db: Session,
+    user: Any,
+    api_key: Any,
+    agents: dict[str, Any],
+    spec: dict[str, Any],
 ) -> None:
-    """Create one ``BudgetPolicy`` and, when asked, the spend already booked."""
+    """Create one ``BudgetPolicy`` and, when asked, the spend already booked.
+
+    ``subject`` is ``account``, ``user`` (the key's creator), ``api_key``, or
+    ``agent_owner:NAME``: a ``user`` policy on that seeded agent's owner.
+    """
     from preloop.models import models as db_models
     from preloop.models.crud.budget import (
         crud_budget_policy,
@@ -606,7 +616,12 @@ def _seed_budget_policy(
     )
 
     subject = spec["subject"]
-    subject_id = {"account": None, "user": user.id, "api_key": api_key.id}[subject]
+    if subject.startswith("agent_owner:"):
+        owner_id = agents[subject.split(":", 1)[1]].owner_user_id
+        assert owner_id is not None, f"{subject} names an agent with no owner"
+        subject, subject_id = "user", owner_id
+    else:
+        subject_id = {"account": None, "user": user.id, "api_key": api_key.id}[subject]
     period = db_models.BudgetPeriod(spec.get("period", "all_time"))
     crud_budget_policy.create(
         db,
@@ -885,11 +900,16 @@ def _seed_model(
 
 def _seed_agent(db: Session, user: Any, spec: dict[str, Any]) -> Any:
     """Create one managed agent from a seed mapping."""
+    owner_id = user.id if spec.get("owned") else None
+    if spec.get("owner") == "other_user":
+        owner_id = _seed_other_user(db, user).id
+    elif spec.get("owner") is not None:
+        raise ValueError(f"unknown agent owner {spec['owner']!r}")
     agent = crud_managed_agent.create_custom_agent(
         db,
         account_id=user.account_id,
         display_name=spec.get("display_name", f"Golden agent {spec['name']}"),
-        owner_user_id=user.id if spec.get("owned") else None,
+        owner_user_id=owner_id,
         agent_kind=spec.get("agent_kind"),
     )
     state = spec.get("lifecycle_state")
@@ -901,6 +921,25 @@ def _seed_agent(db: Session, user: Any, spec: dict[str, Any]) -> Any:
             lifecycle_state=state,
         )
     return agent
+
+
+def _seed_other_user(db: Session, user: Any) -> Any:
+    """A second user in the fixture user's account (not the key's creator)."""
+    from preloop.models.crud import crud_user
+
+    return crud_user.create(
+        db,
+        obj_in={
+            "account_id": user.account_id,
+            "email": "golden-owner@example.com",
+            "username": "golden-owner",
+            "full_name": "Golden agent owner",
+            "is_active": True,
+            "email_verified": True,
+            "hashed_password": "unused",
+            "user_source": "local",
+        },
+    )
 
 
 def _flow_agent_config(spec: dict[str, Any]) -> dict[str, Any]:

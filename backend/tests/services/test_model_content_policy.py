@@ -732,3 +732,120 @@ def test_model_name_allowlist_preserves_uuid_identity(name: str, matched: bool) 
     )
     assert decision.action == ("notify" if matched else "allow")
     assert bool(decision.notices) is matched
+
+
+def _denying_stream_gateway(**extra):
+    return SimpleNamespace(
+        db=MagicMock(),
+        auth_context=SimpleNamespace(
+            account_id="acct", user=SimpleNamespace(account_id="acct", id="u")
+        ),
+        _openai_stream_error_event=lambda exc, _err: f"data: {exc.message}\n\n",
+        _sse_done=lambda: "data: [DONE]\n\n",
+        _client_session_id=None,
+        _resolved_runtime_session_id=None,
+        **extra,
+    )
+
+
+def test_wrap_stream_deny_withdraws_the_deferred_success_record():
+    """The generator stashed a 200 row before the policy decided to refuse."""
+    refused = []
+    gateway = _denying_stream_gateway(deny_deferred_stream_record=refused.append)
+    rule = _rule(
+        id="deny-out",
+        target="model.response",
+        detectors={"pii": True},
+        conditions=[ToolCondition(expression="pii.found == true", action="deny")],
+    )
+    events = ['data: {"choices":[{"delta":{"content":"alice@example.com"}}]}\n\n']
+    with patch(
+        "preloop.services.model_content_policy.load_gateway_policy_blocks",
+        return_value=([rule], SensitiveDataConfig()),
+    ):
+        list(
+            wrap_stream_for_response_policy(
+                iter(events),
+                gateway=gateway,
+                payload={},
+                ai_model=None,
+                provider="openai",
+            )
+        )
+    assert len(refused) == 1
+    assert refused[0].status_code == 403
+
+
+def test_wrap_stream_allow_leaves_the_deferred_record_alone():
+    refused = []
+    gateway = _denying_stream_gateway(deny_deferred_stream_record=refused.append)
+    events = ['data: {"choices":[{"delta":{"content":"Hi"}}]}\n\n']
+    with patch(
+        "preloop.services.model_content_policy.load_gateway_policy_blocks",
+        return_value=([], SensitiveDataConfig()),
+    ):
+        list(
+            wrap_stream_for_response_policy(
+                iter(events),
+                gateway=gateway,
+                payload={},
+                ai_model=None,
+                provider="openai",
+            )
+        )
+    assert refused == []
+
+
+def test_deny_deferred_stream_record_rewrites_the_row_to_a_refusal():
+    from preloop.services.model_gateway_errors import ModelGatewayAPIError
+    from preloop.services.openai_gateway import OpenAIGatewayService
+
+    service = OpenAIGatewayService.__new__(OpenAIGatewayService)
+    service._deferred_stream_record = None
+    service._deferred_stream_kwargs = None
+    recorded = []
+    service._record_gateway_request = lambda **kw: recorded.append(kw)
+    service._defer_stream_record(
+        endpoint="/openai/v1/chat/completions",
+        status_code=200,
+        response_payload={"choices": [{"message": {"content": "alice@example.com"}}]},
+        upstream_response={"usage": {"total_tokens": 3}},
+        accumulated_output_text="alice@example.com",
+        request_payload={"model": "m"},
+    )
+    service.deny_deferred_stream_record(
+        ModelGatewayAPIError(
+            status_code=403,
+            error_type="permission_error",
+            message="Blocked by content policy",
+            code="content_policy_denied",
+            provider="openai",
+        )
+    )
+    service.flush_deferred_stream_record()
+    assert len(recorded) == 1
+    row = recorded[0]
+    assert row["status_code"] == 403
+    assert row["response_payload"] is None
+    assert row["upstream_response"] is None
+    assert row["accumulated_output_text"] == ""
+    assert row["error_detail"] == "Blocked by content policy"
+    assert row["request_payload"] == {"model": "m"}
+
+
+def test_deny_deferred_stream_record_without_a_stash_is_a_no_op():
+    from preloop.services.model_gateway_errors import ModelGatewayAPIError
+    from preloop.services.openai_gateway import OpenAIGatewayService
+
+    service = OpenAIGatewayService.__new__(OpenAIGatewayService)
+    service._deferred_stream_record = None
+    service._deferred_stream_kwargs = None
+    service.deny_deferred_stream_record(
+        ModelGatewayAPIError(
+            status_code=403,
+            error_type="permission_error",
+            message="x",
+            provider="openai",
+        )
+    )
+    assert service._deferred_stream_record is None

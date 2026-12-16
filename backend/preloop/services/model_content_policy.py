@@ -2591,6 +2591,9 @@ def wrap_stream_for_response_policy(
             provider=provider,
         )
     except ModelGatewayAPIError as exc:
+        deny = getattr(gateway, "deny_deferred_stream_record", None)
+        if deny is not None:
+            deny(exc)
         error_event = gateway._openai_stream_error_event(exc, exc)
         yield error_event
         yield gateway._sse_done()

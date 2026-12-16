@@ -1539,6 +1539,7 @@ class OpenAIGatewayService:
         # (``GatewayStreamingResponse.on_complete``). None when the generator
         # is still mid-stream or recording already ran.
         self._deferred_stream_record: Optional[Callable[[], None]] = None
+        self._deferred_stream_kwargs: Optional[Dict[str, Any]] = None
         # Id of the usage row written for the current request. Non-streaming
         # endpoints return it as ``X-Preloop-Usage-Id`` so an operator smoke
         # check can point at the exact row the Cost page counts.
@@ -11764,7 +11765,32 @@ class OpenAIGatewayService:
         ``GatewayStreamingResponse`` calls :meth:`flush_deferred_stream_record`
         after that frame.
         """
+        self._deferred_stream_kwargs = kwargs
         self._deferred_stream_record = lambda: self._record_gateway_request(**kwargs)
+
+    def deny_deferred_stream_record(self, error: Any) -> None:
+        """Rewrite a stashed stream record as a refused (non-stream) one.
+
+        A response policy that buffers the whole stream decides after the
+        generator has already stashed its success record. The client gets the
+        refusal, so the row must say 403 and must not keep the output the
+        policy withheld.
+        """
+        kwargs = getattr(self, "_deferred_stream_kwargs", None)
+        if self._deferred_stream_record is None or kwargs is None:
+            return
+        denied = {
+            **kwargs,
+            "status_code": error.status_code,
+            "response_payload": None,
+            "upstream_response": None,
+            "error_detail": error.message,
+            "error_class": error.error_class,
+        }
+        if "accumulated_output_text" in denied:
+            denied["accumulated_output_text"] = ""
+        self._deferred_stream_kwargs = denied
+        self._deferred_stream_record = lambda: self._record_gateway_request(**denied)
 
     def flush_deferred_stream_record(self) -> None:
         """Write a stashed stream usage row. Safe to call more than once."""

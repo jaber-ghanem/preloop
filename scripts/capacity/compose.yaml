@@ -10,6 +10,7 @@ x-environment: &environment
   DATABASE_URL: postgresql+psycopg://capacity:capacity@postgres/capacity
   NATS_URL: nats://nats:4222
   SECRET_KEY: change-this-capacity-local-secret
+  MODEL_ENDPOINT_ALLOWED_CIDRS: 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
   PRELOOP_URL: http://api:8000
   HOST: 0.0.0.0
   PORT: "8000"
@@ -59,6 +60,7 @@ services:
       FAKE_MODEL_DELAY_MS: ${FAKE_MODEL_DELAY_MS:-100}
       FAKE_TOKEN_DELAY_MS: ${FAKE_TOKEN_DELAY_MS:-5}
       FAKE_OUTPUT_TOKENS: ${FAKE_OUTPUT_TOKENS:-16}
+      FAKE_CONTENT_CHARS: ${FAKE_CONTENT_CHARS:-0}
       FAKE_ERROR_EVERY: ${FAKE_ERROR_EVERY:-0}
     mem_limit: 384m
     healthcheck:

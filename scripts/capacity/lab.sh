@@ -18,7 +18,8 @@ case "$action" in
     if [[ -z "${CAPACITY_IMAGE:-}" ]]; then "${compose[@]}" build api; fi
     "${compose[@]}" up -d --wait api gateway fake
     ;;
-  run)
+  run|gateway-run)
+    if [[ "$action" == "gateway-run" ]]; then module=scripts.capacity.gateway_run; else module=scripts.capacity.run; fi
     run_id=$(date -u +%Y%m%dT%H%M%SZ)-$$
     artifact_dir="scripts/capacity/artifacts/$run_id"
     mkdir -p "$artifact_dir"
@@ -33,12 +34,12 @@ case "$action" in
       echo "Artifacts: $artifact_dir"
     }
     trap finish EXIT
-    "${compose[@]}" run --rm load python -m scripts.capacity.run "$@" --output "/artifacts/$run_id/run"
+    "${compose[@]}" run --rm load python -m "$module" "$@" --output "/artifacts/$run_id/run"
     ;;
   down)
     "${compose[@]}" down --volumes --remove-orphans
     ;;
   *)
-    echo 'Usage: scripts/capacity/lab.sh up | run [driver arguments] | down'
+    echo 'Usage: scripts/capacity/lab.sh up | run [driver arguments] | gateway-run [driver arguments] | down'
     ;;
 esac

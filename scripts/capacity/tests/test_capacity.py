@@ -103,6 +103,103 @@ def test_fake_error_injection_is_explicit(monkeypatch: pytest.MonkeyPatch) -> No
     assert response.status_code == 503
 
 
+def test_fake_responses_and_anthropic_stream_shapes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MODEL_DELAY_MS", "0")
+    monkeypatch.setenv("FAKE_TOKEN_DELAY_MS", "0")
+    monkeypatch.setenv("FAKE_OUTPUT_TOKENS", "2")
+    with TestClient(fake.app) as client:
+        responses = client.post(
+            "/v1/responses", json={"model": "capacity-model", "stream": True}
+        )
+        assert responses.status_code == 200
+        assert "response.completed" in responses.text
+        assert "response.output_text.delta" in responses.text
+
+        messages = client.post(
+            "/v1/messages", json={"model": "claude-capacity", "stream": True}
+        )
+        assert messages.status_code == 200
+        assert "message_start" in messages.text
+        assert "content_block_delta" in messages.text
+        assert "message_stop" in messages.text
+
+        count = client.post(
+            "/v1/messages/count_tokens", json={"model": "claude-capacity"}
+        )
+        assert count.json() == {"input_tokens": 16}
+
+
+def test_fake_embeddings_and_content_size_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FAKE_MODEL_DELAY_MS", "0")
+    monkeypatch.setenv("FAKE_OUTPUT_TOKENS", "4")
+    monkeypatch.setenv("FAKE_CONTENT_CHARS", "64")
+    with TestClient(fake.app) as client:
+        embeddings = client.post(
+            "/v1/embeddings", json={"model": "capacity-model", "input": ["a", "b"]}
+        )
+        assert embeddings.status_code == 200
+        payload = embeddings.json()
+        assert len(payload["data"]) == 2
+        assert payload["usage"]["prompt_tokens"] >= 1
+
+        chat = client.post("/v1/chat/completions", json={"model": "capacity-model"})
+        assert len(chat.json()["choices"][0]["message"]["content"]) == 64
+
+
+def test_gateway_harness_maps_direct_requests_to_fake_shapes() -> None:
+    from scripts.capacity import gateway_run
+
+    method, path, body, _ = gateway_run.direct_request_for("openai_chat_stream")
+    assert method == "POST"
+    assert path == "/v1/chat/completions"
+    assert body["model"] == "capacity-model"
+    assert "stream_options" not in body
+
+    _, path, body, headers = gateway_run.direct_request_for("anthropic")
+    assert path == "/v1/messages"
+    assert body["model"] == "claude-capacity"
+    assert headers["anthropic-version"] == "2023-06-01"
+
+    with pytest.raises(ValueError):
+        gateway_run.direct_request_for("openai_models")
+
+
+def test_gateway_harness_summary_reports_stream_tail_and_delta() -> None:
+    from scripts.capacity import gateway_run
+
+    samples = [
+        {
+            "operation": "openai_chat_stream",
+            "ms": 120,
+            "ok": True,
+            "ttfb_ms": 80,
+            "ttlb_ms": 120,
+            "eos_gap_ms": 5,
+            "bytes": 300,
+        },
+        {
+            "operation": "openai_chat_stream",
+            "ms": 400,
+            "ok": False,
+            "error": "http_503",
+        },
+    ]
+    summary = gateway_run.summarize_operation(samples)
+    assert summary["successes"] == 1
+    assert summary["errors"] == 1
+    assert summary["stream_tail_p50_ms"] == 40
+    assert summary["ttfb_p95_ms"] == 80
+    assert summary["error_rate"] == 0.5
+    assert (
+        gateway_run.breaches({"operations": {"x": summary}}, 0.01, 500)[0]
+        == "x:error_rate"
+    )
+
+
 @pytest.mark.asyncio
 async def test_mcp_fixture_executes_real_tool_protocol() -> None:
     async with Client(fake.mcp) as client:

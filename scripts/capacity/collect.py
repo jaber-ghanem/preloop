@@ -42,9 +42,11 @@ def sample() -> dict[str, Any]:
             "DATABASE_MAX_OVERFLOW",
             "DATABASE_POOL_TIMEOUT",
             "PRELOOP_SERVICE_ROLE",
+            "MODEL_ENDPOINT_ALLOWED_CIDRS",
             "FAKE_MODEL_DELAY_MS",
             "FAKE_TOKEN_DELAY_MS",
             "FAKE_OUTPUT_TOKENS",
+            "FAKE_CONTENT_CHARS",
             "FAKE_ERROR_EVERY",
             "PRELOOP_DISABLE_TELEMETRY",
         }

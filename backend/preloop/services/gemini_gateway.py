@@ -7,6 +7,7 @@ Upstream provider failures are classified by the shared helper in
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any, Dict, Iterator, List, Optional
 
 from sqlalchemy.orm import Session
@@ -23,6 +24,8 @@ from preloop.services.model_gateway_errors import (
 from preloop.services.model_gateway_stream_observer import ObservedGatewayStream
 from preloop.services.model_runtime_resolver import resolve_ai_model_runtime
 from preloop.services.openai_gateway import OpenAIGatewayService, gateway_database_scope
+
+logger = logging.getLogger(__name__)
 
 #: Origin fields (#2288) copied from a Responses error event into the Gemini one.
 _RELAYED_ORIGIN_FIELDS = (
@@ -147,6 +150,26 @@ class GeminiGatewayService(OpenAIGatewayService):
             owns_db_session=owns_db_session,
             client_session_id_is_explicit=client_session_id_is_explicit,
         )
+
+    def _prepare_openai_responses_passthrough(
+        self, ai_model: Any, payload: Dict[str, Any], *, stream: bool
+    ) -> tuple[str, Dict[str, str], Dict[str, Any]]:
+        """Build the native Responses request, minus ``stop``.
+
+        ``stopSequences`` translates to chat completions' ``stop``, which the
+        transcode forwards. The Responses API has no stop parameter, so a
+        native ``/responses`` upstream would reject the whole request; drop it
+        there. Only Gemini ingress is affected: a client calling
+        ``/openai/v1/responses`` directly still has its body forwarded as sent.
+        """
+        url, headers, body = super()._prepare_openai_responses_passthrough(
+            ai_model, payload, stream=stream
+        )
+        if body.pop("stop", None) is not None:
+            logger.debug(
+                "Dropped Gemini stopSequences: the Responses API has no stop parameter"
+            )
+        return url, headers, body
 
     @gateway_database_scope
     def list_models(self) -> Dict[str, Any]:
@@ -348,7 +371,12 @@ class GeminiGatewayService(OpenAIGatewayService):
             if generation_config.get("temperature") is not None:
                 translated_payload["temperature"] = generation_config["temperature"]
             if generation_config.get("maxOutputTokens") is not None:
-                translated_payload["max_tokens"] = generation_config["maxOutputTokens"]
+                # Responses names the cap ``max_output_tokens``: a native
+                # ``/responses`` upstream rejects ``max_tokens``, and the
+                # chat transcode maps this name back to ``max_tokens``.
+                translated_payload["max_output_tokens"] = generation_config[
+                    "maxOutputTokens"
+                ]
             if generation_config.get("stopSequences") is not None:
                 translated_payload["stop"] = generation_config["stopSequences"]
             if generation_config.get("topP") is not None:
@@ -669,12 +697,23 @@ class GeminiGatewayService(OpenAIGatewayService):
 
     @staticmethod
     def _parse_openai_sse_event(event: str) -> Optional[Dict[str, Any]]:
-        if not event.startswith("data: "):
-            return None
-        payload = event[6:].strip()
+        """Return the JSON payload of one Responses SSE frame, if it has one.
+
+        The transcode emits bare ``data:`` frames, but a native ``/responses``
+        upstream is relayed verbatim and prefixes each frame with an
+        ``event:`` line. Read the frame the way an SSE client does: ignore
+        ``event:``, ``id:``, ``retry:`` and comment lines, and join the
+        ``data:`` lines.
+        """
+        data_lines = []
+        for line in event.splitlines():
+            if line.startswith("data:"):
+                data_lines.append(line[5:].removeprefix(" "))
+        payload = "\n".join(data_lines).strip()
         if payload == "[DONE]" or not payload:
             return None
-        return json.loads(payload)
+        parsed = json.loads(payload)
+        return parsed if isinstance(parsed, dict) else None
 
     @staticmethod
     def _parse_json_object(value: Any) -> Dict[str, Any]:

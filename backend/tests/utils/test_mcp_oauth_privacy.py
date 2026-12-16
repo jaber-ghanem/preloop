@@ -69,3 +69,102 @@ def test_flow_webhook_secret_is_scrubbed_from_telemetry():
     trace = sentry_before_send_transaction({"transaction": path}, {})
     assert trace is not None
     assert "synthetic-webhook-secret" not in str(trace)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "?key=synthetic-gemini-key",
+        "?alt=sse&key=synthetic-gemini-key",
+        "?key=synthetic-gemini-key&alt=sse",
+    ],
+)
+def test_gemini_query_key_is_redacted_from_access_log(query):
+    path = "/gemini/v1beta/models/gemini-2.5-pro:streamGenerateContent"
+    record = logging.LogRecord(
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '%s - "%s %s HTTP/%s" %d',
+        ("127.0.0.1", "POST", path + query, "1.1", 200),
+        None,
+    )
+    assert MCPOAuthLogFilter().filter(record)
+    message = record.getMessage()
+    assert "synthetic-gemini-key" not in message
+    assert "key=[redacted]" in message
+    assert ("alt=sse" in message) == ("alt=sse" in query)
+    assert len(record.args) == 5
+
+
+def test_key_query_outside_gemini_routes_is_left_alone():
+    path = "/api/v1/search?key=topic"
+    record = logging.LogRecord(
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '%s - "%s %s HTTP/%s" %d',
+        ("127.0.0.1", "GET", path, "1.1", 200),
+        None,
+    )
+    assert MCPOAuthLogFilter().filter(record)
+    assert "key=topic" in record.getMessage()
+
+
+def test_gemini_query_key_is_scrubbed_from_telemetry():
+    url = (
+        "https://gateway.example.com/gemini/v1beta/models/m:generateContent"
+        "?key=synthetic-gemini-key"
+    )
+    event = {
+        "request": {"url": url, "query_string": "alt=sse&key=synthetic-gemini-key"},
+        "tags": {"url": url},
+    }
+    sent = sentry_before_send(event, {})
+    assert sent is not None
+    assert "synthetic-gemini-key" not in str(sent)
+    assert sent["request"]["query_string"] == "alt=sse&key=[redacted]"
+
+    pairs = {
+        "request": {
+            "url": url,
+            "query_string": [["alt", "sse"], ["key", "synthetic-gemini-key"]],
+        }
+    }
+    sent = sentry_before_send(pairs, {})
+    assert sent is not None
+    assert "synthetic-gemini-key" not in str(sent)
+
+
+def test_filter_is_installed_on_every_request_line_logger():
+    from preloop.utils.mcp_oauth_privacy import install_mcp_oauth_privacy
+
+    install_mcp_oauth_privacy()
+    for name in ("uvicorn.access", "httpx", "httpx2"):
+        filters = logging.getLogger(name).filters
+        assert any(isinstance(item, MCPOAuthLogFilter) for item in filters), name
+
+
+def test_httpx_url_objects_are_scrubbed():
+    """httpx logs a ``URL`` object, which a string-only filter never saw."""
+    import httpx
+
+    url = httpx.URL(
+        "http://testserver/gemini/v1beta/models/m:generateContent"
+        "?key=synthetic-gemini-key"
+    )
+    record = logging.LogRecord(
+        "httpx",
+        logging.INFO,
+        "",
+        0,
+        'HTTP Request: %s %s "%s %d %s"',
+        ("POST", url, "HTTP/1.1", 200, "OK"),
+        None,
+    )
+    assert MCPOAuthLogFilter().filter(record)
+    message = record.getMessage()
+    assert "synthetic-gemini-key" not in message
+    assert message.endswith('"HTTP/1.1 200 OK"')

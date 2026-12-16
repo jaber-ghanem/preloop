@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from preloop.models.crud import crud_ai_model
 from preloop.models.models.api_usage import ApiUsage
@@ -717,3 +717,225 @@ def test_gemini_session_header_reaches_gateway_service(
         assert response.status_code == 200
         assert service_cls.call_args.kwargs["client_session_id"] == expected
         assert service_cls.call_args.kwargs["client_session_id_is_explicit"] is explicit
+
+
+# --- Native /responses upstreams ------------------------------------------
+#
+# A model pinned to ``responses_api: native`` is forwarded to the upstream's
+# own ``/responses`` endpoint and its SSE is relayed verbatim, ``event:``
+# lines included. The tests above pin ``transcode``, which never reaches that
+# path.
+
+
+def _create_native_gateway_model(db_session, account_id):
+    return crud_ai_model.create_with_account(
+        db=db_session,
+        obj_in={
+            "name": "Native Gateway Model",
+            "provider_name": "openai",
+            "model_identifier": "gpt-5",
+            "api_key": "provider-secret",
+            "meta_data": {
+                "gateway": {
+                    "enabled": True,
+                    "model_alias": "gemini-2.5-pro",
+                    "provider_adapter": "preloop",
+                    "responses_api": "native",
+                }
+            },
+            "is_default": True,
+        },
+        account_id=account_id,
+    )
+
+
+def _native_client(*, stream_chunks=None, json_body=None) -> MagicMock:
+    """A passthrough HTTP client that answers with SSE or one JSON body."""
+    response = MagicMock()
+    response.status_code = 200
+    response.headers = {}
+    if stream_chunks is not None:
+        response.iter_text.return_value = iter(stream_chunks)
+    if json_body is not None:
+        response.json.return_value = json_body
+        response.text = json.dumps(json_body)
+        response.read.return_value = json.dumps(json_body).encode("utf-8")
+    client = MagicMock()
+    client.send.return_value = response
+    client.post.return_value = response
+    return client
+
+
+def _native_event(event_type: str, payload: dict) -> str:
+    return (
+        f"event: {event_type}\ndata: {json.dumps({'type': event_type, **payload})}\n\n"
+    )
+
+
+def _authorize(app, test_user) -> None:
+    from preloop.api.endpoints.gemini_gateway import get_gemini_gateway_auth_context
+
+    app.dependency_overrides[get_gemini_gateway_auth_context] = lambda: (
+        ModelGatewayAuthContext(token="gateway-token", user=test_user)
+    )
+
+
+def test_native_stream_translates_event_prefixed_frames(
+    app, client, db_session, test_user
+):
+    """Native SSE frames start with ``event:``; their content must survive."""
+    _create_native_gateway_model(db_session, test_user.account_id)
+    _authorize(app, test_user)
+    upstream = _native_client(
+        stream_chunks=[
+            _native_event("response.created", {"response": {"id": "resp_n1"}}),
+            _native_event("response.output_text.delta", {"delta": "Hel"}),
+            _native_event("response.output_text.delta", {"delta": "lo"}),
+            _native_event(
+                "response.output_item.done",
+                {
+                    "item": {
+                        "type": "function_call",
+                        "call_id": "call_1",
+                        "name": "lookup",
+                        "arguments": '{"q": "x"}',
+                    }
+                },
+            ),
+            _native_event(
+                "response.completed",
+                {
+                    "response": {
+                        "id": "resp_n1",
+                        "model": "gpt-5",
+                        "status": "completed",
+                        "usage": {
+                            "input_tokens": 3,
+                            "output_tokens": 2,
+                            "total_tokens": 5,
+                        },
+                    }
+                },
+            ),
+        ]
+    )
+
+    with (
+        patch(
+            "preloop.services.openai_gateway._openai_passthrough_http_client",
+            return_value=upstream,
+        ),
+        patch("preloop.services.openai_gateway.litellm.completion") as completion,
+    ):
+        response = client.post(
+            "/gemini/v1beta/models/gemini-2.5-pro:streamGenerateContent",
+            headers={"x-goog-api-key": "ignored"},
+            json={"contents": [{"role": "user", "parts": [{"text": "Hello"}]}]},
+        )
+
+    completion.assert_not_called()
+    assert response.status_code == 200
+    payloads = _parse_sse_payloads(response.text)
+    parts = [p["candidates"][0]["content"]["parts"] for p in payloads]
+    assert parts[:3] == [
+        [{"text": "Hel"}],
+        [{"text": "lo"}],
+        [{"functionCall": {"id": "call_1", "name": "lookup", "args": {"q": "x"}}}],
+    ]
+    final = payloads[-1]
+    assert final["candidates"][0]["finishReason"] == "STOP"
+    assert final["responseId"] == "resp_n1"
+    assert final["usageMetadata"] == {
+        "promptTokenCount": 3,
+        "candidatesTokenCount": 2,
+        "totalTokenCount": 5,
+    }
+
+
+def test_native_stream_failure_becomes_gemini_error_event(
+    app, client, db_session, test_user
+):
+    """A native ``response.failed`` is an error event, never an empty STOP."""
+    _create_native_gateway_model(db_session, test_user.account_id)
+    _authorize(app, test_user)
+    upstream = _native_client(
+        stream_chunks=[
+            _native_event("response.output_text.delta", {"delta": "Hel"}),
+            _native_event(
+                "response.failed",
+                {
+                    "response": {
+                        "id": "resp_n2",
+                        "status": "failed",
+                        "error": {"code": "server_error", "message": "boom"},
+                    }
+                },
+            ),
+        ]
+    )
+
+    with patch(
+        "preloop.services.openai_gateway._openai_passthrough_http_client",
+        return_value=upstream,
+    ):
+        response = client.post(
+            "/gemini/v1beta/models/gemini-2.5-pro:streamGenerateContent",
+            headers={"x-goog-api-key": "ignored"},
+            json={"contents": [{"role": "user", "parts": [{"text": "Hello"}]}]},
+        )
+
+    payloads = _parse_sse_payloads(response.text)
+    assert payloads[0]["candidates"][0]["content"]["parts"] == [{"text": "Hel"}]
+    error_payloads = [p for p in payloads if "error" in p]
+    assert error_payloads, f"expected a Gemini error event, got: {payloads!r}"
+    assert error_payloads[-1]["error"]["code"] == 502
+    assert not any(
+        candidate.get("finishReason") == "STOP"
+        for p in payloads
+        for candidate in p.get("candidates", [])
+    )
+
+
+def test_native_body_uses_responses_parameter_names(app, client, db_session, test_user):
+    """``/responses`` takes ``max_output_tokens`` and has no ``stop``."""
+    _create_native_gateway_model(db_session, test_user.account_id)
+    _authorize(app, test_user)
+    upstream = _native_client(
+        json_body={
+            "id": "resp_n3",
+            "object": "response",
+            "status": "completed",
+            "model": "gpt-5",
+            "output": [
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "content": [{"type": "output_text", "text": "Hi"}],
+                }
+            ],
+            "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2},
+        }
+    )
+
+    with patch(
+        "preloop.services.openai_gateway._openai_passthrough_http_client",
+        return_value=upstream,
+    ):
+        response = client.post(
+            "/gemini/v1beta/models/gemini-2.5-pro:generateContent",
+            headers={"x-goog-api-key": "ignored"},
+            json={
+                "contents": [{"role": "user", "parts": [{"text": "Hello"}]}],
+                "generationConfig": {"maxOutputTokens": 64, "stopSequences": ["X"]},
+            },
+        )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["candidates"][0]["content"]["parts"] == [{"text": "Hi"}]
+    if upstream.post.called:
+        body = upstream.post.call_args.kwargs["json"]
+    else:
+        body = upstream.build_request.call_args.kwargs["json"]
+    assert body["max_output_tokens"] == 64
+    assert "max_tokens" not in body
+    assert "stop" not in body

@@ -43,8 +43,46 @@ def redact_flow_webhook_secret(value: str) -> str:
     return _FLOW_WEBHOOK_SECRET.sub(r"\1[redacted]", value)
 
 
+# The Gemini routes accept the gateway API key as the ``key`` query parameter
+# (Google's own convention), so a request line carries a live credential.
+_GEMINI_QUERY_KEY = re.compile(
+    r"(/gemini/[^?\s\"']*\?(?:[^\s\"'#]*?&)?key=)[^&\s\"'#]*"
+)
+_QUERY_KEY_PARAM = re.compile(r"(^|&)key=[^&]*")
+
+
+def redact_gemini_query_key(value: str) -> str:
+    """Replace the ``key`` query value of any Gemini route URL in ``value``.
+
+    Args:
+        value: Text that may contain a Gemini gateway URL or request line.
+
+    Returns:
+        The text with the API key replaced by ``[redacted]``.
+    """
+    return _GEMINI_QUERY_KEY.sub(r"\1[redacted]", value)
+
+
+def _redact_url(value: str) -> str:
+    return redact_gemini_query_key(redact_flow_webhook_secret(value))
+
+
+def _redact_query_string(query: Any) -> Any:
+    """Redact ``key`` from a Sentry ``query_string`` (string or pair list)."""
+    if isinstance(query, str):
+        return _QUERY_KEY_PARAM.sub(r"\1key=[redacted]", query)
+    if isinstance(query, list):
+        return [
+            [pair[0], "[redacted]"]
+            if isinstance(pair, (list, tuple)) and len(pair) == 2 and pair[0] == "key"
+            else pair
+            for pair in query
+        ]
+    return query
+
+
 def scrub_event_urls(event: dict[str, Any]) -> dict[str, Any]:
-    """Redact flow webhook secrets from the URL fields an event reports.
+    """Redact flow webhook secrets and Gemini query keys from an event's URLs.
 
     Args:
         event: Sentry event or transaction payload, modified in place.
@@ -54,14 +92,18 @@ def scrub_event_urls(event: dict[str, Any]) -> dict[str, Any]:
     """
     request = event.get("request")
     if isinstance(request, dict) and isinstance(request.get("url"), str):
-        request["url"] = redact_flow_webhook_secret(request["url"])
+        url = request["url"]
+        request["url"] = _redact_url(url)
+        # Sentry reports the query separately from ``url``.
+        if "/gemini/" in url and "query_string" in request:
+            request["query_string"] = _redact_query_string(request["query_string"])
     if isinstance(event.get("transaction"), str):
-        event["transaction"] = redact_flow_webhook_secret(event["transaction"])
+        event["transaction"] = _redact_url(event["transaction"])
     tags = event.get("tags")
     if isinstance(tags, dict):
         for key in ("url", "transaction"):
             if isinstance(tags.get(key), str):
-                tags[key] = redact_flow_webhook_secret(tags[key])
+                tags[key] = _redact_url(tags[key])
     return event
 
 

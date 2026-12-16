@@ -8,6 +8,7 @@ the inventory to each other.
 from __future__ import annotations
 
 from ..recorder import FixtureCase
+from .accounting import ACCOUNTING_CASES
 from .adapters import ADAPTER_CASES
 from .anthropic import ANTHROPIC_CASES
 from .embeddings import EMBEDDING_CASES
@@ -26,6 +27,7 @@ CASES: list[FixtureCase] = [
     *GEMINI_CASES,
     *EMBEDDING_CASES,
     *GOVERNANCE_CASES,
+    *ACCOUNTING_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

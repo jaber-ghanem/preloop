@@ -178,6 +178,14 @@ class SeedSpec:
             endpoint. A private or loopback ``api_endpoint`` counts as local
             inference and is priced at $0, which would make every model
             "priced"; the gateway must keep that rule (matrix S2).
+        price_override: One account ``model_price_overrides`` row for the
+            primary model: ``input_price_per_1k``, ``output_price_per_1k``
+            and optionally the cache prices (matrix S2).
+        credential_rejected: ``auth`` marks the primary model's secret as
+            already rejected by its upstream (the verdict a success clears).
+        principal_sessions: Runtime sessions the key's principal already
+            has, each ``{"source_id", "last_activity_at"}`` with a fixed ISO
+            timestamp, so an idle generation's id is stable (matrix S3).
         account_meta: Keys merged into ``Account.meta_data``, such as
             ``model_io_rules``.
         settings: ``preloop.config.settings`` overrides for the request.
@@ -187,7 +195,11 @@ class SeedSpec:
             keys), ``upstream_user_agent`` (keep the forwarded
             ``user-agent`` header), ``recorded_payload`` (the response
             payload the gateway hands to usage recording, events and
-            indexing).
+            indexing), ``accounting_meta`` (the pricing, fingerprint and
+            usage-warning ``meta_data`` keys), ``budget_spend`` (the spend
+            buckets), ``quota_readings`` and ``credential_effects`` and
+            ``unpriced_alert`` and ``session_events`` (what the background
+            writers are handed).
     """
 
     alias: str = "golden/openai-chat"
@@ -231,6 +243,9 @@ class SeedSpec:
     policy_unavailable: bool = False
     hosted: bool = False
     public_endpoint: bool = False
+    price_override: dict[str, Any] | None = None
+    credential_rejected: str | None = None
+    principal_sessions: list[dict[str, Any]] = field(default_factory=list)
     account_meta: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
@@ -294,6 +309,9 @@ _OPTIONAL_SEED_FIELDS = (
     "policy_unavailable",
     "hosted",
     "public_endpoint",
+    "price_override",
+    "credential_rejected",
+    "principal_sessions",
     "account_meta",
     "settings",
     "observe",
@@ -337,6 +355,8 @@ class FixtureCase:
         seed: Account/model setup.
         request: The client request.
         script: Callback that declares the upstream's scripted replies.
+        prelude: Requests sent first, in order, with the same credentials. A
+            retry, or a turn that depends on an earlier one, needs them.
     """
 
     id: str
@@ -345,6 +365,7 @@ class FixtureCase:
     seed: SeedSpec
     request: RequestSpec
     script: Callable[[UpstreamScript], None] = lambda _script: None
+    prelude: list[RequestSpec] = field(default_factory=list)
 
 
 def materialize_headers(
@@ -413,6 +434,18 @@ def record_case(
     Returns:
         The recorded fixture, fully normalized.
     """
+    prelude_requests: list[dict[str, Any]] = []
+    for earlier in case.prelude:
+        prelude_status, _headers, _body = _issue(
+            client,
+            earlier,
+            materialize_body(earlier.path, substitutions),
+            materialize_headers(earlier.headers, substitutions),
+            materialize_body(earlier.body, substitutions),
+        )
+        prelude_requests.append(
+            {"request": earlier.to_json(), "status": prelude_status}
+        )
     sent_headers = materialize_headers(case.request.headers, substitutions)
     sent_body = materialize_body(case.request.body, substitutions)
     # The path too: Gemini clients may send the key as ``?key=``.
@@ -451,6 +484,7 @@ def record_case(
         db_effects=normalizer.normalize(
             effects.collect(db, account_id, observe=observe)
         ),
+        prelude_requests=prelude_requests,
     )
 
 

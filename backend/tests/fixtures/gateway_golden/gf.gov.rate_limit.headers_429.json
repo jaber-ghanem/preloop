@@ -1,0 +1,187 @@
+{
+  "id": "gf.gov.rate_limit.headers_429",
+  "matrix_rows": [
+    "G9"
+  ],
+  "description": "Synthetic. A 429 with retry-after and rate-limit headers: the snapshot records them and classifies the refusal's subtype.",
+  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "public_endpoint": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "2",
+      "x-preloop-error-class": "upstream_rate_limited"
+    },
+    "body": {
+      "error": {
+        "message": "RateLimitError: OpenAIException - Rate limit reached for requests",
+        "type": "requests",
+        "param": null,
+        "code": "429",
+        "origin": "upstream",
+        "provider": "openai",
+        "category": "upstream_rate_limited",
+        "upstream_status": 429,
+        "request_id": "<request:1>"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 429,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": "upstream_rate_limited",
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": {
+            "headers": {
+              "retry-after": "2",
+              "x-ratelimit-limit-tokens": "100000",
+              "x-ratelimit-reset-tokens": "6m0s",
+              "x-ratelimit-limit-requests": "60",
+              "x-ratelimit-reset-requests": "1s",
+              "x-ratelimit-remaining-tokens": "99980",
+              "x-ratelimit-remaining-requests": "0"
+            },
+            "subtype": "transient",
+            "tokens_limit": 100000,
+            "requests_limit": 60,
+            "retry_after_ms": 2000,
+            "subtype_source": "taxonomy",
+            "tokens_remaining": 99980,
+            "requests_remaining": 0,
+            "tokens_reset_after_ms": 360000,
+            "requests_reset_after_ms": 1000
+          },
+          "upstream_retries": 2,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

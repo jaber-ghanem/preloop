@@ -175,6 +175,9 @@ class Fixture:
         upstream_exchange: What the gateway forwarded and what it was told.
         gateway_response: Status, allowlisted headers, body or SSE frames.
         db_effects: Allowlisted projections of the rows the request wrote.
+        prelude_requests: Requests sent before ``client_request``, each as
+            ``{"request": ..., "status": N}``. Written only when a case has
+            any: a retry or a second turn is meaningless without the first.
     """
 
     id: str
@@ -187,10 +190,11 @@ class Fixture:
     upstream_exchange: dict[str, Any]
     gateway_response: dict[str, Any]
     db_effects: dict[str, Any] = field(default_factory=dict)
+    prelude_requests: list[dict[str, Any]] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         """Return the on-disk document, with keys in a stable order."""
-        return {
+        document: dict[str, Any] = {
             "id": self.id,
             "matrix_rows": self.matrix_rows,
             "description": self.description,
@@ -202,6 +206,9 @@ class Fixture:
             "gateway_response": self.gateway_response,
             "db_effects": self.db_effects,
         }
+        if self.prelude_requests:
+            document["prelude_requests"] = self.prelude_requests
+        return document
 
     @classmethod
     def from_json(cls, payload: dict[str, Any]) -> Fixture:
@@ -217,6 +224,7 @@ class Fixture:
             upstream_exchange=payload.get("upstream_exchange", {}),
             gateway_response=payload["gateway_response"],
             db_effects=payload.get("db_effects", {}),
+            prelude_requests=list(payload.get("prelude_requests", [])),
         )
 
     @property
@@ -227,11 +235,14 @@ class Fixture:
         describe the recording, not the contract, so a fixture re-recorded at
         a later revision must not read as a behavior change.
         """
-        return {
+        comparable: dict[str, Any] = {
             "upstream_exchange": self.upstream_exchange,
             "gateway_response": self.gateway_response,
             "db_effects": self.db_effects,
         }
+        if self.prelude_requests:
+            comparable["prelude_requests"] = self.prelude_requests
+        return comparable
 
 
 def fixture_path(fixture_id: str, *, corpus_dir: Path | None = None) -> Path:

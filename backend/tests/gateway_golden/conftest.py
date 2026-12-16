@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -13,6 +15,13 @@ from fastapi.testclient import TestClient
 from .upstream import GoldenUpstream
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+# The suite runs on a UTC clock, as the gateway's containers do. An idle
+# runtime-session generation is named ``<principal>:idle-<epoch>`` from
+# ``int(naive_utc_datetime.timestamp())``, which Python reads in the host's
+# zone; on any other zone the id (and so the fixture) would move.
+os.environ["TZ"] = "UTC"
+time.tzset()
 
 
 @pytest.fixture(scope="module")
@@ -99,7 +108,7 @@ def _reset_governance_state() -> Iterator[None]:
     module state too. A case seeds its own and must not see another's.
     """
     from preloop.plugins import account_hooks
-    from preloop.services import kill_switch, unpriced_model_alert
+    from preloop.services import kill_switch, subscription_quota, unpriced_model_alert
     from preloop.services.account_governance_cache import (
         clear_account_governance_cache,
     )
@@ -111,6 +120,7 @@ def _reset_governance_state() -> Iterator[None]:
         clear_account_governance_cache()
         storage.invalidate_cache()
         unpriced_model_alert.reset_alert_state_for_tests()
+        subscription_quota.reset_write_cache()
 
     reset()
     yield

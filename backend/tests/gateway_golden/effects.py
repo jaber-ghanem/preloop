@@ -23,6 +23,7 @@ from preloop.models.crud import (
     crud_ai_model,
     crud_api_usage,
     crud_audit_log,
+    crud_budget_spend,
     crud_flow_execution,
     crud_gateway_subject,
     crud_managed_agent_ai_model_binding,
@@ -71,11 +72,17 @@ def latest_api_usage(db: Session, account_id: UUID) -> Any | None:
 
 
 def runtime_session_rows(db: Session, account_id: UUID) -> list[Any]:
-    """Return the account's runtime sessions, oldest first."""
+    """Return the account's runtime sessions, ordered by source id.
+
+    Not by start time: a subagent's first turn creates its parent's row in
+    the same request, and the two start within microseconds of each other in
+    an order the contract does not promise. A parent's source id is a prefix
+    of its child's, so it sorts first.
+    """
     rows = crud_runtime_session.get_multi(
         db, account_id=str(account_id), limit=_ROW_LIMIT
     )
-    return sorted(rows, key=lambda row: row.started_at)
+    return sorted(rows, key=lambda row: row.session_source_id)
 
 
 #: ``ApiUsage.meta_data`` keys a fixture opts into with ``observe:
@@ -89,6 +96,32 @@ USAGE_DETAIL_META_KEYS = ("usage_details", "upstream_provider")
 #: More ``ApiUsage.meta_data`` keys, for ``observe: governance_meta``: the
 #: truncation evidence, the warnings a row carries, and the budget decision.
 GOVERNANCE_META_KEYS = ("context_truncated_suspected", "usage_warnings", "budget")
+
+
+#: More ``ApiUsage.meta_data`` keys, for ``observe: accounting_meta``: how the
+#: row was priced, the retry fingerprint, and the token-consistency warnings.
+ACCOUNTING_META_KEYS = (
+    "purpose",
+    "request_fingerprint",
+    "retry_of_api_usage_id",
+    "pricing_override_id",
+    "pricing_snapshot",
+    "billing_path",
+    "subscription_use",
+    "usage_warnings",
+    "usage_details",
+)
+
+
+def project_budget_spend(row: Any) -> dict[str, Any]:
+    """Project one spend bucket the usage write rolled the request into."""
+    return {
+        "subject_type": row.subject_type,
+        "subject_id": str(row.subject_id) if row.subject_id else None,
+        "model_alias": row.model_alias,
+        "period": getattr(row.period, "value", row.period),
+        "spend_usd": row.spend_usd,
+    }
 
 
 def project_api_usage(
@@ -220,6 +253,19 @@ def project_model_secret(row: Any) -> dict[str, Any]:
     }
 
 
+def project_credential_verdict(row: Any) -> dict[str, Any]:
+    """Project a model secret's standing provider verdict, without its text.
+
+    A rejection is set by a 401 (or 402) and cleared by the next success;
+    its timestamps and the provider's wording are not contract.
+    """
+    rejection = row.upstream_credential_rejection
+    return {
+        "rejected": rejection is not None,
+        "status_code": (rejection or {}).get("status_code"),
+    }
+
+
 def collect(
     db: Session, account_id: UUID, *, observe: dict[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -232,8 +278,13 @@ def collect(
             account's model rows; ``agent_ids`` adds those agents' bindings;
             ``gateway_subject``, ``audit_log`` and ``model_secret`` add those
             projections; ``usage_details`` adds ``USAGE_DETAIL_META_KEYS`` to
-            each usage row's ``meta_data``; ``recorded_payload`` (a list the
-            seeding fills) adds the payloads usage recording was handed. Each
+            each usage row's ``meta_data``; ``accounting_meta`` adds
+            ``ACCOUNTING_META_KEYS``; ``budget_spend`` adds the spend
+            buckets; ``quota_readings``, ``credential_effects``,
+            ``unpriced_alert`` and ``session_events`` (lists the seeding
+            fills) add what the background writers were handed;
+            ``recorded_payload`` (a list the seeding fills) adds the
+            payloads usage recording was handed. Each
             is keyed separately so fixtures that do not ask for it are
             unchanged.
 
@@ -247,6 +298,8 @@ def collect(
     extra_meta_keys = USAGE_DETAIL_META_KEYS if observe.get("usage_details") else ()
     if observe.get("governance_meta"):
         extra_meta_keys = (*extra_meta_keys, *GOVERNANCE_META_KEYS)
+    if observe.get("accounting_meta"):
+        extra_meta_keys = (*extra_meta_keys, *ACCOUNTING_META_KEYS)
     seeded = set(observe.get("skip_usage_ids") or [])
     effects: dict[str, Any] = {
         "api_usage": [
@@ -262,6 +315,22 @@ def collect(
         effects["flow_execution"] = project_flow_execution(db, observe["execution_id"])
     if "policy_effects" in observe:
         effects["policy_effects"] = list(observe["policy_effects"])
+    for captured in (
+        "quota_readings",
+        "credential_effects",
+        "unpriced_alert",
+        "session_events",
+    ):
+        if captured in observe:
+            effects[captured] = list(observe[captured])
+    if observe.get("budget_spend"):
+        spend = crud_budget_spend.get_multi(
+            db, account_id=str(account_id), limit=_ROW_LIMIT
+        )
+        effects["budget_spend"] = sorted(
+            (project_budget_spend(r) for r in spend),
+            key=lambda b: (b["subject_type"], b["model_alias"] or "", b["period"]),
+        )
     if "recorded_payload" in observe:
         effects["recorded_payload"] = list(observe["recorded_payload"])
     if observe.get("ai_model"):
@@ -300,6 +369,19 @@ def collect(
             project_audit_entry(r)
             for r in sorted(entries, key=lambda r: (r.timestamp, r.action))
         ]
+    if "credential_effects" in observe:
+        verdicts = []
+        for model in crud_ai_model.get_by_account(db, account_id=account_id):
+            if model.credentials_secret_id is None:
+                continue
+            secret = crud_secret_reference.get_for_account(
+                db,
+                secret_id=str(model.credentials_secret_id),
+                account_id=str(account_id),
+            )
+            if secret is not None:
+                verdicts.append(project_credential_verdict(secret))
+        effects["credential_verdict"] = verdicts
     if observe.get("model_secret"):
         secrets = []
         for model in crud_ai_model.get_by_account(db, account_id=account_id):

@@ -4,7 +4,7 @@
     "R6"
   ],
   "description": "Synthetic. A non-Anthropic model has nowhere to forward to: the gateway answers {input_tokens} from its local estimate and calls no upstream.",
-  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
+  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

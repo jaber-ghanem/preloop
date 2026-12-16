@@ -370,6 +370,7 @@ def seed_case(
         execution=execution,
         monkeypatch=monkeypatch,
     )
+    _seed_accounting(db, user, seed, models[seed.alias])
 
     substitutions: dict[str, str] = {}
     secrets = [runtime_token, MODEL_API_KEY, MODEL_OAUTH_ACCESS]
@@ -488,8 +489,16 @@ def seed_case(
         elif name == "flow_execution":
             assert execution is not None, "observe flow_execution needs a flow"
             observe[name] = True
-        elif name == "governance_meta":
+        elif name in {"governance_meta", "accounting_meta", "budget_spend"}:
             observe[name] = True
+        elif name == "quota_readings":
+            observe[name] = _capture_quota_readings(monkeypatch)
+        elif name == "credential_effects":
+            observe[name] = _capture_credential_effects(monkeypatch)
+        elif name == "unpriced_alert":
+            observe[name] = _capture_unpriced_alert(monkeypatch)
+        elif name == "session_events":
+            observe[name] = _capture_session_events(monkeypatch)
         elif name == "policy_effects":
             observe[name] = (
                 policy_capture
@@ -583,6 +592,156 @@ def _seed_governance(
         )
 
     return _seed_prior_usage(db, user, seed, flow=flow, execution=execution)
+
+
+def _seed_accounting(db: Session, user: Any, seed: Any, model: Any) -> None:
+    """Seed the pricing override, credential verdict and sessions a case needs."""
+    from preloop.models.crud import crud_model_price_override, crud_secret_reference
+
+    account_id = user.account_id
+    if seed.price_override is not None:
+        crud_model_price_override.create_for_account(
+            db,
+            account_id=account_id,
+            obj_in={
+                "ai_model_id": model.id,
+                "provider_name": seed.provider_name,
+                "model_alias": seed.alias,
+                **seed.price_override,
+            },
+        )
+    if seed.credential_rejected is not None:
+        assert seed.credential_rejected == "auth", seed.credential_rejected
+        crud_secret_reference.record_upstream_auth_rejection(
+            db,
+            ai_model_id=model.id,
+            secret_id=model.credentials_secret_id,
+            version=model.credentials_version,
+            provider=seed.provider_name,
+            status_code=401,
+            message="Incorrect API key provided",
+            now=datetime.now(UTC),
+            commit=False,
+        )
+    if seed.principal_sessions:
+        assert seed.principal is not None, "principal_sessions needs seed.principal"
+        principal = seed.principal
+        for earlier in seed.principal_sessions:
+            moment = datetime.fromisoformat(earlier["last_activity_at"])
+            crud_runtime_session.upsert_by_source(
+                db,
+                account_id=account_id,
+                session_source_type=principal["type"],
+                session_source_id=earlier.get("source_id", principal["id"]),
+                runtime_principal_type=principal["type"],
+                runtime_principal_id=earlier.get("source_id", principal["id"]),
+                runtime_principal_name=principal.get("name"),
+                started_at=moment,
+                last_activity_at=moment,
+            )
+
+
+def _capture_quota_readings(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the quota reading handed to the background writer.
+
+    A subscription response's quota windows are stored by a worker thread on
+    an engine of its own, so a database projection cannot see them. What the
+    writer is handed (the parsed windows and whose credential they belong to)
+    is the contract.
+    """
+    from preloop.services import subscription_quota
+
+    captured: list[dict[str, Any]] = []
+
+    def submit(_bind: Any, reading: Any) -> None:
+        observation = reading.observation
+        profile = reading.profile
+        captured.append(
+            {
+                "provider": observation.provider,
+                "status": observation.status,
+                "details": observation.details,
+                "windows": observation.windows,
+                "agent_name": reading.agent_name,
+                "secret_bound": reading.secret_id is not None,
+                "secret_version": reading.secret_version,
+                "seat": (
+                    {
+                        "organization_uuid": profile.organization_uuid,
+                        "account_uuid": profile.account_uuid,
+                    }
+                    if profile is not None
+                    else None
+                ),
+            }
+        )
+
+    monkeypatch.setattr(subscription_quota, "submit", submit)
+    return captured
+
+
+def _capture_credential_effects(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the notice a first credential rejection hands to its writer."""
+    from preloop.services import model_credential_alerts
+
+    captured: list[dict[str, Any]] = []
+
+    def notice(*, account_id: Any, data: dict[str, Any]) -> None:
+        captured.append({"kind": "rejection_notice", "data": dict(data)})
+
+    monkeypatch.setattr(
+        model_credential_alerts, "enqueue_credential_rejection_notice", notice
+    )
+    return captured
+
+
+def _capture_unpriced_alert(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the price lookup and the admin alert an unpriced row triggers.
+
+    The lookup runs on a thread pool and the alert reaches every admin, so
+    neither is a row the test can read. The lookup is refused, as it is under
+    ``TESTING``, which sends the alert down the synchronous path.
+    """
+    from preloop.services import openai_gateway, unpriced_model_alert
+
+    captured: list[dict[str, Any]] = []
+
+    def schedule(**kwargs: Any) -> bool:
+        captured.append(
+            {
+                "kind": "price_lookup",
+                "notify_after_lookup": kwargs.get("notify_after_lookup"),
+                "usage_row": kwargs.get("api_usage_id") is not None,
+            }
+        )
+        return False
+
+    def notify_admins(subject: str, message: str) -> None:
+        captured.append({"kind": "admin_alert", "subject": subject, "message": message})
+
+    monkeypatch.setattr(openai_gateway, "schedule_price_lookup", schedule)
+    monkeypatch.setattr(unpriced_model_alert, "notify_admins", notify_admins)
+    return captured
+
+
+def _capture_session_events(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the ``session.ended`` events the idle closer emits."""
+    from preloop.services.event_webhooks import emitters
+
+    captured: list[dict[str, Any]] = []
+
+    def ended(_db: Any, session: Any, *, reason: str) -> None:
+        captured.append(
+            {
+                "event": "session.ended",
+                "reason": reason,
+                "session_source_id": session.session_source_id,
+                "ended_at": session.ended_at.isoformat() if session.ended_at else None,
+            }
+        )
+
+    monkeypatch.setattr(emitters, "emit_session_ended", ended)
+    return captured
 
 
 def _register_halt_ancestry(scopes: list[str]) -> None:

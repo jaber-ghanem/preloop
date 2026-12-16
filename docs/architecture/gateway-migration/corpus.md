@@ -60,6 +60,7 @@ validated against it.
   "asgi_spec_version": "2.0",
   "seed":              { ... },          // account/model setup replay rebuilds
   "client_request":    { ... },          // method, path, headers, body
+  "prelude_requests":  [ ... ],          // optional: requests sent first
   "upstream_exchange": { "requests": [ ... ] },   // what the gateway forwarded
   "gateway_response":  { "status": 200, "headers": { ... },
                          "body": { ... } },       // or "sse_frames"
@@ -67,7 +68,14 @@ validated against it.
 }
 ```
 
-Replay asserts on `upstream_exchange`, `gateway_response` and `db_effects`.
+`prelude_requests` is written only when a case sends requests before the
+recorded one (a client retry, a second turn): each entry is
+`{"request": ..., "status": N}`, in order, with the same credentials. Their
+upstream calls and rows are part of the recording, and a replayer must send
+them first.
+
+Replay asserts on `upstream_exchange`, `gateway_response`, `db_effects` and
+`prelude_requests`.
 `recorded_at_revision` and `description` describe the recording rather than
 the contract, so re-recording at a later revision does not read as a behavior
 change.
@@ -151,11 +159,14 @@ that doesn't use it:
 | `prior_usage` | Usage rows the flow execution already has (status, error class, tokens, fingerprint): the input of the ceilings and the failure breaker. The side-effect projection leaves them out, because they are inputs |
 | `subscription`, `hosted` | A trialing subscription; and a hosted instance (`PRELOOP_HOSTED`) with no plugin registered, so the core trial and free hosted-model caps apply |
 | `public_endpoint` | Prices the loopback upstream as a public provider endpoint. A private or loopback `api_endpoint` is local inference and priced at $0, so without this no model could be unpriced |
+| `price_override` | One account price override (`model_price_overrides`) on the primary model: `input_price_per_1k`, `output_price_per_1k` and optionally the cache prices. It wins over the model's own price |
+| `credential_rejected` | `auth` marks the primary model's stored key as already rejected by its provider: the verdict the next success clears |
+| `principal_sessions` | Runtime sessions the key's principal already has, each with a fixed `last_activity_at`. A session idle past `runtime_session_idle_timeout_minutes` is closed by the next signal-less request; the new generation is named from the closed row's last activity, so the timestamp must be fixed |
 | `account_meta` | Keys merged into `Account.meta_data`: `model_io_rules` and `sensitive_data`, the only inputs content policy reads |
 | `policy_unavailable` | Loading the account's policy rules times out, as a database fault does |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload. `accounting_meta` adds the usage row's `purpose`, `request_fingerprint`, `retry_of_api_usage_id`, `pricing_override_id`, `pricing_snapshot`, `billing_path`, `subscription_use`, `usage_warnings` and `usage_details` meta keys (global contract would rewrite every fixture); `budget_spend` adds the spend buckets the usage write rolled the cost into. Four more capture what a background writer is *handed*, because they run off the request on their own sessions or engines: `quota_readings` (the subscription quota reading: provider, windows, and the seat or stored credential it belongs to), `credential_effects` (the first-rejection notice, plus `credential_verdict`, the secret's standing rejection read back), `unpriced_alert` (the price lookup scheduled and the admin alert sent) and `session_events` (the `session.ended` the idle closer emits) |
 
 Placeholders are substituted in the request path as well as the headers and
 body, so a Gemini case can send its key as `?key=<token:api_key>` and the
@@ -248,16 +259,18 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **182** are recorded: the OpenAI
-vertical slice from T0.3a (12), and six T0.3b slices. Slice 1 is model
+The matrix reserves **352** `gf.*` ids. **203** are recorded: the OpenAI
+vertical slice from T0.3a (12), and seven T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
 remaining OpenAI chat branches, OpenAI-compatible endpoints, Azure, Bedrock,
 OpenRouter and Qwen (27). Slice 5 is the Gemini routes and the rest of
 embeddings (23). Slice 6 is core governance: the kill switch, flow ceilings, the
-failure breaker, the context window, budgets and content policy (23). The other
-170 are deferred.
+failure breaker, the context window, budgets and content policy (23). Slice 7
+is accounting and runtime sessions: the usage ledger, pricing and cost source,
+rate-limit telemetry, credential health, subscription quota windows and
+session identity (21). The other 149 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -281,7 +294,6 @@ recording, and the backlog only moves one way. The deferrals group as:
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
 | T4.4 | 13 | Hosted spend metering (billing plugin), tool stripping, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
-| T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
 | others | 28 | See `pending.toml` |
 
@@ -318,15 +330,23 @@ same as a proven cutover.
   replay cannot resolve that ordering at real-uvicorn timing. The lab already
   isolates exactly this interval as `eos_gap_ms`
   (`scripts/capacity/gateway_run.py`); asserting it there is follow-up work.
-- **The loopback is priced as local inference.** `uses_local_inference`
+- **The loopback is priced as local inference unless a case says otherwise.**
+  `uses_local_inference`
   (`backend/preloop/services/local_model_pricing.py`) treats an allowed
   loopback or private IP literal as a local model server, and that check runs
-  before provider-reported cost. So every recorded usage row has
-  `estimated_cost` 0 and `cost_source: model_config`, the budget preflight
-  estimates 0, and the unpriced-model warning cannot fire. OpenRouter's
-  reported cost is visible only in `usage_details` (`observe:
-  usage_details`). Cost-source contracts need a non-literal host and belong
-  with T4.6.
+  before provider-reported cost and the catalog. Left alone, every usage row
+  would have `estimated_cost` 0 and `cost_source: model_config`. A case that
+  needs a real cost source declares `public_endpoint`, and pins its prices on
+  the model (`extra_meta.pricing`) or through `price_override`, so the
+  vendored catalog snapshot never decides a fixture: a catalog refresh must not
+  move the corpus. The catalog tier itself (`cost_source: catalog`) is
+  therefore not recorded; it is a lookup table, and the Rust gateway's copy is
+  checked against the snapshot rather than against a wire fixture.
+- **The suite pins `TZ=UTC`.** The idle runtime-session generation is named
+  `<principal>:idle-<epoch>` from `int(naive_utc_datetime.timestamp())`, which
+  Python reads in the host's zone. The containers run UTC, so production is
+  right; the suite sets the zone so the recorded id does not depend on the
+  machine. A Rust gateway must derive the epoch from UTC explicitly.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

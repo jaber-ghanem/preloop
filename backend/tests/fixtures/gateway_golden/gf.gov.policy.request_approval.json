@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A rule that requires approval, naming a workflow the account does not have. With no workflow to hold the request for, the hold fails at once and the client gets the same 403 `content_policy_denied`. A configured workflow would instead block the request and poll for a decision; that is not recorded here.",
-  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
+  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

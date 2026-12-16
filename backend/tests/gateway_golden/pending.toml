@@ -269,18 +269,6 @@ follow_up = "T4.9"
 reason = "Plugin extension boundary requires plugin fixtures."
 follow_up = "T4.9"
 
-[pending."gf.gov.rate_limit.headers_429"]
-reason = "Rate-limit telemetry capture not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.gov.rate_limit.headers_success"]
-reason = "Rate-limit telemetry capture not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.gov.subscription_quota.capture"]
-reason = "Subscription quota capture needs OAuth/seat responses."
-follow_up = "T4.6"
-
 [pending."gf.gov.tools.choice_sanitize"]
 reason = "Governance tool stripping not yet recorded."
 follow_up = "T4.4"
@@ -521,22 +509,6 @@ follow_up = "T4.7"
 reason = "Activity and tool evidence not yet projected into the corpus."
 follow_up = "T4.7"
 
-[pending."gf.side.api_usage.budget_rollup"]
-reason = "Remaining ApiUsage branches beyond the recorded slice."
-follow_up = "T4.6"
-
-[pending."gf.side.api_usage.error"]
-reason = "Remaining ApiUsage branches beyond the recorded slice."
-follow_up = "T4.6"
-
-[pending."gf.side.api_usage.stream_deferred"]
-reason = "Remaining ApiUsage branches beyond the recorded slice."
-follow_up = "T4.6"
-
-[pending."gf.side.api_usage.success"]
-reason = "Remaining ApiUsage branches beyond the recorded slice."
-follow_up = "T4.6"
-
 [pending."gf.side.audit.budget_denied"]
 reason = "Audit rows not yet projected into the corpus."
 follow_up = "T4.7"
@@ -548,14 +520,6 @@ follow_up = "T4.7"
 [pending."gf.side.audit.success"]
 reason = "Audit rows not yet projected into the corpus."
 follow_up = "T4.7"
-
-[pending."gf.side.credential_health.clear"]
-reason = "Credential health verdicts not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.credential_health.reject"]
-reason = "Credential health verdicts not yet recorded."
-follow_up = "T4.6"
 
 [pending."gf.side.events.budget_health"]
 reason = "NATS-backed event emission needs a broker or a capture seam."
@@ -585,26 +549,6 @@ follow_up = "T4.8"
 reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
 follow_up = "T4.8"
 
-[pending."gf.side.pricing.override"]
-reason = "Pricing and cost-source variants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.pricing.provider_cost"]
-reason = "Pricing and cost-source variants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.pricing.subscription_zero"]
-reason = "Pricing and cost-source variants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.pricing.unpriced_lookup"]
-reason = "Pricing and cost-source variants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.quota.windows"]
-reason = "Seat/subscription quota windows not yet recorded."
-follow_up = "T4.6"
-
 [pending."gf.side.search.capture_disabled"]
 reason = "Search indexing side effects need the index queue drained deterministically."
 follow_up = "T4.7"
@@ -616,22 +560,6 @@ follow_up = "T4.7"
 [pending."gf.side.search.session_chunks"]
 reason = "Search indexing side effects need the index queue drained deterministically."
 follow_up = "T4.7"
-
-[pending."gf.side.session.body_id"]
-reason = "Remaining session-identity branches beyond the recorded slice."
-follow_up = "T4.5"
-
-[pending."gf.side.session.idle_generation"]
-reason = "Remaining session-identity branches beyond the recorded slice."
-follow_up = "T4.5"
-
-[pending."gf.side.session.parent_lineage"]
-reason = "Remaining session-identity branches beyond the recorded slice."
-follow_up = "T4.5"
-
-[pending."gf.side.session.vendor_header"]
-reason = "Remaining session-identity branches beyond the recorded slice."
-follow_up = "T4.5"
 
 [pending."gf.side.summary.budget_denied"]
 reason = "Runtime session summary generation needs a default model and the summary cadence."
@@ -652,18 +580,6 @@ follow_up = "T4.7"
 [pending."gf.side.summary.usage_row"]
 reason = "Runtime session summary generation needs a default model and the summary cadence."
 follow_up = "T4.7"
-
-[pending."gf.side.usage.fingerprint_retry"]
-reason = "Remaining usage-ledger invariants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.usage.internal_summary"]
-reason = "Remaining usage-ledger invariants not yet recorded."
-follow_up = "T4.6"
-
-[pending."gf.side.usage.total_consistent"]
-reason = "Remaining usage-ledger invariants not yet recorded."
-follow_up = "T4.6"
 
 [pending."gf.stream.abandoned"]
 reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."

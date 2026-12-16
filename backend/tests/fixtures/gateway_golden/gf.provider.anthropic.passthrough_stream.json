@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The side parser on a relayed stream: cache creation and cache read tokens from message_start and output tokens from message_delta land in the usage row, while the frames reach the client unchanged.",
-  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
+  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

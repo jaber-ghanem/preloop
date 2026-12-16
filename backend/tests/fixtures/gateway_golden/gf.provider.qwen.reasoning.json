@@ -5,7 +5,7 @@
     "B2"
   ],
   "description": "Synthetic. A qwen stream with reasoning_content deltas, then a tool call, then finish_reason 'stop': the reasoning deltas reach the client and the finish chunk says tool_calls.",
-  "recorded_at_revision": "1d0bc465bda52a227e22b27deac62cc6fc1b0082",
+  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/qwen",

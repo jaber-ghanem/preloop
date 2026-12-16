@@ -119,6 +119,9 @@
         "policy_unavailable": { "type": "boolean" },
         "hosted": { "type": "boolean" },
         "public_endpoint": { "type": "boolean" },
+        "price_override": { "type": "object" },
+        "credential_rejected": { "enum": ["auth"] },
+        "principal_sessions": { "type": "array", "items": { "type": "object" } },
         "account_meta": { "type": "object" },
         "settings": { "type": "object" },
         "observe": {
@@ -135,7 +138,13 @@
               "recorded_payload",
               "flow_execution",
               "governance_meta",
-              "policy_effects"
+              "policy_effects",
+              "accounting_meta",
+              "budget_spend",
+              "quota_readings",
+              "credential_effects",
+              "unpriced_alert",
+              "session_events"
             ]
           }
         }
@@ -155,6 +164,17 @@
         },
         "body": {},
         "stream": { "type": "boolean" }
+      }
+    },
+    "prelude_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["request", "status"],
+        "properties": {
+          "request": { "type": "object" },
+          "status": { "type": "integer" }
+        }
       }
     },
     "upstream_exchange": {

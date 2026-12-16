@@ -827,10 +827,13 @@ def test_deny_deferred_stream_record_rewrites_the_row_to_a_refusal():
     row = recorded[0]
     assert row["status_code"] == 403
     assert row["response_payload"] is None
-    assert row["upstream_response"] is None
-    assert row["accumulated_output_text"] == ""
+    # The upstream was paid for: the refusal bills its tokens, not its text.
+    assert row["upstream_response"] == {"usage": {"total_tokens": 3}}
+    # Feeds the token estimate only; usage recording never stores it.
+    assert row["accumulated_output_text"] == "alice@example.com"
     assert row["error_detail"] == "Blocked by content policy"
     assert row["request_payload"] == {"model": "m"}
+    assert service._deferred_stream_kwargs is None
 
 
 def test_deny_deferred_stream_record_without_a_stash_is_a_no_op():
@@ -849,3 +852,16 @@ def test_deny_deferred_stream_record_without_a_stash_is_a_no_op():
         )
     )
     assert service._deferred_stream_record is None
+
+
+def test_flush_deferred_stream_record_forgets_the_stash():
+    from preloop.services.openai_gateway import OpenAIGatewayService
+
+    service = OpenAIGatewayService.__new__(OpenAIGatewayService)
+    service._deferred_stream_record = None
+    service._deferred_stream_kwargs = None
+    service._record_gateway_request = lambda **kw: None
+    service._defer_stream_record(status_code=200)
+    service.flush_deferred_stream_record()
+    assert service._deferred_stream_record is None
+    assert service._deferred_stream_kwargs is None

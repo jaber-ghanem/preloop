@@ -1380,6 +1380,21 @@ def gateway_database_scope(operation: Callable[..., Any]) -> Callable[..., Any]:
     return scoped
 
 
+#: Attribute a response-policy refusal carries: the upstream ``usage`` of the
+#: answer it withheld.
+_DENIED_UPSTREAM_USAGE_ATTR = "denied_upstream_usage"
+
+
+def _denied_usage_response(exc: Exception) -> Optional[Dict[str, Any]]:
+    """The ``upstream_response`` to record for a failed request.
+
+    Only a response-policy refusal has one: its tokens were spent upstream,
+    so the refusal row bills them. Every other error records none.
+    """
+    usage = getattr(exc, _DENIED_UPSTREAM_USAGE_ATTR, None)
+    return {"usage": usage} if isinstance(usage, dict) else None
+
+
 class OpenAIGatewayService:
     """Service for Preloop's OpenAI-compatible gateway."""
 
@@ -2596,12 +2611,12 @@ class OpenAIGatewayService:
                 )
                 response_dict = self._response_to_dict(response)
             assistant_content = self._extract_assistant_text(response_dict)
-            enforce_response_policy(
-                self,
+            self._enforce_response_policy_billed(
                 payload=payload,
                 ai_model=model,
                 response_text=canonical_response_text(response_dict),
                 provider="openai",
+                upstream_response=response_dict,
             )
             usage = self._normalize_usage(
                 response_dict.get("usage"),
@@ -2673,7 +2688,7 @@ class OpenAIGatewayService:
                 ai_model=model,
                 requested_model=payload.get("model"),
                 response_payload=None,
-                upstream_response=None,
+                upstream_response=_denied_usage_response(exc),
                 endpoint_kind="chat_completions",
                 error_detail=exc.message,
                 error_class=exc.error_class,
@@ -2820,12 +2835,14 @@ class OpenAIGatewayService:
                     ),
                     response_dict=response_dict or {},
                 )
-            enforce_response_policy(
-                self,
+            self._enforce_response_policy_billed(
                 payload=payload,
                 ai_model=model,
                 response_text=canonical_response_text(response_payload),
                 provider="openai",
+                upstream_response=(
+                    native_payload if native_payload is not None else response_dict
+                ),
             )
             self._record_gateway_request(
                 endpoint="/openai/v1/responses",
@@ -2855,7 +2872,7 @@ class OpenAIGatewayService:
                 ai_model=model,
                 requested_model=payload.get("model"),
                 response_payload=None,
-                upstream_response=None,
+                upstream_response=_denied_usage_response(exc),
                 endpoint_kind="responses",
                 error_detail=exc.message,
                 error_class=exc.error_class,
@@ -3163,12 +3180,12 @@ class OpenAIGatewayService:
                     usage=usage,
                     tool_calls=self._extract_tool_calls(response_dict),
                 )
-            enforce_response_policy(
-                self,
+            self._enforce_response_policy_billed(
                 payload=payload,
                 ai_model=model,
                 response_text=canonical_response_text(response_payload),
                 provider="anthropic",
+                upstream_response=response_dict,
             )
             self._record_gateway_request(
                 endpoint="/anthropic/v1/messages",
@@ -3193,7 +3210,7 @@ class OpenAIGatewayService:
                 ai_model=model,
                 requested_model=payload.get("model"),
                 response_payload=None,
-                upstream_response=None,
+                upstream_response=_denied_usage_response(exc),
                 endpoint_kind="anthropic_messages",
                 error_detail=exc.message,
                 error_class=exc.error_class,
@@ -11768,6 +11785,36 @@ class OpenAIGatewayService:
         self._deferred_stream_kwargs = kwargs
         self._deferred_stream_record = lambda: self._record_gateway_request(**kwargs)
 
+    def _enforce_response_policy_billed(
+        self,
+        *,
+        payload: Dict[str, Any],
+        ai_model: Any,
+        response_text: str,
+        provider: str,
+        upstream_response: Optional[Dict[str, Any]],
+    ) -> None:
+        """Apply response policy, keeping a refusal's upstream usage billable.
+
+        The upstream has already answered and been paid for when response
+        policy runs. A refusal withholds the answer, not the cost: the error
+        carries the upstream's ``usage`` so the route's error handler records
+        the tokens on the refusal row (see :func:`_denied_usage_response`).
+        """
+        try:
+            enforce_response_policy(
+                self,
+                payload=payload,
+                ai_model=ai_model,
+                response_text=response_text,
+                provider=provider,
+            )
+        except ModelGatewayAPIError as exc:
+            usage = (upstream_response or {}).get("usage")
+            if isinstance(usage, dict):
+                setattr(exc, _DENIED_UPSTREAM_USAGE_ATTR, usage)
+            raise
+
     def deny_deferred_stream_record(self, error: Any) -> None:
         """Rewrite a stashed stream record as a refused (non-stream) one.
 
@@ -11779,16 +11826,20 @@ class OpenAIGatewayService:
         kwargs = getattr(self, "_deferred_stream_kwargs", None)
         if self._deferred_stream_record is None or kwargs is None:
             return
+        upstream = kwargs.get("upstream_response")
+        usage = upstream.get("usage") if isinstance(upstream, dict) else None
+        # The upstream answered and was paid for, so the row keeps the token
+        # usage (and the output text, which only feeds the token estimate
+        # when the provider reports none and is never stored). It keeps no
+        # payload: that is what recording, events and indexing would store.
         denied = {
             **kwargs,
             "status_code": error.status_code,
             "response_payload": None,
-            "upstream_response": None,
+            "upstream_response": {"usage": usage} if isinstance(usage, dict) else None,
             "error_detail": error.message,
             "error_class": error.error_class,
         }
-        if "accumulated_output_text" in denied:
-            denied["accumulated_output_text"] = ""
         self._deferred_stream_kwargs = denied
         self._deferred_stream_record = lambda: self._record_gateway_request(**denied)
 
@@ -11796,6 +11847,7 @@ class OpenAIGatewayService:
         """Write a stashed stream usage row. Safe to call more than once."""
         fn = self._deferred_stream_record
         self._deferred_stream_record = None
+        self._deferred_stream_kwargs = None
         if fn is not None:
             fn()
 

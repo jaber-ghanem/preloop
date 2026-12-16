@@ -274,3 +274,82 @@ def test_streaming_policy_load_failure_stops_before_provider() -> None:
     upstream.assert_not_called()
     record.assert_called_once()
     assert record.call_args.kwargs["status_code"] == 503
+
+
+_BILLED_USAGE = {"prompt_tokens": 7, "completion_tokens": 5, "total_tokens": 12}
+
+_LEAKY_UPSTREAM = {
+    "id": "chatcmpl_leak",
+    "created": 1,
+    "choices": [
+        {
+            "message": {"role": "assistant", "content": "Email bob@example.com"},
+            "finish_reason": "stop",
+        }
+    ],
+    "usage": _BILLED_USAGE,
+}
+
+
+def _refusal_row(route: str) -> dict:
+    """Run one non-stream request whose answer the response policy refuses."""
+    service = _service()
+    rows: list[dict] = []
+    with (
+        patch.object(service, "_resolve_requested_model", return_value=_ai_model()),
+        patch.object(service, "_check_budget", return_value=None),
+        patch.object(
+            service, "_record_gateway_request", side_effect=lambda **kw: rows.append(kw)
+        ),
+        patch.object(service, "_emit_gateway_request_started"),
+        patch.object(service, "_deliver_operator_notes"),
+        patch.object(service, "_call_litellm", MagicMock(return_value=_LEAKY_UPSTREAM)),
+        patch.object(service, "_is_openai_codex_model", return_value=False),
+        patch.object(service, "_anthropic_oauth_passthrough_token", return_value=None),
+        patch.object(service, "_response_to_dict", return_value=_LEAKY_UPSTREAM),
+        patch(
+            "preloop.services.openai_gateway.should_use_responses_passthrough",
+            return_value=False,
+        ),
+        patch(
+            "preloop.services.model_content_policy.load_gateway_policy_blocks",
+            return_value=([_deny_response_rule()], SensitiveDataConfig()),
+        ),
+    ):
+        with pytest.raises(ModelGatewayAPIError) as exc_info:
+            if route == "chat":
+                service.create_chat_completion(
+                    {"model": "gpt-5", "messages": [{"role": "user", "content": "Hi"}]}
+                )
+            elif route == "responses":
+                service.create_response({"model": "gpt-5", "input": "Hi"})
+            else:
+                service.create_message(
+                    {
+                        "model": "gpt-5",
+                        "max_tokens": 16,
+                        "messages": [{"role": "user", "content": "Hi"}],
+                    }
+                )
+    assert exc_info.value.code == "content_policy_denied"
+    assert len(rows) == 1
+    return rows[0]
+
+
+@pytest.mark.parametrize("route", ["chat", "responses", "anthropic"])
+def test_response_deny_bills_the_upstream_tokens_without_the_answer(route: str):
+    """The answer is withheld; the tokens it cost upstream are still billed."""
+    row = _refusal_row(route)
+    assert row["status_code"] == 403
+    assert row["response_payload"] is None
+    assert row["upstream_response"] == {"usage": _BILLED_USAGE}
+    assert "bob@example.com" not in repr(row)
+
+
+def test_other_route_errors_record_no_upstream_usage():
+    from preloop.services.openai_gateway import _denied_usage_response
+
+    error = ModelGatewayAPIError(
+        status_code=502, error_type="api_error", message="boom", provider="openai"
+    )
+    assert _denied_usage_response(error) is None

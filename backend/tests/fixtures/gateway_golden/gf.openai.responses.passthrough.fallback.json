@@ -5,7 +5,7 @@
     "P11"
   ],
   "description": "Synthetic. Streaming on auto: the upstream answers `/responses` with 404, so the same request is retried as a chat-completions transcode within the one client call.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

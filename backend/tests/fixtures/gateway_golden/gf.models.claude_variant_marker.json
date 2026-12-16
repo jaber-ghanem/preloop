@@ -5,7 +5,7 @@
     "R5"
   ],
   "description": "Synthetic. The [1m] context selector resolves to the base row for authorization and pricing (no sibling is created) while the upstream body keeps the marker verbatim.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

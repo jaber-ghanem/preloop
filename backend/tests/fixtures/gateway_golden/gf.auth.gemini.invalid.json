@@ -1,0 +1,70 @@
+{
+  "id": "gf.auth.gemini.invalid",
+  "matrix_rows": [
+    "A11"
+  ],
+  "description": "Synthetic. An unknown key fails closed with a Gemini-shaped 401 UNAUTHENTICATED whose ErrorInfo detail names the gateway as the origin. Nothing reaches the upstream and no usage row is written.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "gemini-golden",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {
+      "responses_api": "transcode"
+    },
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/gemini/v1beta/models/gemini-golden:generateContent",
+    "headers": {
+      "content-type": "application/json",
+      "x-goog-api-key": "golden-unknown-gemini-key"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Say hello."
+            }
+          ]
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": 401,
+        "message": "Invalid API key",
+        "status": "UNAUTHENTICATED",
+        "details": [
+          {
+            "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "reason": "UNAUTHENTICATED",
+            "domain": "preloop.ai",
+            "metadata": {
+              "origin": "gateway"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

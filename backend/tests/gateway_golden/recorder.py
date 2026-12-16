@@ -160,7 +160,9 @@ class SeedSpec:
             ``model_binding``, ``gateway_subject``, ``audit_log``,
             ``model_secret``, ``usage_details`` (more usage ``meta_data``
             keys), ``upstream_user_agent`` (keep the forwarded
-            ``user-agent`` header).
+            ``user-agent`` header), ``recorded_payload`` (the response
+            payload the gateway hands to usage recording, events and
+            indexing).
     """
 
     alias: str = "golden/openai-chat"
@@ -370,7 +372,11 @@ def record_case(
     """
     sent_headers = materialize_headers(case.request.headers, substitutions)
     sent_body = materialize_body(case.request.body, substitutions)
-    status, headers, body_bytes = _issue(client, case.request, sent_headers, sent_body)
+    # The path too: Gemini clients may send the key as ``?key=``.
+    sent_path = materialize_body(case.request.path, substitutions)
+    status, headers, body_bytes = _issue(
+        client, case.request, sent_path, sent_headers, sent_body
+    )
 
     normalizer = Normalizer(upstream_base_url=upstream.base_url, literals=literals)
     gateway_response: dict[str, Any] = {
@@ -406,13 +412,17 @@ def record_case(
 
 
 def _issue(
-    client: TestClient, request: RequestSpec, headers: dict[str, str], body: Any
+    client: TestClient,
+    request: RequestSpec,
+    path: str,
+    headers: dict[str, str],
+    body: Any,
 ) -> tuple[int, Any, bytes]:
     """Send the request, returning status, headers and the raw body."""
     if request.stream:
         with client.stream(
             request.method,
-            request.path,
+            path,
             headers=headers,
             json=body,
         ) as response:
@@ -420,7 +430,7 @@ def _issue(
             # ``event:`` names and the terminal frame all survive.
             chunks = list(response.iter_bytes())
             return response.status_code, response.headers, b"".join(chunks)
-    response = client.request(request.method, request.path, headers=headers, json=body)
+    response = client.request(request.method, path, headers=headers, json=body)
     return response.status_code, response.headers, response.content
 
 

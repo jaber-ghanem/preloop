@@ -195,8 +195,10 @@ def collect(
             account's model rows; ``agent_ids`` adds those agents' bindings;
             ``gateway_subject``, ``audit_log`` and ``model_secret`` add those
             projections; ``usage_details`` adds ``USAGE_DETAIL_META_KEYS`` to
-            each usage row's ``meta_data``. Each is keyed separately so fixtures that do not
-            ask for it are unchanged.
+            each usage row's ``meta_data``; ``recorded_payload`` (a list the
+            seeding fills) adds the payloads usage recording was handed. Each
+            is keyed separately so fixtures that do not ask for it are
+            unchanged.
 
     Returns:
         A mapping with ``api_usage`` and ``runtime_session`` lists, each
@@ -215,6 +217,8 @@ def collect(
             project_runtime_session(r) for r in runtime_session_rows(db, account_id)
         ],
     }
+    if "recorded_payload" in observe:
+        effects["recorded_payload"] = list(observe["recorded_payload"])
     if observe.get("ai_model"):
         rows = crud_ai_model.get_by_account(db, account_id=account_id)
         effects["ai_model"] = sorted(

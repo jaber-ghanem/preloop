@@ -148,7 +148,11 @@ that doesn't use it:
 | `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload |
+
+Placeholders are substituted in the request path as well as the headers and
+body, so a Gemini case can send its key as `?key=<token:api_key>` and the
+fixture still carries only the placeholder.
 
 Seeded models are created one second apart, in declaration order. The
 inventory sorts by `(created_at, id)`, and rows created inside one test
@@ -229,13 +233,14 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **136** are recorded: the OpenAI
-vertical slice from T0.3a (12), and four T0.3b slices. Slice 1 is model
+The matrix reserves **352** `gf.*` ids. **159** are recorded: the OpenAI
+vertical slice from T0.3a (12), and five T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
 remaining OpenAI chat branches, OpenAI-compatible endpoints, Azure, Bedrock,
-OpenRouter and Qwen (27). The other 216 are deferred.
+OpenRouter and Qwen (27). Slice 5 is the Gemini routes and the rest of
+embeddings (23). The other 193 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -249,7 +254,7 @@ matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "352 reserved, 136 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 159 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
@@ -259,10 +264,9 @@ recording, and the backlog only moves one way. The deferrals group as:
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
 | T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
-| T3.6 | 18 | Gemini translation family |
 | T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 47 | See `pending.toml` |
+| others | 42 | See `pending.toml` |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and

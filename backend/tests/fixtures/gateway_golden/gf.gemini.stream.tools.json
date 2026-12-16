@@ -1,0 +1,216 @@
+{
+  "id": "gf.gemini.stream.tools",
+  "matrix_rows": [
+    "R11",
+    "B11"
+  ],
+  "description": "Synthetic. Native stream with `event:`-prefixed frames: argument deltas are not relayed; the finished `function_call` item becomes one functionCall frame, then the STOP frame carries the upstream's response id and usage.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "gemini-golden",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {
+      "responses_api": "native"
+    },
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/gemini/v1beta/models/gemini-golden:streamGenerateContent",
+    "headers": {
+      "content-type": "application/json",
+      "x-goog-api-key": "<token:api_key>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Say hello."
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "get_weather",
+              "description": "Get the weather for a city",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stream": true
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/responses",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "input": [
+            {
+              "type": "message",
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "tools": [
+            {
+              "type": "function",
+              "name": "get_weather",
+              "description": "Get the weather for a city",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          ],
+          "stream": true
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream; charset=utf-8"
+    },
+    "sse_frames": [
+      {
+        "event": null,
+        "data": {
+          "candidates": [
+            {
+              "index": 0,
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "functionCall": {
+                      "id": "<id:1>",
+                      "name": "get_weather",
+                      "args": {
+                        "city": "Paris"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "data_is_json": true
+      },
+      {
+        "event": null,
+        "data": {
+          "candidates": [
+            {
+              "index": 0,
+              "content": {
+                "role": "model",
+                "parts": []
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "modelVersion": "gpt-4o-mini",
+          "responseId": "<id:2>",
+          "usageMetadata": {
+            "promptTokenCount": 11,
+            "candidatesTokenCount": 9,
+            "totalTokenCount": 20
+          }
+        },
+        "data_is_json": true
+      }
+    ]
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/responses",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "gemini-golden",
+        "provider_name": "openai",
+        "upstream_request_id": "<id:2>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": [
+            {
+              "name": "get_weather",
+              "source": "payload",
+              "stripped": false,
+              "schema_tokens_estimate": 47
+            }
+          ],
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

@@ -5,7 +5,7 @@
     "A9"
   ],
   "description": "Synthetic. The model's endpoint is the loopback, saved while MODEL_ENDPOINT_ALLOWED_CIDRS admitted it; with the allowlist now empty the gateway refuses to dispatch (400, the Preloop process is not the model server) and the upstream sees nothing.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/local",

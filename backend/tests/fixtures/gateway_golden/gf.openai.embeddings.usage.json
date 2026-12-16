@@ -1,0 +1,148 @@
+{
+  "id": "gf.openai.embeddings.usage",
+  "matrix_rows": [
+    "R4",
+    "B10",
+    "S1"
+  ],
+  "description": "Synthetic. The upstream reports only `prompt_tokens`. The client gets `completion_tokens: 0` and `total_tokens: 0`, while the usage row completes the total to 7: the two disagree.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-embed",
+    "provider_name": "openai",
+    "model_identifier": "text-embedding-3-small",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/embeddings",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-embed",
+      "input": [
+        "alpha",
+        "beta",
+        "gamma"
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/embeddings",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "text-embedding-3-small",
+          "input": [
+            "alpha",
+            "beta",
+            "gamma"
+          ]
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-usage-id": "<uuid:1>"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "object": "embedding",
+          "index": 0,
+          "embedding": [
+            0.5,
+            -0.5
+          ]
+        },
+        {
+          "object": "embedding",
+          "index": 1,
+          "embedding": [
+            0.25,
+            -0.25
+          ]
+        },
+        {
+          "object": "embedding",
+          "index": 2,
+          "embedding": [
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "model": "golden/openai-embed",
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/embeddings",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-embed",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 7,
+        "completion_tokens": 0,
+        "total_tokens": 7,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

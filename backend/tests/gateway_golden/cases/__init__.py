@@ -10,6 +10,8 @@ from __future__ import annotations
 from ..recorder import FixtureCase
 from .adapters import ADAPTER_CASES
 from .anthropic import ANTHROPIC_CASES
+from .embeddings import EMBEDDING_CASES
+from .gemini import GEMINI_CASES
 from .models_auth import MODELS_AUTH_CASES
 from .openai import OPENAI_CASES
 from .responses import RESPONSES_CASES
@@ -20,6 +22,8 @@ CASES: list[FixtureCase] = [
     *ANTHROPIC_CASES,
     *RESPONSES_CASES,
     *ADAPTER_CASES,
+    *GEMINI_CASES,
+    *EMBEDDING_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

@@ -5,7 +5,7 @@
     "S3"
   ],
   "description": "Synthetic. X-Preloop-Session-Id opts the key into a named runtime session; the id is echoed back on the response.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

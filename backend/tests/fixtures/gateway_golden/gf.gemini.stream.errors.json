@@ -1,0 +1,61 @@
+{
+  "id": "gf.gemini.stream.errors",
+  "matrix_rows": [
+    "R11",
+    "B11"
+  ],
+  "description": "Synthetic. A role other than user/model is rejected before the stream opens: a plain Gemini-shaped 400 INVALID_ARGUMENT, with no upstream call and no usage row.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "gemini-golden",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {
+      "responses_api": "transcode"
+    },
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/gemini/v1beta/models/gemini-golden:streamGenerateContent",
+    "headers": {
+      "content-type": "application/json",
+      "x-goog-api-key": "<token:api_key>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "system",
+          "parts": [
+            {
+              "text": "Say hello."
+            }
+          ]
+        }
+      ]
+    },
+    "stream": true
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": 400,
+        "message": "Unsupported Gemini role: system",
+        "status": "INVALID_ARGUMENT"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

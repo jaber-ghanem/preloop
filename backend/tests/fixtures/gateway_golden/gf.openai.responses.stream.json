@@ -5,7 +5,7 @@
     "B5"
   ],
   "description": "Synthetic. The default route streamed: native SSE frames relayed as the upstream sent them, ending at `response.completed`. The native relay appends no `[DONE]`; the transcode does.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

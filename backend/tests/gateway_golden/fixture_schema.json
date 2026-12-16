@@ -111,7 +111,8 @@
               "audit_log",
               "model_secret",
               "usage_details",
-              "upstream_user_agent"
+              "upstream_user_agent",
+              "recorded_payload"
             ]
           }
         }
@@ -189,6 +190,11 @@
           "type": "array",
           "items": { "type": "object" },
           "description": "Present only when seed.observe asks for it."
+        },
+        "recorded_payload": {
+          "type": "array",
+          "items": { "type": ["object", "null"] },
+          "description": "Payloads handed to usage recording, events and indexing. Present only when seed.observe asks for it."
         },
         "model_binding": {
           "type": "array",

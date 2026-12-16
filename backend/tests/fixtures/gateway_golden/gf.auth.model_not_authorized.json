@@ -6,7 +6,7 @@
     "A10"
   ],
   "description": "Synthetic. A plain runtime key asks for a subscription-OAuth model bound to an agent: 400 invalid_request_error / model_not_authorized listing what this credential may use. The same filter keeps the model out of this key's listing.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

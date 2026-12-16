@@ -5,7 +5,7 @@
     "P2"
   ],
   "description": "Synthetic. A custom provider with a model outside LiteLLM's registry routes as openai/<id> to {api_endpoint}/chat/completions with the bare model id. A client parameter the route does not support (top_k) is dropped rather than failing the call; max_tokens is forwarded.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/local",

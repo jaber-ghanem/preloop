@@ -5,7 +5,7 @@
     "B12"
   ],
   "description": "Synthetic. The native upstream drops mid-stream: relayed frames stand, then the gateway's error event and `[DONE]`. The usage row is a 502 with estimated tokens.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

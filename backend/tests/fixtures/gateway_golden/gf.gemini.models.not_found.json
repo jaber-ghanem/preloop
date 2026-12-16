@@ -1,0 +1,46 @@
+{
+  "id": "gf.gemini.models.not_found",
+  "matrix_rows": [
+    "R9"
+  ],
+  "description": "Synthetic. An unknown model is a Gemini-shaped 404 NOT_FOUND. Unlike the auth errors it carries no ErrorInfo details, because the shared resolver raises it without an origin.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "gemini-golden",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/gemini/v1beta/models/gemini-missing-golden",
+    "headers": {
+      "x-goog-api-key": "<token:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": 404,
+        "message": "Requested model not found",
+        "status": "NOT_FOUND"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

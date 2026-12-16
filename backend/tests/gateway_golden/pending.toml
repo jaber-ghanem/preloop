@@ -5,18 +5,6 @@
 # here with a reason and the follow-up task that will record it. Entries are
 # removed as fixtures land; the list must never grow.
 
-[pending."gf.auth.gemini.header"]
-reason = "Gemini auth variants not yet recorded."
-follow_up = "T3.6"
-
-[pending."gf.auth.gemini.invalid"]
-reason = "Gemini auth variants not yet recorded."
-follow_up = "T3.6"
-
-[pending."gf.auth.gemini.query"]
-reason = "Gemini auth variants not yet recorded."
-follow_up = "T3.6"
-
 [pending."gf.deploy.activity_storage"]
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
@@ -233,54 +221,6 @@ follow_up = "T2.2"
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
 
-[pending."gf.gemini.generate.errors"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.generate.text"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.generate.tools"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.generate.translation"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.models.get"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.models.list"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.models.not_found"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.stream.error"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.stream.errors"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.stream.text"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.stream.tools"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
-[pending."gf.gemini.stream.translation"]
-reason = "Gemini protocol family not yet recorded; needs the nested translation layer driven end to end."
-follow_up = "T3.6"
-
 [pending."gf.gov.budget.account"]
 reason = "Budget preflight variants need budget policy fixtures."
 follow_up = "T4.2"
@@ -489,41 +429,9 @@ follow_up = "T3.8"
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
 follow_up = "T3.8"
 
-[pending."gf.models.gemini.alias_resolution"]
-reason = "Gemini model listing/resolution not yet recorded."
-follow_up = "T3.6"
-
-[pending."gf.models.gemini.get"]
-reason = "Gemini model listing/resolution not yet recorded."
-follow_up = "T3.6"
-
-[pending."gf.models.gemini.list"]
-reason = "Gemini model listing/resolution not yet recorded."
-follow_up = "T3.6"
-
 [pending."gf.models.runtime.runner"]
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
-
-[pending."gf.openai.embeddings.errors"]
-reason = "Remaining embeddings branches beyond the recorded slice."
-follow_up = "T3.7"
-
-[pending."gf.openai.embeddings.json"]
-reason = "Remaining embeddings branches beyond the recorded slice."
-follow_up = "T3.7"
-
-[pending."gf.openai.embeddings.multimodal_input"]
-reason = "Remaining embeddings branches beyond the recorded slice."
-follow_up = "T3.7"
-
-[pending."gf.openai.embeddings.recording"]
-reason = "Remaining embeddings branches beyond the recorded slice."
-follow_up = "T3.7"
-
-[pending."gf.openai.embeddings.usage"]
-reason = "Remaining embeddings branches beyond the recorded slice."
-follow_up = "T3.7"
 
 [pending."gf.openai.models.codex_catalog"]
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."

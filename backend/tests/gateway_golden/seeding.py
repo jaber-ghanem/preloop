@@ -12,6 +12,7 @@ Everything here goes through ``preloop.models.crud`` per ``AGENTS.md``.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import time
@@ -457,6 +458,8 @@ def seed_case(
             "upstream_user_agent",
         }:
             observe[name] = True
+        elif name == "recorded_payload":
+            observe[name] = _capture_recorded_payloads(monkeypatch)
         else:
             raise ValueError(f"unknown observation {name!r}")
     if seed.endpoint_cidrs is not None:
@@ -475,6 +478,29 @@ def seed_case(
         observe=observe,
         secrets=secrets,
     )
+
+
+def _capture_recorded_payloads(
+    monkeypatch: Any,
+) -> list[dict[str, Any] | None]:
+    """Collect the ``response_payload`` each usage recording is handed.
+
+    It is what events and indexing receive (for embeddings, the summary that
+    replaces the vectors), and it is not stored on the ``ApiUsage`` row. The
+    Python seam is ``OpenAIGatewayService._record_gateway_request``; the Rust
+    gateway has to expose the same payload to its recording pipeline.
+    """
+    from preloop.services.openai_gateway import OpenAIGatewayService
+
+    captured: list[dict[str, Any] | None] = []
+    original = OpenAIGatewayService._record_gateway_request
+
+    def record(self: Any, *args: Any, **kwargs: Any) -> Any:
+        captured.append(copy.deepcopy(kwargs.get("response_payload")))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(OpenAIGatewayService, "_record_gateway_request", record)
+    return captured
 
 
 def _seed_model(

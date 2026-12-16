@@ -1,0 +1,78 @@
+{
+  "id": "gf.models.gemini.list",
+  "matrix_rows": [
+    "M3",
+    "R8"
+  ],
+  "description": "Synthetic. The listing reuses the OpenAI one: a model the gateway has not enabled is left out, and a provider-prefixed alias (`google/gemini-pro-golden`) is listed under its public name `gemini-pro-golden`.",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "gemini-golden",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "models": [
+      {
+        "alias": "google/gemini-pro-golden",
+        "model_identifier": "gpt-4o",
+        "gateway_meta": {
+          "responses_api": "transcode"
+        }
+      },
+      {
+        "alias": "gemini-disabled-golden",
+        "model_identifier": "gpt-4.1-mini",
+        "gateway_meta": {
+          "enabled": false
+        }
+      }
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/gemini/v1beta/models",
+    "headers": {
+      "x-goog-api-key": "<token:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "models": [
+        {
+          "name": "models/gemini-golden",
+          "displayName": "gemini-golden",
+          "description": "Preloop Gemini-compatible gateway model alias",
+          "supportedGenerationMethods": [
+            "generateContent",
+            "streamGenerateContent"
+          ]
+        },
+        {
+          "name": "models/gemini-pro-golden",
+          "displayName": "gemini-pro-golden",
+          "description": "Preloop Gemini-compatible gateway model alias",
+          "supportedGenerationMethods": [
+            "generateContent",
+            "streamGenerateContent"
+          ]
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

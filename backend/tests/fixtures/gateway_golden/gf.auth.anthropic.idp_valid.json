@@ -4,7 +4,7 @@
     "A3"
   ],
   "description": "Synthetic. A JWT from a registered issuer, verified against its JWKS: the binding key supplies the account, a gateway subject is created for the token's subject, and usage records auth_method idp.",
-  "recorded_at_revision": "deb3d06d391c8963add19d31ac21f30b046c3156",
+  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/claude-api",

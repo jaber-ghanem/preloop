@@ -1,0 +1,57 @@
+{
+  "id": "gf.models.unknown",
+  "matrix_rows": [
+    "M4",
+    "R14"
+  ],
+  "description": "Synthetic. An alias no row matches is a 404 'Requested model not found' with no error code. The matrix prose says model_not_authorized semantics; the code answers 404, and this records the code.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "nope-model",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Requested model not found",
+        "type": "not_found_error",
+        "param": null,
+        "code": null
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

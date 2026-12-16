@@ -1,0 +1,18 @@
+"""Every recorded golden case, grouped by the slice that recorded it.
+
+Each entry claims a ``gf.*`` id reserved by the T0.2 matrix and names the
+matrix rows it proves, so ``test_corpus_coverage`` can hold the corpus and
+the inventory to each other.
+"""
+
+from __future__ import annotations
+
+from ..recorder import FixtureCase
+from .models_auth import MODELS_AUTH_CASES
+from .openai import OPENAI_CASES
+
+CASES: list[FixtureCase] = [*OPENAI_CASES, *MODELS_AUTH_CASES]
+
+CASES_BY_ID = {case.id: case for case in CASES}
+
+assert len(CASES_BY_ID) == len(CASES), "duplicate golden case id"

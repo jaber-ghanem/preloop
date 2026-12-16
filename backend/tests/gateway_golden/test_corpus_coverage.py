@@ -1,12 +1,13 @@
 """Hold the corpus and the T0.2 inventory to each other.
 
-The matrix reserves 345 ``gf.*`` fixture ids; T0.3 records the OpenAI slice
-and defers the rest. A deferral list is only honest if something enforces it,
-so this module asserts three things: no fixture claims an id the matrix never
-reserved, every reserved id is either recorded or explicitly pending with a
-reason, and the pending list never grows.
+The matrix reserves several hundred ``gf.*`` fixture ids; T0.3 records them
+in slices and defers the rest (current counts are in the corpus doc). A
+deferral list is only honest if something enforces it, so this module asserts
+three things: no fixture claims an id the matrix never reserved, every
+reserved id is either recorded or explicitly pending with a reason, and the
+pending list never grows.
 
-That last rule is the point. Without it "345 reserved, 12 recorded" decays
+That last rule is the point. Without it "N reserved, M recorded" decays
 into a number nobody tracks; with it, every new matrix row must arrive with
 its recording, and the only legal direction for the backlog is down.
 """

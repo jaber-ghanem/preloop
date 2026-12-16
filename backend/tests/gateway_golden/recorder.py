@@ -30,8 +30,14 @@ from .upstream import GoldenUpstream, UpstreamScript
 #: Opt-in switch. Absent, the suite replays and asserts.
 RECORD_ENV_VAR = "PRELOOP_RECORD_GATEWAY_GOLDEN"
 
-#: Stand-in written to the fixture in place of the live bearer token.
+#: Stand-in written to the fixture in place of ``Bearer <token>``.
 BEARER_PLACEHOLDER = "<bearer:api_key>"
+
+#: Stand-in for the bare token, for headers such as Anthropic ``x-api-key``.
+TOKEN_PLACEHOLDER = "<token:api_key>"
+
+#: Stand-in for a signed ``X-Preloop-Execution`` marker.
+MARKER_PLACEHOLDER = "<marker:execution>"
 
 
 def recording_enabled() -> bool:
@@ -43,14 +49,52 @@ def recording_enabled() -> bool:
 class SeedSpec:
     """How to set the account up before the request.
 
+    The first six attributes describe the primary model and key and are
+    always written. Every attribute after them is optional, is written only
+    when set, and is resolved by ``seeding.seed_case`` through
+    ``preloop.models.crud``. A fixture's ``seed`` block is therefore complete
+    data: a reader in another language rebuilds the same state from it
+    without this module.
+
     Attributes:
-        alias: Gateway alias the request resolves through.
+        alias: Gateway alias the request resolves through. Empty means the
+            model carries no ``model_alias`` and the gateway derives one.
         provider_name: Provider the model routes to.
         model_identifier: Upstream model name.
         gateway_meta: Extra ``meta_data.gateway`` keys, e.g. ``responses_api``.
         principal: ``runtime_principal`` block on the minted key.
         point_at_upstream: Whether to seed the loopback base URL as the
             model's ``api_endpoint``. False for cases that must not dispatch.
+        extra_meta: Extra top-level ``meta_data`` keys on the primary model.
+        credential: How the primary model's secret is stored: ``api_key``
+            (default) or ``claude_oauth`` (principal-bound subscription).
+        models: Further models, each a mapping with the primary model's keys
+            (``alias``, ``provider_name``, ``model_identifier``,
+            ``gateway_meta``, ``extra_meta``, ``credential``,
+            ``point_at_upstream``).
+        agents: Managed agents: ``name`` (seed-local handle),
+            ``agent_kind``, ``lifecycle_state``, ``owned`` (owner is the
+            test user).
+        bindings: ``{"agent": name, "alias": alias}`` model bindings.
+        flow_execution: ``{"status": ..., "model": alias}`` for one flow and
+            execution; ``model`` sets the flow's ``ai_model_id``.
+        owner_flow_use: Aliases whose subscription the owner opts into flows.
+        runtime_session: ``{"ended": bool}`` for one custom runtime session.
+        key: State of the request's API key: ``scopes``, ``context``,
+            ``agent`` (bind to a seeded agent), ``flow_principal`` (bind to
+            the flow execution), ``runtime_session`` (pin to the session),
+            ``restricted_runtime``, ``expired``, ``deactivated``,
+            ``cross_account``, ``allowed_models`` (api-key governance scope).
+        bearer: Which credential the bearer placeholders carry:
+            ``runtime_key`` (default), ``oauth_mcp`` or ``paired_chat``.
+        oauth_mcp: ``{"state": "valid" | "revoked" | "expired"}``.
+        paired_chat: ``{"method": ..., "path": ...}`` route scope of a
+            paired-chat user token.
+        marker: ``valid`` or ``forged`` execution marker for the flow
+            execution, substituted for ``<marker:execution>``.
+        settings: ``preloop.config.settings`` overrides for the request.
+        observe: Extra side-effect tables to project: ``ai_model``,
+            ``model_binding``.
     """
 
     alias: str = "golden/openai-chat"
@@ -59,10 +103,29 @@ class SeedSpec:
     gateway_meta: dict[str, Any] = field(default_factory=dict)
     principal: dict[str, Any] | None = None
     point_at_upstream: bool = True
+    extra_meta: dict[str, Any] = field(default_factory=dict)
+    credential: str = "api_key"
+    models: list[dict[str, Any]] = field(default_factory=list)
+    agents: list[dict[str, Any]] = field(default_factory=list)
+    bindings: list[dict[str, str]] = field(default_factory=list)
+    flow_execution: dict[str, Any] | None = None
+    owner_flow_use: list[str] = field(default_factory=list)
+    runtime_session: dict[str, Any] | None = None
+    key: dict[str, Any] = field(default_factory=dict)
+    bearer: str = "runtime_key"
+    oauth_mcp: dict[str, Any] | None = None
+    paired_chat: dict[str, Any] | None = None
+    marker: str | None = None
+    settings: dict[str, Any] = field(default_factory=dict)
+    observe: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
-        """Return the fixture-file representation of this seed."""
-        return {
+        """Return the fixture-file representation of this seed.
+
+        Optional attributes left at their defaults are omitted, so adding one
+        never rewrites a fixture that does not use it.
+        """
+        document: dict[str, Any] = {
             "alias": self.alias,
             "provider_name": self.provider_name,
             "model_identifier": self.model_identifier,
@@ -70,6 +133,32 @@ class SeedSpec:
             "principal": self.principal,
             "point_at_upstream": self.point_at_upstream,
         }
+        defaults = SeedSpec()
+        for name in _OPTIONAL_SEED_FIELDS:
+            value = getattr(self, name)
+            if value != getattr(defaults, name):
+                document[name] = value
+        return document
+
+
+#: ``SeedSpec`` attributes written only when they differ from the default.
+_OPTIONAL_SEED_FIELDS = (
+    "extra_meta",
+    "credential",
+    "models",
+    "agents",
+    "bindings",
+    "flow_execution",
+    "owner_flow_use",
+    "runtime_session",
+    "key",
+    "bearer",
+    "oauth_mcp",
+    "paired_chat",
+    "marker",
+    "settings",
+    "observe",
+)
 
 
 @dataclass
@@ -119,12 +208,24 @@ class FixtureCase:
     script: Callable[[UpstreamScript], None] = lambda _script: None
 
 
-def materialize_headers(headers: dict[str, str], token: str) -> dict[str, str]:
-    """Replace credential placeholders with the live value for sending."""
-    return {
-        name: value.replace(BEARER_PLACEHOLDER, f"Bearer {token}")
-        for name, value in headers.items()
-    }
+def materialize_headers(
+    headers: dict[str, str], substitutions: dict[str, str]
+) -> dict[str, str]:
+    """Replace placeholders with their live values for sending.
+
+    Args:
+        headers: Headers as written in the fixture.
+        substitutions: Placeholder -> live value, from ``seeding.seed_case``.
+
+    Returns:
+        The headers to put on the wire.
+    """
+    materialized: dict[str, str] = {}
+    for name, value in headers.items():
+        for placeholder, live in substitutions.items():
+            value = value.replace(placeholder, live)
+        materialized[name] = value
+    return materialized
 
 
 def record_case(
@@ -133,11 +234,13 @@ def record_case(
     client: TestClient,
     db: Session,
     account_id: Any,
-    token: str,
+    substitutions: dict[str, str],
     upstream: GoldenUpstream,
     revision: str,
     asgi_spec_version: str,
     credentials: dict[str, str] | None = None,
+    observe: dict[str, Any] | None = None,
+    literals: dict[str, str] | None = None,
 ) -> Fixture:
     """Issue the case's request and capture everything it touched.
 
@@ -146,20 +249,23 @@ def record_case(
         client: Test client bound to the real gateway app.
         db: Session owning the test transaction.
         account_id: Account the side-effect projection reads.
-        token: Live bearer token substituted into the request headers.
+        substitutions: Placeholder -> live value for the request headers.
         upstream: The running loopback upstream, already scripted.
         revision: Source revision to stamp on the document.
         asgi_spec_version: Which streaming branch this client exercises.
         credentials: Secret value -> placeholder, applied to the headers
             the gateway forwarded upstream so no key material is written.
+        observe: Extra side-effect projections, passed to
+            ``effects.collect``.
+        literals: Seed-minted value -> placeholder, for the normalizer.
 
     Returns:
         The recorded fixture, fully normalized.
     """
-    sent_headers = materialize_headers(case.request.headers, token)
+    sent_headers = materialize_headers(case.request.headers, substitutions)
     status, headers, body_bytes = _issue(client, case.request, sent_headers)
 
-    normalizer = Normalizer(upstream_base_url=upstream.base_url)
+    normalizer = Normalizer(upstream_base_url=upstream.base_url, literals=literals)
     gateway_response: dict[str, Any] = {
         "status": status,
         "headers": normalizer.normalize(filter_headers(headers)),
@@ -183,7 +289,9 @@ def record_case(
             upstream, normalizer, credentials=credentials or {}
         ),
         gateway_response=gateway_response,
-        db_effects=normalizer.normalize(effects.collect(db, account_id)),
+        db_effects=normalizer.normalize(
+            effects.collect(db, account_id, observe=observe)
+        ),
     )
 
 

@@ -1,0 +1,82 @@
+{
+  "id": "gf.models.authz.flow_opt_in",
+  "matrix_rows": [
+    "M5"
+  ],
+  "description": "Synthetic. A flow-execution credential sees its owner's bound subscription model only because the owner opted that model into flows ('Use from my flows').",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-fable-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-fable-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "credential": "claude_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code",
+        "owned": true
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "flow_execution": {
+      "status": "RUNNING",
+      "model": "anthropic/claude-fable-5"
+    },
+    "owner_flow_use": [
+      "anthropic/claude-fable-5"
+    ],
+    "key": {
+      "flow_principal": true
+    }
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models",
+    "headers": {
+      "authorization": "<bearer:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "anthropic/claude-fable-5",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ],
+      "models": [
+        {
+          "id": "anthropic/claude-fable-5",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

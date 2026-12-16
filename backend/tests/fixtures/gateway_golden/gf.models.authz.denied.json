@@ -1,0 +1,83 @@
+{
+  "id": "gf.models.authz.denied",
+  "matrix_rows": [
+    "M5"
+  ],
+  "description": "Synthetic. Agent b asks for the subscription model bound to agent a: 400 model_not_authorized, 'bound to another agent's subscription credentials'.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "models": [
+      {
+        "alias": "anthropic/claude-fable-5",
+        "provider_name": "anthropic",
+        "model_identifier": "claude-fable-5",
+        "credential": "claude_oauth"
+      }
+    ],
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      },
+      {
+        "name": "b",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "b"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "anthropic/claude-fable-5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Model 'anthropic/claude-fable-5' is bound to another agent's subscription credentials and can't serve this credential. Models available to this credential: golden/openai-chat.",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "model_not_authorized"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

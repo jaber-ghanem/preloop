@@ -107,6 +107,36 @@ normalization is incomplete — that is the check that first caught
 `error.request_id`, which the gateway writes as dashless 32-hex text that no
 UUID-shaped rule matches.
 
+### Seeding
+
+A fixture's `seed` block is complete data. `seeding.seed_case` rebuilds the
+account state from it through `preloop.models.crud`, and a reader in another
+language can do the same without the Python harness.
+
+The first six keys are always present: `alias`, `provider_name`,
+`model_identifier`, `gateway_meta`, `principal` and `point_at_upstream`.
+Together they describe one API-key model and one runtime key. Every other key
+is written only when a case sets it, so adding a key never rewrites a fixture
+that doesn't use it:
+
+| Key | Builds |
+|---|---|
+| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound, pointed at the upstream root because the passthrough appends `/v1/messages`) |
+| `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings |
+| `flow_execution`, `owner_flow_use` | One flow and execution; owner opt-in of a subscription into flows |
+| `runtime_session` | One runtime session, open or ended |
+| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models` |
+| `bearer`, `oauth_mcp`, `paired_chat` | What the bearer carries: the runtime key, an OAuth MCP token, or a route-scoped paired-chat token |
+| `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
+| `settings` | `settings` overrides for the one case |
+| `observe` | Extra `db_effects` projections: `ai_model` and `model_binding` rows |
+
+Seeded models are created one second apart, in declaration order. The
+inventory sorts by `(created_at, id)`, and rows created inside one test
+transaction would otherwise share a timestamp and fall back to random UUID
+order. The second recording in the burn-down's determinism check caught
+exactly this.
+
 ### No credential material, ever
 
 The recorder masks credentials at capture time, and
@@ -117,10 +147,23 @@ placeholder, because that is contract (matrix `A9` records it as
 repository convention in `AGENTS.md`: synthetic ids, `example.com`,
 placeholder names.
 
+On top of the corpus check, every replay asserts that no credential the case
+minted appears in the client response or in anything logged while serving
+it. That covers the bearer, the model's upstream key or OAuth access token,
+and any execution marker. `gf.auth.errors.no_secret_leak` pins the rejection
+path where leaking a credential is most tempting, but the rule applies to
+every fixture.
+
 ## Coverage and the burn-down
 
-The matrix reserves **345** `gf.*` ids. T0.3 records **12** — the OpenAI
-vertical slice — and defers the rest.
+The matrix reserves **352** `gf.*` ids. **51** are recorded: the OpenAI
+vertical slice from T0.3a (12), and the model resolution, authorization and
+credential slice from T0.3b (39). The other 301 are deferred.
+
+The reserved count went from 345 to 352 because the slice replaced two
+wildcard reservations with the concrete ids they stood for:
+`gf.auth.key_rejected.*` became eight ids, one per rejection reason in
+matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
 
 `test_corpus_coverage.py` enforces the accounting:
 
@@ -129,24 +172,39 @@ vertical slice — and defers the rest.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "345 reserved, 12 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 51 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
 | Follow-up | Deferred ids | Blocker |
 |---|---:|---|
 | T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus |
-| T4.1 | 38 | Model resolution, authorization and credential-variant fixtures |
-| T3.5 | 29 | Anthropic family, plus seat / IdP / trusted-upstream credentials |
+| T3.5 | 32 | Anthropic family, plus seat / IdP / trusted-upstream credentials, and three ids that call hard-coded `anthropic.com` / `claude.com` endpoints |
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
-| T3.3 | 25 | Remaining provider adapters (OpenRouter, Bedrock, Azure, Alibaba) |
+| T3.3 | 27 | Remaining provider adapters (OpenRouter, Bedrock, Azure, Alibaba), including the Azure Entra and Bedrock credential ids |
 | T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
 | T3.2 | 20 | Responses transcode and native passthrough branches |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T3.6 | 18 | Gemini translation family |
 | T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 52 | See `pending.toml` |
+| others | 53 | See `pending.toml` |
+
+T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
+them. Each one needs an upstream the loopback cannot play:
+
+- `gf.auth.credentials.oauth_refresh` posts to `ANTHROPIC_CLAUDE_CODE_TOKEN_URL`
+  (`services/secret_service.py`).
+- `gf.models.anthropic.seat_filtered` fetches the Claude `PROFILE_URL`
+  (`services/claude_profile.py`).
+- `gf.models.claude_autoreg.rejected` needs the Claude-family verification
+  probe, which calls `api.anthropic.com/v1/models/{id}`.
+- `gf.auth.credentials.azure_entra` and `gf.auth.credentials.bedrock` need
+  provider-shaped upstreams.
+
+All of these URLs are constants. Recording these ids means making them
+configurable. A monkeypatch would not do, because the Rust gateway has to be
+pointed at the same fake.
 
 ## Known fidelity limits
 
@@ -175,7 +233,8 @@ same as a proven cutover.
 ## Adding a fixture
 
 1. Reserve the id in [the matrix](matrix.md) if it is not already there.
-2. Add a `FixtureCase` to `backend/tests/gateway_golden/cases.py` naming the
+2. Add a `FixtureCase` to the slice's module under
+   `backend/tests/gateway_golden/cases/`, naming the
    matrix rows it proves and scripting the upstream's replies.
 3. Record with `PRELOOP_RECORD_GATEWAY_GOLDEN=1`, then **read the generated
    file** — it is the artifact under review, not the case definition.

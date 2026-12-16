@@ -90,16 +90,31 @@ class Normalizer:
     would leak ordinals between them and make fixtures order-dependent.
     """
 
-    def __init__(self, *, upstream_base_url: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        upstream_base_url: str | None = None,
+        literals: dict[str, str] | None = None,
+    ) -> None:
         """Initialize the placeholder tables.
 
         Args:
             upstream_base_url: The loopback upstream's base URL. Its port is
                 assigned by the OS per run, so it is replaced wholesale with
                 ``<upstream>`` before any other rule applies.
+            literals: Seed-minted values that are random per run but carry
+                no recognizable shape (a managed agent's ``custom_<token>``
+                source id, the upstream root URL), mapped to the stable
+                placeholder each is written as. Applied right after the
+                upstream base URL, longest first.
         """
         self._upstream_base_url = (upstream_base_url or "").rstrip("/")
         self._tables: dict[str, dict[str, str]] = {}
+        self._literals = sorted(
+            ((v, p) for v, p in (literals or {}).items() if v),
+            key=lambda item: len(item[0]),
+            reverse=True,
+        )
 
     def placeholder(self, kind: str, value: str) -> str:
         """Return the stable placeholder for ``value`` within ``kind``."""
@@ -142,6 +157,9 @@ class Normalizer:
     def _normalize_text(self, text: str) -> str:
         if self._upstream_base_url and self._upstream_base_url in text:
             text = text.replace(self._upstream_base_url, "<upstream>")
+        for literal, placeholder in self._literals:
+            if literal in text:
+                text = text.replace(literal, placeholder)
         text = _ISO_RE.sub("<ts>", text)
         text = _UUID_RE.sub(lambda m: self.placeholder("uuid", m.group(0)), text)
         text = _GENERATED_ID_RE.sub(lambda m: self.placeholder("id", m.group(0)), text)

@@ -19,7 +19,12 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from preloop.models.crud import crud_api_usage, crud_runtime_session
+from preloop.models.crud import (
+    crud_ai_model,
+    crud_api_usage,
+    crud_managed_agent_ai_model_binding,
+    crud_runtime_session,
+)
 
 from .corpus import API_USAGE_FIELDS, API_USAGE_META_KEYS, RUNTIME_SESSION_FIELDS
 
@@ -86,21 +91,87 @@ def project_runtime_session(row: Any) -> dict[str, Any]:
     return {name: getattr(row, name, None) for name in RUNTIME_SESSION_FIELDS}
 
 
-def collect(db: Session, account_id: UUID) -> dict[str, Any]:
+def project_ai_model(row: Any) -> dict[str, Any]:
+    """Project one ``AIModel`` row onto the model-inventory contract.
+
+    Autoregistration (matrix M7) is a write the client never sees: the proof
+    that it happened is the sibling row, its alias, the secret it shares with
+    the template, and the markers it carries.
+    """
+    meta = getattr(row, "meta_data", None) or {}
+    gateway = meta.get("gateway") or {}
+    return {
+        "model_alias": gateway.get("model_alias"),
+        "provider_name": row.provider_name,
+        "model_identifier": row.model_identifier,
+        "gateway_enabled": gateway.get("enabled"),
+        "credentials_secret_id": (
+            str(row.credentials_secret_id) if row.credentials_secret_id else None
+        ),
+        "managed_by": meta.get("managed_by"),
+        "upstream_verification": meta.get("upstream_verification"),
+    }
+
+
+def project_model_binding(row: Any) -> dict[str, Any]:
+    """Project one managed-agent model binding onto the authorization contract."""
+    return {
+        "managed_agent_id": str(row.managed_agent_id),
+        "ai_model_id": str(row.ai_model_id),
+        "config_key": row.config_key,
+        "gateway_alias": row.gateway_alias,
+        "binding_type": row.binding_type,
+        "is_primary": row.is_primary,
+        "status": row.status,
+    }
+
+
+def collect(
+    db: Session, account_id: UUID, *, observe: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Return every recorded side effect for ``account_id``.
 
     Args:
         db: The session owning the test transaction.
         account_id: Account whose rows to project.
+        observe: Opt-in extra projections. ``ai_model: True`` adds the
+            account's model rows; ``agent_ids`` adds those agents' bindings.
+            Both are keyed separately so fixtures that do not ask for them
+            are unchanged.
 
     Returns:
         A mapping with ``api_usage`` and ``runtime_session`` lists, each
-        projected onto its allowlisted fields and ordered deterministically.
+        projected onto its allowlisted fields and ordered deterministically,
+        plus any requested extra projection.
     """
     db.flush()
-    return {
+    effects: dict[str, Any] = {
         "api_usage": [project_api_usage(r) for r in api_usage_rows(db, account_id)],
         "runtime_session": [
             project_runtime_session(r) for r in runtime_session_rows(db, account_id)
         ],
     }
+    observe = observe or {}
+    if observe.get("ai_model"):
+        rows = crud_ai_model.get_by_account(db, account_id=account_id)
+        effects["ai_model"] = sorted(
+            (project_ai_model(r) for r in rows),
+            key=lambda m: (m["model_alias"] or "", m["model_identifier"]),
+        )
+    agent_ids = [str(a) for a in observe.get("agent_ids") or []]
+    if agent_ids:
+        by_agent = crud_managed_agent_ai_model_binding.list_for_agents(
+            db,
+            account_id=str(account_id),
+            agent_ids=agent_ids,
+            include_inactive=True,
+        )
+        effects["model_binding"] = [
+            project_model_binding(row)
+            for agent_id in agent_ids
+            for row in sorted(
+                by_agent.get(agent_id, []),
+                key=lambda b: (b.config_key or "", b.gateway_alias or ""),
+            )
+        ]
+    return effects

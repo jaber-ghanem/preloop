@@ -116,6 +116,7 @@ API_USAGE_META_KEYS = (
     "upstream_retries",
     "gateway_attempt",
     "pricing_available",
+    "gateway_provider",
 )
 
 #: ``RuntimeSession`` columns that form the session-identity contract (S3).

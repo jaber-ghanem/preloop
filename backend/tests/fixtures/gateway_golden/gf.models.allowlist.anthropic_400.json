@@ -1,0 +1,109 @@
+{
+  "id": "gf.models.allowlist.anthropic_400",
+  "matrix_rows": [
+    "M6",
+    "A10"
+  ],
+  "description": "Synthetic. The same allowlist denial on /anthropic/v1/messages is remapped to a 400 invalid_request_error in the Anthropic envelope (no code field), while the usage row still records 403.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "key": {
+      "allowed_models": [
+        "Other Model"
+      ]
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "Model 'golden/openai-chat' is not in this agent's allowed models (Other Model). Edit the agent's governance in the Preloop console or pick an allowed model, then run `preloop agents refresh` to update the local model pins."
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/anthropic/v1/messages",
+        "method": "POST",
+        "status_code": 403,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": null,
+        "currency": null,
+        "cost_source": "unpriced",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": null,
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

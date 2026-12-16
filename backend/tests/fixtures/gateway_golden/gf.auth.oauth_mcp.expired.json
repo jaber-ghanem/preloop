@@ -1,0 +1,62 @@
+{
+  "id": "gf.auth.oauth_mcp.expired",
+  "matrix_rows": [
+    "A7",
+    "A10"
+  ],
+  "description": "Synthetic. An expired OAuth MCP access token. Every key rejection collapses into the same OpenAI-shaped 401 'Invalid authentication credentials'; only the server log names the reason, so a port must not invent a more specific client message.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "bearer": "oauth_mcp",
+    "oauth_mcp": {
+      "state": "expired"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Invalid authentication credentials",
+        "type": "authentication_error",
+        "param": null,
+        "code": null,
+        "origin": "gateway"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

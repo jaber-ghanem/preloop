@@ -40,8 +40,28 @@
         "model_identifier": { "type": "string" },
         "gateway_meta": { "type": "object" },
         "principal": { "type": ["object", "null"] },
-        "point_at_upstream": { "type": "boolean" }
-      }
+        "point_at_upstream": { "type": "boolean" },
+        "extra_meta": { "type": "object" },
+        "credential": { "enum": ["api_key", "claude_oauth"] },
+        "models": { "type": "array", "items": { "type": "object" } },
+        "agents": { "type": "array", "items": { "type": "object" } },
+        "bindings": { "type": "array", "items": { "type": "object" } },
+        "flow_execution": { "type": "object" },
+        "owner_flow_use": { "type": "array", "items": { "type": "string" } },
+        "runtime_session": { "type": "object" },
+        "key": { "type": "object" },
+        "bearer": { "enum": ["runtime_key", "oauth_mcp", "paired_chat"] },
+        "oauth_mcp": { "type": "object" },
+        "paired_chat": { "type": "object" },
+        "marker": { "enum": ["valid", "forged"] },
+        "settings": { "type": "object" },
+        "observe": {
+          "type": "array",
+          "items": { "enum": ["ai_model", "model_binding"] }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optional keys beyond the first six are written only when set; see SeedSpec in recorder.py and corpus.md."
     },
     "client_request": {
       "type": "object",
@@ -108,7 +128,17 @@
       "type": "object",
       "properties": {
         "api_usage": { "type": "array", "items": { "type": "object" } },
-        "runtime_session": { "type": "array", "items": { "type": "object" } }
+        "runtime_session": { "type": "array", "items": { "type": "object" } },
+        "ai_model": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Present only when seed.observe asks for it."
+        },
+        "model_binding": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Present only when seed.observe asks for it."
+        }
       }
     }
   }

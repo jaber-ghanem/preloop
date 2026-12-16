@@ -121,49 +121,17 @@ follow_up = "T3.5"
 reason = "Anthropic ingress auth chain not yet recorded; the loopback upstream speaks no Anthropic wire format yet."
 follow_up = "T3.5"
 
-[pending."gf.auth.api_key.revoked"]
-reason = "API-key revocation paths not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.credentials.api_key"]
-reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
-follow_up = "T4.1"
-
 [pending."gf.auth.credentials.azure_entra"]
-reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
-follow_up = "T4.1"
+reason = "Azure Entra credentials dispatch to an Azure-shaped upstream that the loopback does not speak yet; recorded with the Azure adapter."
+follow_up = "T3.3"
 
 [pending."gf.auth.credentials.bedrock"]
-reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
-follow_up = "T4.1"
+reason = "Bedrock ambient/bearer credentials dispatch to a Bedrock-shaped upstream that the loopback does not speak yet; recorded with the Bedrock adapter."
+follow_up = "T3.3"
 
 [pending."gf.auth.credentials.oauth_refresh"]
-reason = "Outbound credential resolution variants need secret-service fixtures per credential type."
-follow_up = "T4.1"
-
-[pending."gf.auth.errors.401"]
-reason = "Remaining auth error shapes not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.errors.403"]
-reason = "Remaining auth error shapes not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.errors.no_secret_leak"]
-reason = "Remaining auth error shapes not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.execution_marker_finished"]
-reason = "Host-execution marker paths need a flow execution fixture."
-follow_up = "T4.1"
-
-[pending."gf.auth.execution_marker_forged"]
-reason = "Host-execution marker paths need a flow execution fixture."
-follow_up = "T4.1"
-
-[pending."gf.auth.execution_marker_valid"]
-reason = "Host-execution marker paths need a flow execution fixture."
-follow_up = "T4.1"
+reason = "Claude Code OAuth refresh posts to the hard-coded ANTHROPIC_CLAUDE_CODE_TOKEN_URL (services/secret_service.py:81), which the loopback cannot stand in for without a configurable endpoint."
+follow_up = "T3.5"
 
 [pending."gf.auth.gemini.header"]
 reason = "Gemini auth variants not yet recorded."
@@ -176,34 +144,6 @@ follow_up = "T3.6"
 [pending."gf.auth.gemini.query"]
 reason = "Gemini auth variants not yet recorded."
 follow_up = "T3.6"
-
-[pending."gf.auth.key_rejected.*"]
-reason = "API-key rejection variants not yet enumerated into concrete ids."
-follow_up = "T4.1"
-
-[pending."gf.auth.model_not_authorized"]
-reason = "Model authorization denials not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.oauth_mcp.*"]
-reason = "OAuth MCP token paths not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.oauth_mcp.revoked"]
-reason = "OAuth MCP token paths not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.oauth_mcp.valid"]
-reason = "OAuth MCP token paths not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.session.root_scope"]
-reason = "Session-scope auth variants not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.auth.session_pinned_ended"]
-reason = "Session-scope auth variants not yet recorded."
-follow_up = "T4.1"
 
 [pending."gf.deploy.activity_storage"]
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
@@ -657,65 +597,13 @@ follow_up = "T2.3"
 reason = "Shared ASGI error envelopes and CORS not yet recorded."
 follow_up = "T2.3"
 
-[pending."gf.models.alias_collision"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.alias_exact"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.alias_suffix"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.allowlist.anthropic_400"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.allowlist.deny_403"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.allowlist.permit"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.anthropic.list"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
 [pending."gf.models.anthropic.seat_filtered"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.authz.bound_visible"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.authz.configured_only"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.authz.denied"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.authz.flow_opt_in"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.claude_autoreg.new"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
+reason = "Seat-token listing fetches the hard-coded Claude OAuth PROFILE_URL (services/claude_profile.py:11), which the loopback cannot stand in for without a configurable endpoint."
+follow_up = "T3.5"
 
 [pending."gf.models.claude_autoreg.rejected"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.claude_variant_marker"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
+reason = "The Claude-family verification probe is hard-coded to https://api.anthropic.com/v1/models/{id} (services/openai_gateway.py _probe_anthropic_model_identifier), so the loopback cannot answer it with a rejection."
+follow_up = "T3.5"
 
 [pending."gf.models.codex.autoreg_disabled"]
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
@@ -749,25 +637,9 @@ follow_up = "T3.6"
 reason = "Gemini model listing/resolution not yet recorded."
 follow_up = "T3.6"
 
-[pending."gf.models.openai.list"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.runtime.gateway_alias"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.runtime.provider_adapter"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
 [pending."gf.models.runtime.runner"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
-
-[pending."gf.models.unknown"]
-reason = "Model resolution, authorization and autoregistration not yet recorded."
-follow_up = "T4.1"
+reason = "Runner-bound local models need a runner transport fake."
+follow_up = "T3.10"
 
 [pending."gf.openai.chat.headers"]
 reason = "Remaining chat branches beyond the recorded slice."

@@ -1,0 +1,62 @@
+{
+  "id": "gf.auth.execution_marker_finished",
+  "matrix_rows": [
+    "A6"
+  ],
+  "description": "Synthetic. A valid marker for an execution that already finished is refused with 403 'this flow execution has finished'.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "flow_execution": {
+      "status": "SUCCEEDED"
+    },
+    "marker": "valid"
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json",
+      "x-preloop-execution": "<marker:execution>"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-retry-terminal": "true"
+    },
+    "body": {
+      "error": {
+        "message": "Preloop execution marker refused: this flow execution has finished",
+        "type": "permission_error",
+        "param": null,
+        "code": "execution_marker_invalid"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

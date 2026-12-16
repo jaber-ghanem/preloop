@@ -1,0 +1,67 @@
+{
+  "id": "gf.auth.errors.403",
+  "matrix_rows": [
+    "A10",
+    "A6"
+  ],
+  "description": "Synthetic. A distinct 403: an execution marker presented with an OAuth MCP token, which is not an agent API key.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "flow_execution": {
+      "status": "RUNNING"
+    },
+    "bearer": "oauth_mcp",
+    "oauth_mcp": {
+      "state": "valid"
+    },
+    "marker": "valid"
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json",
+      "x-preloop-execution": "<marker:execution>"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-retry-terminal": "true"
+    },
+    "body": {
+      "error": {
+        "message": "Preloop execution marker refused: execution markers require an agent API key",
+        "type": "permission_error",
+        "param": null,
+        "code": "execution_marker_invalid"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

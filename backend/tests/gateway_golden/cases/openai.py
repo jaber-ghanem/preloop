@@ -1,4 +1,4 @@
-"""The recorded slice: OpenAI-family cases and the upstream they are told.
+"""The first recorded slice: OpenAI-family cases and the upstream they are told.
 
 Each entry claims a ``gf.*`` id reserved by the T0.2 matrix and names the
 matrix rows it proves, so ``test_corpus_coverage`` can hold the corpus and
@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .recorder import BEARER_PLACEHOLDER, FixtureCase, RequestSpec, SeedSpec
-from .upstream import UpstreamReply, UpstreamScript
+from ..recorder import BEARER_PLACEHOLDER, FixtureCase, RequestSpec, SeedSpec
+from ..upstream import UpstreamReply, UpstreamScript
 
 _JSON_HEADERS = {
     "authorization": BEARER_PLACEHOLDER,
@@ -194,7 +194,7 @@ def _script_retry_then_success() -> Any:
     return script
 
 
-CASES: list[FixtureCase] = [
+OPENAI_CASES: list[FixtureCase] = [
     FixtureCase(
         id="gf.openai.chat.nonstream.text",
         matrix_rows=["R2", "B1", "S1"],
@@ -397,5 +397,3 @@ CASES: list[FixtureCase] = [
         script=_script_status("/chat/completions", 401, "invalid api key"),
     ),
 ]
-
-CASES_BY_ID = {case.id: case for case in CASES}

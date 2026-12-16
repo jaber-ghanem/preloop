@@ -1,0 +1,79 @@
+{
+  "id": "gf.models.authz.configured_only",
+  "matrix_rows": [
+    "M5"
+  ],
+  "description": "Synthetic. An agent with configured bindings and no allowlist may only use what is bound to it: the account's BYOK alias is refused with 400 model_not_authorized naming the models it can use.",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "models": [
+      {
+        "alias": "anthropic/claude-fable-5",
+        "provider_name": "anthropic",
+        "model_identifier": "claude-fable-5",
+        "credential": "claude_oauth"
+      }
+    ],
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Model 'golden/openai-chat' is not configured for this agent. Models available to this credential: anthropic/claude-fable-5. Add it under the agent's Models & spend in the Preloop console, or re-run `preloop agents onboard` with it selected.",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "model_not_authorized"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

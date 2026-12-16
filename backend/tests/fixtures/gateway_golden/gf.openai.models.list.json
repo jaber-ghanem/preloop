@@ -5,7 +5,7 @@
     "M1"
   ],
   "description": "Synthetic. Model listing returns the account's gateway-enabled aliases in OpenAI list shape and writes no usage row.",
-  "recorded_at_revision": "c0c1226e6bbc6672943135735f6b7aaaa2e8d04c",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

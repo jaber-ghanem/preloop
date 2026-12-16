@@ -1,0 +1,67 @@
+{
+  "id": "gf.models.anthropic.list",
+  "matrix_rows": [
+    "M2",
+    "R7"
+  ],
+  "description": "Synthetic. /anthropic/v1/models returns the same authorized set in Anthropic's paginated shape (type/id/display_name/created_at, has_more, first_id, last_id).",
+  "recorded_at_revision": "bb7ded65209f3f77a741e5e1a8b6218d33733a13",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "models": [
+      {
+        "alias": "golden/claude-api",
+        "provider_name": "anthropic",
+        "model_identifier": "claude-fable-5"
+      }
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/anthropic/v1/models",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "type": "model",
+          "id": "golden/openai-chat",
+          "display_name": "Golden gateway model golden/openai-chat",
+          "created_at": "<ts>"
+        },
+        {
+          "type": "model",
+          "id": "golden/claude-api",
+          "display_name": "Golden gateway model golden/claude-api",
+          "created_at": "<ts>"
+        }
+      ],
+      "has_more": false,
+      "first_id": "golden/openai-chat",
+      "last_id": "golden/claude-api"
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

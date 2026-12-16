@@ -130,9 +130,9 @@ that doesn't use it:
 | `credential_json` | The JSON credential `json_secret` stores. A value written `<secret:NAME>` names a synthetic secret in `seeding.SYNTHETIC_SECRETS`, so the fixture never carries the value; it is masked as `<credential:NAME>` wherever it is forwarded |
 | `model_parameters` | The primary model's `model_parameters` column: a saved OpenRouter routing policy, output caps |
 | `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings |
-| `flow_execution`, `owner_flow_use` | One flow and execution; owner opt-in of a subscription into flows |
+| `flow_execution`, `owner_flow_use` | One flow and execution (`limits` becomes the flow's `agent_config.limits`); owner opt-in of a subscription into flows |
 | `runtime_session` | One runtime session, open or ended |
-| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
+| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, the flow's `flow_allowed_models`, api-key `context_optimization`, and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
 | `bearer`, `oauth_mcp`, `paired_chat` | What the bearer carries: the runtime key, an OAuth MCP token, a route-scoped paired-chat token, a Claude `seat` token or an `idp` JWT |
 | `claude_org` | A connected Claude organization and its binding key; the signed connection header is sent as `<header:claude_org>` |
 | `idp` | A customer IdP bound to the request key, and which JWT to present (`valid`, `wrong_audience`, `foreign_key`), optionally with the issuer unreachable. Discovery and JWKS come from the suite's in-process stub |
@@ -146,9 +146,16 @@ that doesn't use it:
 | `endpoint_cidrs` | Replaces `MODEL_ENDPOINT_ALLOWED_CIDRS` after seeding, so a model saved under the test allowance is dispatched under this one |
 | `upstream_tls` | `custom_ca` points the models at the upstream's HTTPS listener and trusts its throwaway CA through `SSL_CERT_FILE` |
 | `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
+| `halt`, `halt_ancestry` | The account's active `gateway` halt with its reason; or scopes a registered H6 `HaltAncestry` reports for an account with no halt of its own (core reads no hierarchy) |
+| `budget_policies` | `BudgetPolicy` rows (`account`, `user` or `api_key` subject, period, hard limit) and the spend already booked in their bucket. `all_time` has no period end, so `retry-after` is the fixed 3600 |
+| `prior_usage` | Usage rows the flow execution already has (status, error class, tokens, fingerprint): the input of the ceilings and the failure breaker. The side-effect projection leaves them out, because they are inputs |
+| `subscription`, `hosted` | A trialing subscription; and a hosted instance (`PRELOOP_HOSTED`) with no plugin registered, so the core trial and free hosted-model caps apply |
+| `public_endpoint` | Prices the loopback upstream as a public provider endpoint. A private or loopback `api_endpoint` is local inference and priced at $0, so without this no model could be unpriced |
+| `account_meta` | Keys merged into `Account.meta_data`: `model_io_rules` and `sensitive_data`, the only inputs content policy reads |
+| `policy_unavailable` | Loading the account's policy rules times out, as a database fault does |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload |
 
 Placeholders are substituted in the request path as well as the headers and
 body, so a Gemini case can send its key as `?key=<token:api_key>` and the
@@ -208,6 +215,14 @@ for a header the native passthrough sets from `stream` alone. `api-key`
 (Azure), `http-referer` and `x-title` (OpenRouter attribution) and
 `x-opencode-*` are kept: only the providers that use them send them.
 
+Governance cases depend on process-wide state, so the suite resets it on
+either side of every case (`conftest._reset_governance_state`): the kill
+switch's five-second halt cache, the H6 halt ancestry, the account governance
+cache (thirty seconds), the sensitive-data rule cache and the unpriced-model
+alert cooldown. The flow-ceiling defaults (`PRELOOP_DEFAULT_MAX_*`) are
+unset. Any service that caches these in the Rust gateway needs the same reset
+hooks to be testable.
+
 ### No credential material, ever
 
 The recorder masks credentials at capture time, and
@@ -233,14 +248,16 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **159** are recorded: the OpenAI
-vertical slice from T0.3a (12), and five T0.3b slices. Slice 1 is model
+The matrix reserves **352** `gf.*` ids. **182** are recorded: the OpenAI
+vertical slice from T0.3a (12), and six T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
 remaining OpenAI chat branches, OpenAI-compatible endpoints, Azure, Bedrock,
 OpenRouter and Qwen (27). Slice 5 is the Gemini routes and the rest of
-embeddings (23). The other 193 are deferred.
+embeddings (23). Slice 6 is core governance: the kill switch, flow ceilings, the
+failure breaker, the context window, budgets and content policy (23). The other
+170 are deferred.
 
 The reserved count went from 345 to 352 because the slice replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -254,7 +271,7 @@ matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "352 reserved, 159 recorded" decays into a
+Rule 3 is the point. Without it "352 reserved, 182 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
@@ -262,11 +279,11 @@ recording, and the backlog only moves one way. The deferrals group as:
 |---|---:|---|
 | T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus |
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
-| T4.4 | 22 | Content policy, tool stripping, context optimization, operator notes |
+| T4.4 | 13 | Hosted spend metering (billing plugin), tool stripping, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T4.6 | 17 | Remaining accounting and pricing variants |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 42 | See `pending.toml` |
+| others | 28 | See `pending.toml` |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
@@ -279,7 +296,8 @@ adapters.
 
 Slice 2 left three Anthropic-route ids with their own tasks, because the
 behavior they pin belongs there: `gf.gov.kill_switch.anthropic` (T4.3),
-`gf.gov.notes.anthropic` (T4.4) and `gf.http.errors.anthropic` (T2.3).
+`gf.gov.notes.anthropic` (T4.4) and `gf.http.errors.anthropic` (T2.3). Slice 6
+recorded the first; the other two are still pending.
 
 ## Known fidelity limits
 

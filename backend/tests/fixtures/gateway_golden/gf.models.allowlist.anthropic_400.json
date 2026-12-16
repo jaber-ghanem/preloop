@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. The same allowlist denial on /anthropic/v1/messages is remapped to a 400 invalid_request_error in the Anthropic envelope (no code field), while the usage row still records 403.",
-  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

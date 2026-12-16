@@ -100,6 +100,26 @@
         "endpoint_cidrs": { "type": "string" },
         "upstream_tls": { "enum": ["custom_ca"] },
         "opencode_zen": { "enum": ["loopback"] },
+        "halt": {
+          "type": "object",
+          "required": ["scopes"],
+          "properties": {
+            "scopes": {
+              "type": "array",
+              "items": { "enum": ["gateway", "tools", "flows"] }
+            },
+            "reason": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "halt_ancestry": { "type": "array", "items": { "type": "string" } },
+        "budget_policies": { "type": "array", "items": { "type": "object" } },
+        "prior_usage": { "type": "array", "items": { "type": "object" } },
+        "subscription": { "type": "object" },
+        "policy_unavailable": { "type": "boolean" },
+        "hosted": { "type": "boolean" },
+        "public_endpoint": { "type": "boolean" },
+        "account_meta": { "type": "object" },
         "settings": { "type": "object" },
         "observe": {
           "type": "array",
@@ -112,7 +132,10 @@
               "model_secret",
               "usage_details",
               "upstream_user_agent",
-              "recorded_payload"
+              "recorded_payload",
+              "flow_execution",
+              "governance_meta",
+              "policy_effects"
             ]
           }
         }
@@ -190,6 +213,15 @@
           "type": "array",
           "items": { "type": "object" },
           "description": "Present only when seed.observe asks for it."
+        },
+        "flow_execution": {
+          "type": "object",
+          "description": "The flow execution's status, failure category and milestones. Present only when seed.observe asks for it."
+        },
+        "policy_effects": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "What content policy handed to its audit, hit and notice writers. Present only when seed.observe asks for it."
         },
         "recorded_payload": {
           "type": "array",

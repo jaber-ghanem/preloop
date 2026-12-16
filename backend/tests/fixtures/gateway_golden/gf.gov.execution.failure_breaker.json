@@ -1,0 +1,105 @@
+{
+  "id": "gf.gov.execution.failure_breaker",
+  "matrix_rows": [
+    "G2",
+    "S1"
+  ],
+  "description": "Synthetic. Three identical upstream 500s in a row for one execution. The fourth request is refused with a terminal 424 `repeated_upstream_failure` that nests the first failure as `cause`. No usage row is written; the execution is failed and one milestone is logged.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "flow_execution": {
+      "status": "RUNNING",
+      "model": "golden/openai-chat"
+    },
+    "key": {
+      "flow_principal": true
+    },
+    "prior_usage": [
+      {
+        "status_code": 500,
+        "error_class": "upstream_error",
+        "fingerprint": "fp-golden"
+      },
+      {
+        "status_code": 500,
+        "error_class": "upstream_error",
+        "fingerprint": "fp-golden"
+      },
+      {
+        "status_code": 500,
+        "error_class": "upstream_error",
+        "fingerprint": "fp-golden"
+      }
+    ],
+    "observe": [
+      "flow_execution"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 424,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-error-class": "upstream_error",
+      "x-preloop-retry-terminal": "true"
+    },
+    "body": {
+      "error": {
+        "message": "Repeated upstream failure: 3 identical upstream_error (HTTP 500) failures in a row for the same model request; the gateway stopped the run instead of retrying it (limit 3, set agent_config.limits.max_consecutive_identical_upstream_failures to change it). First failure in this run (upstream_error, HTTP 500 from upstream provider openai)",
+        "type": "api_error",
+        "param": null,
+        "code": "repeated_upstream_failure",
+        "origin": "gateway",
+        "category": "upstream_error",
+        "request_id": "<request:1>",
+        "cause": {
+          "status": 500,
+          "origin": "upstream",
+          "category": "upstream_error",
+          "upstream_status": 500,
+          "provider": "openai"
+        }
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "flow_execution": {
+      "status": "FAILED",
+      "failure_category": "repeated_upstream_failure",
+      "error_message": "Repeated upstream failure: 3 identical upstream_error (HTTP 500) failures in a row for the same model request; the gateway stopped the run instead of retrying it (limit 3, set agent_config.limits.max_consecutive_identical_upstream_failures to change it). First failure in this run (upstream_error, HTTP 500 from upstream provider openai)",
+      "context_truncated_suspected": null,
+      "milestones": [
+        "repeated_upstream_failure"
+      ]
+    }
+  }
+}

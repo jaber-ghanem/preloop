@@ -360,6 +360,16 @@ def seed_case(
         runtime_session=runtime_session,
     )
 
+    seeded_usage_ids = _seed_governance(
+        db,
+        user,
+        seed,
+        api_key=_api_key,
+        flow=flow,
+        execution=execution,
+        monkeypatch=monkeypatch,
+    )
+
     substitutions: dict[str, str] = {}
     secrets = [runtime_token, MODEL_API_KEY, MODEL_OAUTH_ACCESS]
     primary_model = models[seed.alias]
@@ -446,6 +456,20 @@ def seed_case(
         secrets.append(marker)
 
     observe: dict[str, Any] = {}
+    # Rules make content policy write audit rows and notices from worker
+    # threads. Capture them whether or not the case projects them, so nothing
+    # runs for real.
+    policy_capture = (
+        _capture_policy_effects(monkeypatch)
+        if seed.account_meta.get("model_io_rules")
+        or seed.account_meta.get("sensitive_data")
+        else None
+    )
+    if seeded_usage_ids:
+        # Inputs, not effects: the projection reports what the request wrote.
+        observe["skip_usage_ids"] = seeded_usage_ids
+    if execution is not None:
+        observe["execution_id"] = str(execution.id)
     for name in seed.observe:
         if name == "model_binding":
             observe["agent_ids"] = [str(agent.id) for agent in agents.values()]
@@ -460,6 +484,17 @@ def seed_case(
             observe[name] = True
         elif name == "recorded_payload":
             observe[name] = _capture_recorded_payloads(monkeypatch)
+        elif name == "flow_execution":
+            assert execution is not None, "observe flow_execution needs a flow"
+            observe[name] = True
+        elif name == "governance_meta":
+            observe[name] = True
+        elif name == "policy_effects":
+            observe[name] = (
+                policy_capture
+                if policy_capture is not None
+                else _capture_policy_effects(monkeypatch)
+            )
         else:
             raise ValueError(f"unknown observation {name!r}")
     if seed.endpoint_cidrs is not None:
@@ -478,6 +513,276 @@ def seed_case(
         observe=observe,
         secrets=secrets,
     )
+
+
+def _seed_governance(
+    db: Session,
+    user: Any,
+    seed: Any,
+    *,
+    api_key: Any,
+    flow: Any,
+    execution: Any,
+    monkeypatch: Any,
+) -> list[str]:
+    """Seed the halts, budgets, prior usage and policy a governance case needs.
+
+    Returns:
+        The ids of usage rows seeded as inputs, which the side-effect
+        projection must not report as the request's own writes.
+    """
+    account_id = user.account_id
+    # Ceilings default from the environment when a flow sets none.
+    for name in (
+        "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS",
+        "PRELOOP_DEFAULT_MAX_TURNS",
+        "PRELOOP_DEFAULT_MAX_USD",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    if seed.halt is not None:
+        from preloop.models.crud.account_halt import crud_account_halt
+
+        crud_account_halt.set_scopes(
+            db,
+            account_id=account_id,
+            scopes=list(seed.halt["scopes"]),
+            active=True,
+            user_id=None,
+            reason=seed.halt.get("reason"),
+            commit=False,
+        )
+    if seed.halt_ancestry:
+        _register_halt_ancestry(list(seed.halt_ancestry))
+
+    if seed.account_meta:
+        account = crud_account.get(db, id=account_id)
+        assert account is not None
+        crud_account.update(
+            db,
+            db_obj=account,
+            obj_in={"meta_data": {**(account.meta_data or {}), **seed.account_meta}},
+        )
+
+    for policy in seed.budget_policies:
+        _seed_budget_policy(db, user, api_key, policy)
+
+    if seed.subscription is not None:
+        _seed_subscription(db, account_id, seed.subscription)
+    if seed.hosted:
+        _run_as_hosted(monkeypatch)
+    if seed.policy_unavailable:
+        _fail_policy_load(monkeypatch)
+    if seed.public_endpoint:
+        from preloop.services import local_model_pricing
+
+        monkeypatch.setattr(
+            local_model_pricing, "uses_local_inference", lambda _m: False
+        )
+
+    return _seed_prior_usage(db, user, seed, flow=flow, execution=execution)
+
+
+def _register_halt_ancestry(scopes: list[str]) -> None:
+    """Report ``scopes`` as halted by an ancestor (the H6 extension point)."""
+    from preloop.plugins import account_hooks
+
+    class _Ancestry(account_hooks.HaltAncestry):
+        def extra_halted_scopes(self, db: Any, account_id: Any) -> list[str]:
+            return scopes
+
+    account_hooks.register_halt_ancestry(_Ancestry())
+
+
+def _seed_budget_policy(
+    db: Session, user: Any, api_key: Any, spec: dict[str, Any]
+) -> None:
+    """Create one ``BudgetPolicy`` and, when asked, the spend already booked."""
+    from preloop.models import models as db_models
+    from preloop.models.crud.budget import (
+        crud_budget_policy,
+        crud_budget_spend,
+        get_period_start,
+    )
+
+    subject = spec["subject"]
+    subject_id = {"account": None, "user": user.id, "api_key": api_key.id}[subject]
+    period = db_models.BudgetPeriod(spec.get("period", "all_time"))
+    crud_budget_policy.create(
+        db,
+        obj_in={
+            "account_id": user.account_id,
+            "subject_type": subject,
+            "subject_id": subject_id,
+            "period": period,
+            "hard_limit_usd": spec["hard_limit_usd"],
+            "model_alias": spec.get("model_alias"),
+        },
+    )
+    if spec.get("spend_usd"):
+        crud_budget_spend.upsert_spend(
+            db,
+            account_id=user.account_id,
+            subject_type=subject,
+            subject_id=subject_id,
+            model_alias=spec.get("model_alias"),
+            period=period,
+            period_start=get_period_start(datetime.now(UTC), period),
+            spend_increment_usd=spec["spend_usd"],
+        )
+
+
+def _seed_subscription(db: Session, account_id: Any, spec: dict[str, Any]) -> None:
+    """Give the account a subscription in the state the case describes."""
+    from preloop.models.crud.plan import plan as crud_plan
+    from preloop.models.crud.plan import subscription as crud_subscription
+
+    now = datetime.now(UTC)
+    crud_plan.create(
+        db,
+        obj_in={
+            "id": "teams",
+            "name": "Teams",
+            "price_monthly": 0.0,
+            "price_annually": 0.0,
+            "is_active": True,
+            "features": {},
+            "is_custom": False,
+        },
+    )
+    crud_subscription.create(
+        db,
+        obj_in={
+            "account_id": account_id,
+            "plan_id": "teams",
+            "status": spec["status"],
+            "current_period_start": now - timedelta(days=1),
+            "current_period_end": now + timedelta(days=13),
+        },
+    )
+
+
+def _run_as_hosted(monkeypatch: Any) -> None:
+    """Behave as a hosted instance with no plugin registered.
+
+    Entitlement enforcement asks the plugin manager, and with none registered
+    the core caps apply (matrix G3).
+    """
+    from preloop.plugins import PluginManager
+
+    monkeypatch.setenv("PRELOOP_HOSTED", "true")
+    monkeypatch.setattr("preloop.plugins.get_plugin_manager", PluginManager)
+    monkeypatch.setattr("preloop.plugins.base._plugin_manager", None)
+
+
+def _fail_policy_load(monkeypatch: Any) -> None:
+    """Make loading the account's content-policy rules time out."""
+    from sqlalchemy.exc import TimeoutError as SQLTimeoutError
+
+    from preloop.services import model_content_policy
+
+    def fail(*_args: Any, **_kwargs: Any) -> Any:
+        raise SQLTimeoutError("golden policy load timeout")
+
+    monkeypatch.setattr(model_content_policy, "load_gateway_policy_blocks", fail)
+
+
+def _seed_prior_usage(
+    db: Session, user: Any, seed: Any, *, flow: Any, execution: Any
+) -> list[str]:
+    """Write the usage rows the flow execution already has."""
+    from preloop.models.crud import crud_api_usage
+
+    if not seed.prior_usage:
+        return []
+    assert execution is not None, "prior_usage needs seed.flow_execution"
+    ids = []
+    for row in seed.prior_usage:
+        fingerprint = row.get("fingerprint")
+        written = crud_api_usage.log_gateway_request(
+            db,
+            endpoint="/openai/v1/chat/completions",
+            method="POST",
+            status_code=row.get("status_code", 200),
+            duration=0.1,
+            user_id=str(user.id),
+            account_id=str(user.account_id),
+            flow_id=str(flow.id),
+            flow_execution_id=str(execution.id),
+            model_alias=seed.alias,
+            provider_name=seed.provider_name,
+            prompt_tokens=row.get("total_tokens", 0),
+            completion_tokens=0,
+            total_tokens=row.get("total_tokens", 0),
+            error_class=row.get("error_class"),
+            meta_data=(
+                {"request_fingerprint": fingerprint, "error_class": row["error_class"]}
+                if fingerprint
+                else None
+            ),
+        )
+        ids.append(str(written.id))
+    return ids
+
+
+def _capture_policy_effects(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture what content policy hands to its background writers.
+
+    Audit rows, policy hits and notices are written on worker threads with
+    sessions of their own (and notices then reach email, push and webhooks),
+    so a database projection cannot see them. What each writer is *handed* is
+    the contract the Rust gateway must meet, and nothing runs for real.
+    """
+    from preloop.services import model_content_policy
+
+    captured: list[dict[str, Any]] = []
+
+    def audit(**fields: Any) -> None:
+        extra = {
+            k: v
+            for k, v in (fields.get("extra_details") or {}).items()
+            if k != "audit_event_id"
+        }
+        captured.append(
+            {
+                "kind": "audit",
+                "tool_name": fields.get("tool_name"),
+                "action": fields.get("action"),
+                "rule_description": fields.get("rule_description"),
+                "condition_matched": fields.get("condition_matched"),
+                "extra_details": extra,
+            }
+        )
+
+    def hit(notice: Any) -> None:
+        captured.append(
+            {
+                "kind": "policy_hit",
+                "target": notice.target,
+                "rule_id": notice.rule_id,
+                "action": notice.action,
+                "text_sha256": notice.text_sha256,
+                "excerpt": notice.excerpt,
+                "model_alias": notice.model_alias,
+            }
+        )
+
+    def notice(notice_: Any) -> None:
+        captured.append(
+            {
+                "kind": "notice",
+                "target": notice_.target,
+                "rule_id": notice_.rule_id,
+                "action": notice_.action,
+                "text_sha256": notice_.text_sha256,
+                "excerpt": notice_.excerpt,
+            }
+        )
+
+    monkeypatch.setattr(model_content_policy, "_log_policy_decision_async", audit)
+    monkeypatch.setattr(model_content_policy, "schedule_policy_match_hit", hit)
+    monkeypatch.setattr(model_content_policy, "schedule_policy_notice", notice)
+    return captured
 
 
 def _capture_recorded_payloads(
@@ -598,6 +903,14 @@ def _seed_agent(db: Session, user: Any, spec: dict[str, Any]) -> Any:
     return agent
 
 
+def _flow_agent_config(spec: dict[str, Any]) -> dict[str, Any]:
+    """The flow's ``agent_config``, with any execution ``limits`` merged in."""
+    config: dict[str, Any] = {"host_exec_profile": "codex-review"}
+    if spec.get("limits"):
+        config["limits"] = dict(spec["limits"])
+    return config
+
+
 def _seed_flow_execution(
     db: Session, user: Any, spec: dict[str, Any], models: dict[str, Any]
 ) -> tuple[Any, Any]:
@@ -614,7 +927,7 @@ def _seed_flow_execution(
             trigger_event_source="github",
             trigger_event_types=["pull_request_opened"],
             agent_type="codex",
-            agent_config={"host_exec_profile": "codex-review"},
+            agent_config=_flow_agent_config(spec),
             allowed_mcp_servers=[],
             allowed_mcp_tools=[],
             account_id=user.account_id,
@@ -718,28 +1031,50 @@ def _seed_key(
         )
     if spec.get("deactivated"):
         crud_api_key.deactivate(db, key_id=api_key.id)
-    allowed = spec.get("allowed_models")
-    if allowed is not None:
-        from preloop.services.subject_governance import (
-            SUBJECT_TYPE_API_KEYS,
-            set_subject_governance,
-        )
+    from preloop.services.subject_governance import (
+        SUBJECT_TYPE_API_KEYS,
+        SUBJECT_TYPE_FLOWS,
+    )
 
-        account = crud_account.get(db, id=user.account_id)
-        assert account is not None
-        crud_account.update(
+    key_config: dict[str, Any] = {}
+    if spec.get("allowed_models") is not None:
+        key_config["allowed_models"] = list(spec["allowed_models"])
+    if spec.get("context_optimization") is not None:
+        key_config["context_optimization"] = dict(spec["context_optimization"])
+    if key_config:
+        _set_governance(db, user, SUBJECT_TYPE_API_KEYS, str(api_key.id), key_config)
+    if spec.get("flow_allowed_models") is not None:
+        assert flow is not None, "flow_allowed_models needs seed.flow_execution"
+        _set_governance(
             db,
-            db_obj=account,
-            obj_in={
-                "meta_data": set_subject_governance(
-                    account.meta_data or {},
-                    subject_type=SUBJECT_TYPE_API_KEYS,
-                    subject_id=str(api_key.id),
-                    config={"allowed_models": list(allowed)},
-                )
-            },
+            user,
+            SUBJECT_TYPE_FLOWS,
+            str(flow.id),
+            {"allowed_models": list(spec["flow_allowed_models"])},
         )
     return api_key, token
+
+
+def _set_governance(
+    db: Session, user: Any, subject_type: str, subject_id: str, config: dict[str, Any]
+) -> None:
+    """Store one subject's governance block in the account's metadata."""
+    from preloop.services.subject_governance import set_subject_governance
+
+    account = crud_account.get(db, id=user.account_id)
+    assert account is not None
+    crud_account.update(
+        db,
+        db_obj=account,
+        obj_in={
+            "meta_data": set_subject_governance(
+                account.meta_data or {},
+                subject_type=subject_type,
+                subject_id=subject_id,
+                config=config,
+            )
+        },
+    )
 
 
 def _mark_responses_absent(model: Any) -> None:

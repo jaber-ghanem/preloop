@@ -221,50 +221,6 @@ follow_up = "T2.2"
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
 
-[pending."gf.gov.budget.account"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.budget.allowlist"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.budget.flow"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.budget.hosted_trial"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.budget.unpriced"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.budget.user_agent"]
-reason = "Budget preflight variants need budget policy fixtures."
-follow_up = "T4.2"
-
-[pending."gf.gov.context.preflight_denied"]
-reason = "Context window and truncation checks not yet recorded."
-follow_up = "T4.3"
-
-[pending."gf.gov.context.truncation_detected"]
-reason = "Context window and truncation checks not yet recorded."
-follow_up = "T4.3"
-
-[pending."gf.gov.context_optimize.dedupe"]
-reason = "Context window and truncation checks not yet recorded."
-follow_up = "T4.3"
-
-[pending."gf.gov.execution.ceiling_denied"]
-reason = "Per-execution ceilings and the failure breaker need flow execution fixtures."
-follow_up = "T4.3"
-
-[pending."gf.gov.execution.failure_breaker"]
-reason = "Per-execution ceilings and the failure breaker need flow execution fixtures."
-follow_up = "T4.3"
-
 [pending."gf.gov.hosted.guard_unmetered_refusal"]
 reason = "Hosted spend metering requires the proprietary billing plugin."
 follow_up = "T4.4"
@@ -280,18 +236,6 @@ follow_up = "T4.4"
 [pending."gf.gov.hosted.reserve_native"]
 reason = "Hosted spend metering requires the proprietary billing plugin."
 follow_up = "T4.4"
-
-[pending."gf.gov.kill_switch.ancestor"]
-reason = "Kill-switch paths need account halt fixtures."
-follow_up = "T4.3"
-
-[pending."gf.gov.kill_switch.anthropic"]
-reason = "Kill-switch paths need account halt fixtures."
-follow_up = "T4.3"
-
-[pending."gf.gov.kill_switch.openai"]
-reason = "Kill-switch paths need account halt fixtures."
-follow_up = "T4.3"
 
 [pending."gf.gov.notes.anthropic"]
 reason = "Operator note delivery needs agent_control_command fixtures."
@@ -324,42 +268,6 @@ follow_up = "T4.9"
 [pending."gf.gov.plugin_startup_failure"]
 reason = "Plugin extension boundary requires plugin fixtures."
 follow_up = "T4.9"
-
-[pending."gf.gov.policy.no_plugin_contract"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.notify"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.redaction"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.request_allow"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.request_approval"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.request_deny"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.response_deny"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.response_stream_buffer"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.policy.unavailable"]
-reason = "Content policy request/response hooks need policy rule fixtures."
-follow_up = "T4.4"
 
 [pending."gf.gov.rate_limit.headers_429"]
 reason = "Rate-limit telemetry capture not yet recorded."

@@ -1,0 +1,174 @@
+{
+  "id": "gf.gov.context.preflight_denied",
+  "matrix_rows": [
+    "G2",
+    "S1"
+  ],
+  "description": "Synthetic. The final outbound input (about 2k estimated tokens) exceeds the model's registered 1024-token window. The refusal is a terminal 400 `context_truncated_suspected`, recorded as a 400 usage row carrying the signal, and fails the execution. Nothing is dispatched.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "model_parameters": {
+      "context_window": 1024
+    },
+    "flow_execution": {
+      "status": "RUNNING",
+      "model": "golden/openai-chat"
+    },
+    "key": {
+      "flow_principal": true
+    },
+    "observe": [
+      "flow_execution",
+      "governance_meta"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. Review this change. "
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-error-class": "context_truncated_suspected",
+      "x-preloop-retry-terminal": "true"
+    },
+    "body": {
+      "error": {
+        "message": "The request exceeds the model server's registered context window of 1024 tokens and was not sent; the request needed about 2010 input tokens. Raise the server's context window or choose a model with a larger one. Set the actual server limit in model_parameters.context_window (docs/guide/model-context-limits.md).",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "context_truncated_suspected",
+        "origin": "gateway",
+        "category": "context_truncated_suspected"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 400,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": "context_truncated_suspected",
+        "runtime_principal_type": "flow_execution",
+        "runtime_principal_id": "<uuid:1>",
+        "runtime_principal_name": "Golden flow",
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": "<uuid:4>",
+        "flow_id": "<uuid:5>",
+        "flow_execution_id": "<uuid:1>",
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "context_truncated_suspected": {
+            "signal": "registered_context_window_exceeded",
+            "context_window": 1024,
+            "context_window_source": "model_row",
+            "estimated_input_tokens": 2010
+          },
+          "usage_warnings": [
+            "context_truncated_suspected"
+          ],
+          "budget": {
+            "flow_limit_usd": null,
+            "account_limit_usd": null,
+            "pricing_available": true,
+            "enforcement_reason": null,
+            "flow_soft_limit_usd": null,
+            "hard_limit_exceeded": false,
+            "soft_limit_exceeded": false,
+            "account_soft_limit_usd": null,
+            "flow_current_spend_usd": 0.0,
+            "flow_estimated_total_usd": null,
+            "account_current_spend_usd": 0.0,
+            "estimated_request_cost_usd": 0.0,
+            "account_estimated_total_usd": null,
+            "trial_hosted_model_limit_usd": null,
+            "trial_hosted_model_current_spend_usd": null,
+            "trial_hosted_model_estimated_total_usd": null
+          }
+        }
+      }
+    ],
+    "runtime_session": [
+      {
+        "session_source_type": "flow_execution",
+        "session_source_id": "<uuid:1>",
+        "session_reference": null,
+        "parent_session_id": null,
+        "root_session_id": null,
+        "runtime_principal_type": "flow_execution",
+        "runtime_principal_id": "<uuid:1>",
+        "runtime_principal_name": "Golden flow",
+        "alias": null,
+        "subagent_role": null,
+        "ended_at": null
+      }
+    ],
+    "flow_execution": {
+      "status": "FAILED",
+      "failure_category": "context_truncated_suspected",
+      "error_message": "The request exceeds the model server's registered context window of 1024 tokens and was not sent; the request needed about 2010 input tokens. Raise the server's context window or choose a model with a larger one. Set the actual server limit in model_parameters.context_window (docs/guide/model-context-limits.md).",
+      "context_truncated_suspected": {
+        "signal": "registered_context_window_exceeded",
+        "context_window": 1024,
+        "context_window_source": "model_row",
+        "estimated_input_tokens": 2010
+      },
+      "milestones": []
+    }
+  }
+}

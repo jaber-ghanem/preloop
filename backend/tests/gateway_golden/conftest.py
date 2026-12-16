@@ -89,6 +89,34 @@ def _reset_responses_capability_cache() -> Iterator[None]:
     reset_capability_cache()
 
 
+@pytest.fixture(autouse=True)
+def _reset_governance_state() -> Iterator[None]:
+    """Forget process-wide governance state on either side of a case.
+
+    The kill switch caches halted scopes for five seconds and account
+    governance for thirty, both keyed by account id; the H6 halt ancestry,
+    the sensitive-data rule cache and the unpriced-model alert cooldown are
+    module state too. A case seeds its own and must not see another's.
+    """
+    from preloop.plugins import account_hooks
+    from preloop.services import kill_switch, unpriced_model_alert
+    from preloop.services.account_governance_cache import (
+        clear_account_governance_cache,
+    )
+    from preloop.services.sensitive_data import storage
+
+    def reset() -> None:
+        kill_switch.invalidate_kill_switch_cache()
+        account_hooks.register_halt_ancestry(None)
+        clear_account_governance_cache()
+        storage.invalidate_cache()
+        unpriced_model_alert.reset_alert_state_for_tests()
+
+    reset()
+    yield
+    reset()
+
+
 @pytest.fixture(scope="session")
 def revision() -> str:
     """Return the source revision to stamp onto recordings."""

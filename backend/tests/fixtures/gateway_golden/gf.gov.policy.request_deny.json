@@ -1,0 +1,157 @@
+{
+  "id": "gf.gov.policy.request_deny",
+  "matrix_rows": [
+    "G4",
+    "S1"
+  ],
+  "description": "Synthetic. A PII rule denies a request that contains an email address: 403 `content_policy_denied` naming the rule, no dispatch. The usage row is a 403 with no `error_class`. The audit row and the policy hit are handed to background writers, captured here.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "account_meta": {
+      "model_io_rules": [
+        {
+          "detector_timeout_ms": 30000,
+          "id": "deny-email",
+          "target": "model.request",
+          "detectors": {
+            "pii": {
+              "types": [
+                "email"
+              ]
+            }
+          },
+          "conditions": [
+            {
+              "expression": "pii.found == true",
+              "action": "deny"
+            }
+          ]
+        }
+      ]
+    },
+    "observe": [
+      "policy_effects"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write to alice@example.com about the release."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Blocked by content policy (rule deny-email)",
+        "type": "permission_error",
+        "param": null,
+        "code": "content_policy_denied"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 403,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": null,
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": [],
+    "policy_effects": [
+      {
+        "kind": "audit",
+        "tool_name": "model.request",
+        "action": "deny",
+        "rule_description": "Rule matched: pii.found == true",
+        "condition_matched": "deny-email",
+        "extra_details": {
+          "rule_id": "deny-email",
+          "detector_summary": {
+            "pii.found": true,
+            "pii.types_found": [
+              "email"
+            ],
+            "pii.count": 1
+          },
+          "text_sha256": "cc44503f3b3290a090a3bc98b71263fbf3d402d4dc5e38152f183ae2b4a8af80"
+        }
+      },
+      {
+        "kind": "policy_hit",
+        "target": "model.request",
+        "rule_id": "deny-email",
+        "action": "deny",
+        "text_sha256": "cc44503f3b3290a090a3bc98b71263fbf3d402d4dc5e38152f183ae2b4a8af80",
+        "excerpt": "Write to alice@example.com about the release.",
+        "model_alias": "golden/openai-chat"
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@ the ~35 private ``_latest_usage``/``_usage_rows`` helpers in the suite.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ from preloop.models.crud import (
     crud_ai_model,
     crud_api_usage,
     crud_audit_log,
+    crud_flow_execution,
     crud_gateway_subject,
     crud_managed_agent_ai_model_binding,
     crud_runtime_session,
@@ -85,6 +86,10 @@ def runtime_session_rows(db: Session, account_id: UUID) -> list[Any]:
 #: serving provider) ask for it.
 USAGE_DETAIL_META_KEYS = ("usage_details", "upstream_provider")
 
+#: More ``ApiUsage.meta_data`` keys, for ``observe: governance_meta``: the
+#: truncation evidence, the warnings a row carries, and the budget decision.
+GOVERNANCE_META_KEYS = ("context_truncated_suspected", "usage_warnings", "budget")
+
 
 def project_api_usage(
     row: Any, extra_meta_keys: tuple[str, ...] = ()
@@ -105,6 +110,38 @@ def project_api_usage(
 def project_runtime_session(row: Any) -> dict[str, Any]:
     """Project one ``RuntimeSession`` row onto the session-identity contract."""
     return {name: getattr(row, name, None) for name in RUNTIME_SESSION_FIELDS}
+
+
+def project_flow_execution(db: Session, execution_id: str) -> dict[str, Any]:
+    """Project a flow execution onto the governance contract.
+
+    The ceilings, the failure breaker and the context checks all end an
+    execution; the status, the category and the milestone log are how the
+    operator finds out why.
+    """
+    from preloop.models.models import FlowExecutionLog
+
+    execution = crud_flow_execution.get(db, id=execution_id)
+    assert execution is not None
+    receipt = getattr(execution, "startup_receipt", None) or {}
+    milestones = (
+        db.query(FlowExecutionLog)
+        .filter(
+            FlowExecutionLog.execution_id == execution.id,
+            FlowExecutionLog.log_type == "milestone",
+        )
+        .all()
+    )
+    return {
+        "status": execution.status,
+        "failure_category": getattr(execution, "failure_category", None),
+        "error_message": getattr(execution, "error_message", None),
+        "context_truncated_suspected": receipt.get("context_truncated_suspected"),
+        "milestones": sorted(
+            (cast(dict[str, Any], m.metadata_) or {}).get("milestone") or m.message
+            for m in milestones
+        ),
+    }
 
 
 def project_ai_model(row: Any) -> dict[str, Any]:
@@ -208,15 +245,23 @@ def collect(
     db.flush()
     observe = observe or {}
     extra_meta_keys = USAGE_DETAIL_META_KEYS if observe.get("usage_details") else ()
+    if observe.get("governance_meta"):
+        extra_meta_keys = (*extra_meta_keys, *GOVERNANCE_META_KEYS)
+    seeded = set(observe.get("skip_usage_ids") or [])
     effects: dict[str, Any] = {
         "api_usage": [
             project_api_usage(r, extra_meta_keys)
             for r in api_usage_rows(db, account_id)
+            if str(r.id) not in seeded
         ],
         "runtime_session": [
             project_runtime_session(r) for r in runtime_session_rows(db, account_id)
         ],
     }
+    if observe.get("flow_execution"):
+        effects["flow_execution"] = project_flow_execution(db, observe["execution_id"])
+    if "policy_effects" in observe:
+        effects["policy_effects"] = list(observe["policy_effects"])
     if "recorded_payload" in observe:
         effects["recorded_payload"] = list(observe["recorded_payload"])
     if observe.get("ai_model"):

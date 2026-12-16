@@ -1,0 +1,85 @@
+{
+  "id": "gf.gov.execution.ceiling_denied",
+  "matrix_rows": [
+    "G2",
+    "S1"
+  ],
+  "description": "Synthetic. The flow allows 10 tokens in total and the execution has already used 50. The refusal is a terminal 429 `execution_budget_exceeded` (`retry-after: 3600`, `x-should-retry: false`), writes no usage row so it is not itself a turn, and fails the execution as `budget_exceeded`. The limit key is `max_usd`, not the matrix's `max_cost`.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "flow_execution": {
+      "status": "RUNNING",
+      "model": "golden/openai-chat",
+      "limits": {
+        "max_total_tokens": 10
+      }
+    },
+    "key": {
+      "flow_principal": true
+    },
+    "prior_usage": [
+      {
+        "total_tokens": 50
+      }
+    ],
+    "observe": [
+      "flow_execution"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "<seconds-until-period-reset>",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "error": {
+        "message": "Execution budget exceeded: execution token ceiling reached: 50 tokens used of 10 allowed (limit agent_config.limits.max_total_tokens=10)",
+        "type": "insufficient_quota",
+        "param": null,
+        "code": "insufficient_quota",
+        "preloop_code": "execution_budget_exceeded"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "flow_execution": {
+      "status": "FAILED",
+      "failure_category": "budget_exceeded",
+      "error_message": "Execution budget exceeded: execution token ceiling reached: 50 tokens used of 10 allowed (limit agent_config.limits.max_total_tokens=10)",
+      "context_truncated_suspected": null,
+      "milestones": []
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "id": "gf.gov.budget.allowlist",
+  "matrix_rows": [
+    "G3",
+    "S1"
+  ],
+  "description": "Synthetic. The API key's governance allows only another model: a 403 `model_not_allowed` without `x-should-retry`, recorded as a 403 usage row. Preflight denials, unlike the budget enforcer's, are recorded.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "key": {
+      "allowed_models": [
+        "golden/other-model"
+      ]
+    },
+    "observe": [
+      "governance_meta"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Model 'golden/openai-chat' is not in this agent's allowed models (golden/other-model). Edit the agent's governance in the Preloop console or pick an allowed model, then run `preloop agents refresh` to update the local model pins.",
+        "type": "permission_error",
+        "param": null,
+        "code": "model_not_allowed"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 403,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": null,
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "context_truncated_suspected": null,
+          "usage_warnings": null,
+          "budget": {
+            "flow_limit_usd": null,
+            "account_limit_usd": null,
+            "pricing_available": true,
+            "enforcement_reason": "subject_model_not_allowed",
+            "flow_soft_limit_usd": null,
+            "hard_limit_exceeded": true,
+            "soft_limit_exceeded": false,
+            "account_soft_limit_usd": null,
+            "flow_current_spend_usd": 0.0,
+            "flow_estimated_total_usd": null,
+            "account_current_spend_usd": 0.0,
+            "estimated_request_cost_usd": 0.0,
+            "account_estimated_total_usd": null,
+            "trial_hosted_model_limit_usd": null,
+            "trial_hosted_model_current_spend_usd": null,
+            "trial_hosted_model_estimated_total_usd": null
+          }
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

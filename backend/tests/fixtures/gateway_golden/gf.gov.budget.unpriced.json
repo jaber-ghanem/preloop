@@ -1,0 +1,185 @@
+{
+  "id": "gf.gov.budget.unpriced",
+  "matrix_rows": [
+    "G3",
+    "S1"
+  ],
+  "description": "Synthetic. A model with no known price under an account hard limit is never blocked by a limit it cannot be measured against. The request runs and the client is told through `X-Preloop-Warning` (OpenAI route only); the usage row records `pricing_available: false` and $0 spend, and an unpriced-model alert is written to the audit log.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "golden-unpriced-model",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "pricing": {}
+    },
+    "budget_policies": [
+      {
+        "subject": "account",
+        "period": "all_time",
+        "hard_limit_usd": 1.0
+      }
+    ],
+    "public_endpoint": true,
+    "observe": [
+      "governance_meta",
+      "audit_log"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "max_tokens": 10
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "golden-unpriced-model",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "max_tokens": 10
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-usage-id": "<uuid:1>",
+      "x-preloop-warning": "budget_pricing_unavailable: no known price for 'golden/openai-chat', so its budget hard limit could not be enforced. The request was allowed and counted as $0.00 spend. Configure model pricing or a per-account price override to restore enforcement."
+    },
+    "body": {
+      "id": "<id:1>",
+      "object": "chat.completion",
+      "created": "<ts>",
+      "model": "golden/openai-chat",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello there."
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": null,
+        "currency": null,
+        "cost_source": "unpriced",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "context_truncated_suspected": null,
+          "usage_warnings": null,
+          "budget": {
+            "flow_limit_usd": null,
+            "account_limit_usd": null,
+            "pricing_available": false,
+            "enforcement_reason": null,
+            "flow_soft_limit_usd": null,
+            "hard_limit_exceeded": false,
+            "soft_limit_exceeded": false,
+            "account_soft_limit_usd": null,
+            "flow_current_spend_usd": 0.0,
+            "flow_estimated_total_usd": null,
+            "account_current_spend_usd": 0.0,
+            "estimated_request_cost_usd": null,
+            "account_estimated_total_usd": null,
+            "trial_hosted_model_limit_usd": null,
+            "trial_hosted_model_current_spend_usd": null,
+            "trial_hosted_model_estimated_total_usd": null
+          }
+        }
+      }
+    ],
+    "runtime_session": [],
+    "audit_log": [
+      {
+        "action": "unpriced_model_alert",
+        "status": "success",
+        "error_type": null
+      },
+      {
+        "action": "model_gateway_request",
+        "status": "success",
+        "error_type": null
+      }
+    ]
+  }
+}

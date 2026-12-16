@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. A key pinned to a runtime session that has ended. Every key rejection collapses into the same OpenAI-shaped 401 'Invalid authentication credentials'; only the server log names the reason, so a port must not invent a more specific client message.",
-  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

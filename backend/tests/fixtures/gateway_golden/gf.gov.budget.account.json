@@ -1,0 +1,75 @@
+{
+  "id": "gf.gov.budget.account",
+  "matrix_rows": [
+    "G3",
+    "S1"
+  ],
+  "description": "Synthetic. An account hard limit of $0.01 with $0.01 already spent on a priced model. The refusal is a 429 `insufficient_quota` / `budget_limit_exceeded` with `x-should-retry: false`; `all_time` has no period end, so `retry-after` is the fixed 3600. This enforcer path writes no usage row.",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "budget_policies": [
+      {
+        "subject": "account",
+        "period": "all_time",
+        "hard_limit_usd": 0.01,
+        "spend_usd": 0.01
+      }
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "max_tokens": 10
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "<seconds-until-period-reset>",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "error": {
+        "message": "Model gateway budget exceeded: account all_time hard limit of $0.01 reached (current spend $0.01, projected $0.02)",
+        "type": "insufficient_quota",
+        "param": null,
+        "code": "insufficient_quota",
+        "preloop_code": "budget_limit_exceeded"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

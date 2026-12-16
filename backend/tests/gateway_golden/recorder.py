@@ -155,6 +155,29 @@ class SeedSpec:
             HTTPS listener and trusts its CA through ``SSL_CERT_FILE``.
         opencode_zen: ``loopback`` makes the upstream base the OpenCode Zen
             endpoint the gateway forwards client identity headers to.
+        halt: ``{"scopes": [...], "reason": str}``: the account's active
+            ``account_halt`` rows (matrix G1).
+        halt_ancestry: Scopes a registered H6 ``HaltAncestry`` reports as
+            halted for this account, with no halt row of its own.
+        budget_policies: ``BudgetPolicy`` rows, each ``{"subject":
+            "account" | "user" | "api_key", "period": ..., "hard_limit_usd":
+            float, "spend_usd": float}``; ``spend_usd`` seeds the matching
+            spend bucket.
+        prior_usage: Usage rows already written for the flow execution
+            (``status_code``, ``error_class``, ``total_tokens``,
+            ``fingerprint``). They are inputs, so the side-effect projection
+            leaves them out.
+        subscription: ``{"status": "trialing"}``: the account's subscription.
+        policy_unavailable: Make the content-policy rule load fail, as a
+            database timeout does.
+        hosted: Run as a hosted instance (``PRELOOP_HOSTED``) with no
+            plugin registered.
+        public_endpoint: Price the loopback upstream as a public provider
+            endpoint. A private or loopback ``api_endpoint`` counts as local
+            inference and is priced at $0, which would make every model
+            "priced"; the gateway must keep that rule (matrix S2).
+        account_meta: Keys merged into ``Account.meta_data``, such as
+            ``model_io_rules``.
         settings: ``preloop.config.settings`` overrides for the request.
         observe: Extra side-effect tables to project: ``ai_model``,
             ``model_binding``, ``gateway_subject``, ``audit_log``,
@@ -198,6 +221,15 @@ class SeedSpec:
     endpoint_cidrs: str | None = None
     upstream_tls: str | None = None
     opencode_zen: str | None = None
+    halt: dict[str, Any] | None = None
+    halt_ancestry: list[str] = field(default_factory=list)
+    budget_policies: list[dict[str, Any]] = field(default_factory=list)
+    prior_usage: list[dict[str, Any]] = field(default_factory=list)
+    subscription: dict[str, Any] | None = None
+    policy_unavailable: bool = False
+    hosted: bool = False
+    public_endpoint: bool = False
+    account_meta: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
 
@@ -252,6 +284,15 @@ _OPTIONAL_SEED_FIELDS = (
     "endpoint_cidrs",
     "upstream_tls",
     "opencode_zen",
+    "halt",
+    "halt_ancestry",
+    "budget_policies",
+    "prior_usage",
+    "subscription",
+    "policy_unavailable",
+    "hosted",
+    "public_endpoint",
+    "account_meta",
     "settings",
     "observe",
 )

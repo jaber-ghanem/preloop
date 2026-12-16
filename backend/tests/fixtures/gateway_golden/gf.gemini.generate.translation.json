@@ -5,7 +5,7 @@
     "R10"
   ],
   "description": "Synthetic. Native: a multi-turn history with a functionCall and its functionResponse becomes Responses `message`, `function_call` and `function_call_output` items in the `/responses` body. maxOutputTokens is sent as `max_output_tokens`, and stopSequences is dropped because the Responses API has no stop parameter.",
-  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

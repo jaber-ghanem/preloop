@@ -5,7 +5,7 @@
     "R8"
   ],
   "description": "Synthetic. The listing reuses the OpenAI one: a model the gateway has not enabled is left out, and a provider-prefixed alias (`google/gemini-pro-golden`) is listed under its public name `gemini-pro-golden`.",
-  "recorded_at_revision": "b040ae3c2d258dcf5280f490404351445f8a027c",
+  "recorded_at_revision": "7eab915a1e735a0390a1e2dae12202116a3b1c4c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

@@ -4981,6 +4981,82 @@ def test_bedrock_embedding_region_metadata_overrides_secret(
 
 
 @pytest.mark.parametrize(
+    "identifier,expected",
+    [
+        ("amazon.titan-embed-text-v2:0", "bedrock/amazon.titan-embed-text-v2:0"),
+        ("cohere.embed-english-v3", "bedrock/cohere.embed-english-v3"),
+        ("bedrock/converse/cohere.embed-english-v3", "bedrock/cohere.embed-english-v3"),
+        (
+            "bedrock/invoke/amazon.titan-embed-text-v2:0",
+            "bedrock/amazon.titan-embed-text-v2:0",
+        ),
+    ],
+)
+def test_bedrock_embedding_model_has_no_chat_route(
+    identifier: str, expected: str
+) -> None:
+    """Embeddings never carry the chat Converse/Invoke route segment."""
+    auth_context = ModelGatewayAuthContext(
+        token="token", user=SimpleNamespace(id="user-1", account_id="account-1")
+    )
+    service = OpenAIGatewayService(
+        MagicMock(), auth_context, upstream_backend=MagicMock()
+    )
+    ai_model = SimpleNamespace(
+        provider_name="bedrock",
+        model_identifier=identifier,
+        api_endpoint=None,
+        meta_data={"provider_runtime": {"region": "us-east-1"}},
+    )
+    with patch("preloop.services.openai_gateway.get_secret_service") as secret_service:
+        secret_service.return_value.resolve_ai_model_credentials.return_value = (
+            SimpleNamespace(
+                credential_type="api_key",
+                value=json.dumps({"aws_bearer_token_bedrock": "synthetic-key"}),
+            )
+        )
+        kwargs = service._build_embedding_kwargs(ai_model, payload={"input": "hello"})
+    assert kwargs["model"] == expected
+
+
+def test_real_litellm_bedrock_titan_embedding_reaches_invoke() -> None:
+    """The routed Titan embedding reaches Bedrock's /invoke with its body."""
+    import httpx
+    from litellm.llms.custom_httpx.http_handler import HTTPHandler
+    from preloop.services.litellm_routing import to_litellm_embedding_model
+    from preloop.services.openai_gateway import LiteLLMModelGatewayBackend
+
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(
+            200, json={"embedding": [0.1, 0.2], "inputTextTokenCount": 1}
+        )
+
+    model = to_litellm_embedding_model(
+        SimpleNamespace(
+            provider_name="bedrock",
+            model_identifier="amazon.titan-embed-text-v2:0",
+            api_endpoint=None,
+        )
+    )
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
+        response = LiteLLMModelGatewayBackend().embedding(
+            model=model,
+            input=["hello"],
+            api_key="synthetic-key",
+            aws_region_name="us-east-1",
+            client=HTTPHandler(client=http_client),
+        )
+    assert len(response.data) == 1
+    assert len(requests) == 1
+    assert requests[0].url.path == "/model/amazon.titan-embed-text-v2:0/invoke"
+    assert json.loads(requests[0].content) == {"inputText": "hello"}
+    assert requests[0].headers["Authorization"] == "Bearer synthetic-key"
+
+
+@pytest.mark.parametrize(
     "provider_name,stream,payload,expected",
     [
         ("openai-compatible", False, {}, {"temperature": 0, "top_p": 0.8}),

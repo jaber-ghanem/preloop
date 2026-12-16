@@ -232,6 +232,7 @@ from preloop.services.litellm_routing import (
     model_api_base,
     preloop_client_headers,
     strip_claude_context_window_suffix,
+    to_litellm_embedding_model,
     to_litellm_model,
 )
 from preloop.schemas.openrouter import validate_provider_preferences
@@ -9817,7 +9818,7 @@ class OpenAIGatewayService:
         )
 
         kwargs: Dict[str, Any] = {
-            "model": self._to_litellm_model(ai_model),
+            "model": to_litellm_embedding_model(ai_model),
             "input": payload.get("input"),
             "timeout": 600,
         }

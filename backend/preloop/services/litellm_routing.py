@@ -336,6 +336,26 @@ def bedrock_litellm_model(identifier: str) -> str:
     return f"bedrock/{route}/{ident}"
 
 
+def to_litellm_embedding_model(ai_model: AIModel) -> str:
+    """Build the litellm model string for an embedding call.
+
+    Bedrock chat goes through the Converse route (``bedrock/converse/<id>``),
+    but Bedrock embeddings have no Converse or Invoke variant: LiteLLM's
+    embedding handler maps ``bedrock/<id>`` to the model's ``/invoke`` call
+    and, given a ``converse/`` segment, either refuses the request (Titan:
+    "Unable to map Bedrock request to provider") or posts to a mangled model
+    path (Cohere). Every other provider uses the chat model string.
+    """
+    provider = (ai_model.provider_name or "openai").strip().lower()
+    if provider not in BEDROCK_PROVIDERS:
+        return to_litellm_model(ai_model)
+    model = bedrock_litellm_model(ai_model.model_identifier or "")
+    for route in ("bedrock/converse/", "bedrock/invoke/"):
+        if model.startswith(route):
+            return "bedrock/" + model[len(route) :]
+    return model
+
+
 def to_litellm_model(ai_model: AIModel) -> str:
     """Build the litellm model string for an AI model row."""
     provider = (ai_model.provider_name or "openai").strip().lower()

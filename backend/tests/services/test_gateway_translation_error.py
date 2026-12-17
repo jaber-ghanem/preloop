@@ -237,3 +237,51 @@ def test_translation_error_scrubs_secrets_from_the_client_body() -> None:
     assert secret not in detail
     assert "sk-[REDACTED]" in body
     assert "unhashable type: 'dict'" in body
+
+
+def _real_completion_error(side_effect: Exception) -> Exception:
+    """Raise ``side_effect`` from param mapping inside a real litellm call.
+
+    litellm catches it and re-raises its own ``APIConnectionError`` before
+    the gateway sees anything; the unit tests above call the mapping
+    directly and so never met that wrapper.
+    """
+    import litellm
+
+    with patch("litellm.main.get_optional_params", side_effect=side_effect):
+        try:
+            litellm.completion(
+                model="openai/gpt-4o-mini",
+                messages=[{"role": "user", "content": "Hello"}],
+                api_key="sk-synthetic",
+                api_base="http://127.0.0.1:9",
+                max_retries=0,
+            )
+        except Exception as exc:  # noqa: BLE001 - the wrapped error is the point
+            return exc
+    raise AssertionError("litellm.completion did not fail")
+
+
+def test_translation_crash_wrapped_by_litellm_is_still_a_translation_error() -> None:
+    """The prod shape: a mapping TypeError surfaces as APIConnectionError."""
+    import litellm
+
+    wrapped = _real_completion_error(TypeError("unhashable type: 'dict'"))
+    assert isinstance(wrapped, litellm.APIConnectionError)
+    assert is_gateway_translation_error(wrapped)
+
+
+def test_litellm_wrapper_with_an_upstream_cause_is_not_a_translation_error() -> None:
+    """Unwrapping looks at the cause, so a real connection failure stays one."""
+    import httpx
+
+    wrapped = _real_completion_error(httpx.ConnectError("connection refused"))
+    assert not is_gateway_translation_error(wrapped)
+
+
+def test_wrapped_translation_crash_is_never_retried() -> None:
+    """A deterministic local crash fails the same way on every attempt."""
+    from preloop.services.upstream_errors import is_retryable_upstream_failure
+
+    wrapped = _real_completion_error(TypeError("unhashable type: 'dict'"))
+    assert not is_retryable_upstream_failure(wrapped)

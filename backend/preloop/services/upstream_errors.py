@@ -89,12 +89,35 @@ def is_gateway_translation_error(exc: BaseException) -> bool:
     (``get_optional_params`` and the other names in
     ``_PARAM_MAPPING_FRAMES``) is on the traceback.
 
+    LiteLLM re-raises a failure inside ``litellm.completion`` (parameter
+    mapping included) as its own ``APIConnectionError``, keeping the
+    original only as ``__cause__`` or ``__context__``. That wrapper is
+    looked through once, so the crash this function exists for is still
+    recognised when it reaches the gateway the way it does in production.
+
     Args:
         exc: The exception raised by the upstream call.
 
     Returns:
         True when the failure happened in request translation.
     """
+    if _is_litellm_connection_wrapper(exc):
+        wrapped = exc.__cause__ or exc.__context__
+        return wrapped is not None and _is_local_translation_error(wrapped)
+    return _is_local_translation_error(exc)
+
+
+def _is_litellm_connection_wrapper(exc: BaseException) -> bool:
+    """Whether ``exc`` is litellm's catch-all ``APIConnectionError``."""
+    return any(
+        cls.__name__ == "APIConnectionError"
+        and cls.__module__.split(".", 1)[0] == "litellm"
+        for cls in type(exc).__mro__
+    )
+
+
+def _is_local_translation_error(exc: BaseException) -> bool:
+    """The unwrapped rule; see ``is_gateway_translation_error``."""
     if not isinstance(exc, (TypeError, ValueError)):
         return False
     if any(
@@ -618,6 +641,11 @@ def is_retryable_upstream_failure(exc: Exception) -> bool:
     Returns:
         True when another bounded attempt could plausibly succeed.
     """
+    if is_gateway_translation_error(exc):
+        # Our own translation broke before the provider saw anything; it
+        # fails the same way on every attempt.
+        return False
+
     text = _exception_text(exc)
     if _contains(text, _NON_RETRYABLE_MARKERS):
         return False

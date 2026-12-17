@@ -13,6 +13,7 @@ from preloop.models.crud import (
     crud_session_search_document,
 )
 from preloop.models.models.session_search_document import (
+    REDACTION_STATE_CLEAR,
     REDACTION_STATE_METADATA_ONLY,
     REDACTION_STATE_REDACTED,
     SOURCE_KIND_BROWSER_STEP,
@@ -172,6 +173,48 @@ def test_gateway_payload_with_a_credential_is_stored_redacted(db_session, test_u
     assert stored[0].model_alias == "openai/gpt-5"
     assert stored[0].provider_name == "openai"
     assert stored[0].status == "200"
+
+
+def test_gateway_prompt_credential_is_stored_redacted(db_session, test_user):
+    """A token pasted into a prompt never lands in the session corpus."""
+    session = _session(db_session, test_user.account_id)
+    usage = _gateway_usage(db_session, test_user, session)
+
+    with patch.object(settings, "model_gateway_capture_content", True):
+        stored = index_gateway_interaction(
+            db_session,
+            usage=usage,
+            request_payload={"input": "clone with ghp_NotARealToken0000000 please"},
+            response_payload={"output_text": "cloned"},
+        )
+
+    content = "\n".join(chunk.content for chunk in stored)
+    assert "ghp_NotARealToken0000000" not in content
+    assert "request.input: clone with ghp_[redacted] please" in content
+    assert stored[0].redaction_state == REDACTION_STATE_REDACTED
+
+
+def test_clean_gateway_interaction_is_stored_clear(db_session, test_user):
+    """Usage counts are not secrets, so a clean call is not marked redacted."""
+    session = _session(db_session, test_user.account_id)
+    usage = _gateway_usage(db_session, test_user, session)
+
+    with patch.object(settings, "model_gateway_capture_content", True):
+        stored = index_gateway_interaction(
+            db_session,
+            usage=usage,
+            request_payload={"input": "summarise the release", "max_tokens": 64},
+            response_payload={
+                "output_text": "release summarised",
+                "usage": {"input_tokens": 11, "output_tokens": 9},
+            },
+        )
+
+    content = "\n".join(chunk.content for chunk in stored)
+    assert "response.usage.input_tokens: 11" in content
+    assert "request.max_tokens: 64" in content
+    assert "[redacted]" not in content
+    assert stored[0].redaction_state == REDACTION_STATE_CLEAR
 
 
 def test_free_text_credential_is_stored_redacted(db_session, test_user):

@@ -69,6 +69,64 @@ def test_build_searchable_text_normalizes_and_redacts_gateway_payloads():
     assert "abc123" not in text
 
 
+def _chat_usage() -> ApiUsage:
+    return ApiUsage(
+        endpoint="/openai/v1/chat/completions",
+        method="POST",
+        status_code=200,
+        duration=0.1,
+        provider_name="openai",
+        model_alias="openai/gpt-5",
+        meta_data={"endpoint_kind": "chat_completions"},
+    )
+
+
+def test_credentials_inside_prompt_text_are_redacted():
+    """Key names are not the only place a credential turns up.
+
+    A token pasted into a prompt is free text under an innocent key, and the
+    session search corpus is written from this same text, so it is masked
+    here like every other session-search source masks free text.
+    """
+    text = GatewayUsageSearchService().build_searchable_text(
+        usage=_chat_usage(),
+        request_payload={
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Use ghp_NotARealToken0000000 to clone the repo.",
+                },
+                {"role": "user", "content": "and set api_key=not-a-real-key too"},
+            ]
+        },
+        response_payload={"choices": [{"message": {"content": "Cloned."}}]},
+    )
+
+    assert "ghp_NotARealToken0000000" not in text
+    assert "not-a-real-key" not in text
+    assert "request.messages.0.content: Use ghp_[redacted] to clone the repo." in text
+    assert "request.messages.1.content: and set api_key: [redacted] too" in text
+    assert "response.choices.0.message.content: Cloned." in text
+
+
+def test_token_counts_are_not_mistaken_for_tokens():
+    """``*_tokens`` keys are counts, not credentials; ``*_token`` keys are."""
+    text = GatewayUsageSearchService().build_searchable_text(
+        usage=_chat_usage(),
+        request_payload={"max_tokens": 64, "session_token": "abc123"},
+        response_payload={
+            "usage": {"prompt_tokens": 11, "completion_tokens": 9, "total_tokens": 20}
+        },
+    )
+
+    assert "request.max_tokens: 64" in text
+    assert "response.usage.prompt_tokens: 11" in text
+    assert "response.usage.completion_tokens: 9" in text
+    assert "response.usage.total_tokens: 20" in text
+    assert "request.session_token: [redacted]" in text
+    assert "abc123" not in text
+
+
 def test_newest_first_keeps_the_latest_turn_and_reply_under_the_ceiling():
     """A long history fills the ceiling with its oldest turns only in request order.
 

@@ -15,10 +15,72 @@ from preloop.models.models.gateway_usage_search_document import (
     GatewayUsageSearchDocument,
 )
 from preloop.utils.request_fingerprint import public_request_fingerprint
+from preloop.utils.secret_scrubbing import REDACTED as SCRUB_PLACEHOLDER
+from preloop.utils.secret_scrubbing import scrub_secrets
 
 # Runs of non-whitespace, scanned lazily so a large value is never split
 # into every word it contains.
 _WHITESPACE_RUN = re.compile(r"\S+")
+
+#: Mask applied to a credential found by key or in free text.
+REDACTED_VALUE = "[redacted]"
+
+#: Labelled credential pairs in free text (``api_key: value``,
+#: ``secret=value``). See :func:`redact_free_text` for the bounds.
+_CREDENTIAL_PATTERN = re.compile(
+    r"(?i)\b([\w.-]{0,64}(?:api[_-]?key|authorization|secret|token|password)"
+    r"[\w.-]{0,64})\s*[:=]\s*"
+    r"(\"[^\"]{0,4096}+[^\"]*\"|'[^']{0,4096}+[^']*'|\S{1,4096}\S*)"
+)
+#: PEM private-key blocks pasted into prompts, transcripts, notes or tools.
+_PEM_PRIVATE_KEY_PATTERN = re.compile(
+    r"-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY-----"
+    r"(?:[A-Za-z0-9+/=\s]{1,16384})"
+    r"-----END [A-Z0-9 ]{0,64}PRIVATE KEY-----"
+)
+
+
+def redact_free_text(text: str) -> tuple[str, bool]:
+    """Mask credential-looking values in free text.
+
+    Returns the text and whether anything was masked. Every session-search
+    source runs its text through this: gateway payload values here, before
+    they are labelled (a label such as ``usage.total_tokens`` would read as a
+    labelled credential), and transcript messages, tool summaries and
+    operator notes in ``session_search_index.redact_text``.
+
+    Labelled pairs (``api_key: value`` / ``secret=value``) are masked first.
+    The value alternatives consume the rest of a matching run
+    (``\\S{1,4096}\\S*``, and the quoted forms
+    ``"[^"]{0,4096}+[^"]*"`` / ``'[^']{0,4096}+[^']*'``) so a value
+    longer than 4096 characters is fully masked, not truncated. The
+    bounded quoted parts are possessive so an unclosed quote cannot
+    re-scan the run once per split point. Nothing follows those
+    alternatives in the pattern, so per-start cost stays bounded by
+    the first quantifier.
+
+    A labelled key whose prefix before the keyword exceeds 64 characters
+    does not match: there is no word boundary before the keyword inside a
+    longer ``[\\w.-]`` run, so a 70-character prefix plus ``api_key=...``
+    is not labelled-redacted. Provider-shaped values in that leftover are
+    still scrubbed by :func:`scrub_secrets`.
+
+    Known provider key prefixes, URL userinfo, query-parameter secrets and
+    auth headers are masked next via :func:`scrub_secrets`. PEM private key
+    blocks are masked last. Generic high-entropy blobs with no known prefix
+    stay unmasked; that remaining gap is accepted until a broader scanner
+    lands with the retention/legal-hold work.
+    """
+    if not text:
+        return "", False
+    redacted, _labelled_count = _CREDENTIAL_PATTERN.subn(
+        lambda match: f"{match.group(1)}: {REDACTED_VALUE}", text
+    )
+    shaped = scrub_secrets(redacted) or ""
+    if SCRUB_PLACEHOLDER != REDACTED_VALUE:
+        shaped = shaped.replace(SCRUB_PLACEHOLDER, REDACTED_VALUE)
+    pem, _pem_count = _PEM_PRIVATE_KEY_PATTERN.subn(REDACTED_VALUE, shaped)
+    return pem, pem != text
 
 
 class _LineBuffer:
@@ -81,7 +143,7 @@ class GatewayUsageSearchService:
     MAX_VALUE_CHARS = 2000
     MAX_LINE_COUNT = 256
     MAX_TEXT_CHARS = 16000
-    REDACTED_VALUE = "[redacted]"
+    REDACTED_VALUE = REDACTED_VALUE
     #: Request lists that hold a conversation, oldest turn first, in the chat
     #: completions, Responses and Gemini shapes.
     _CONVERSATION_PREFIXES = frozenset(
@@ -452,7 +514,11 @@ class GatewayUsageSearchService:
         normalized = cls._normalize_scalar(value)
         if not normalized:
             return
-        lines.append(f"{key}: {normalized}")
+        # Key names catch credential fields; a credential pasted into a
+        # prompt or a tool result sits under an innocent key, so the value
+        # itself is masked too. Before labelling: the label is not free text.
+        masked, _ = redact_free_text(normalized)
+        lines.append(f"{key}: {masked}")
 
     @classmethod
     def _normalize_scalar(cls, value: Any) -> str:
@@ -502,4 +568,8 @@ class GatewayUsageSearchService:
     @staticmethod
     def _is_secret_key(key: str) -> bool:
         lowered = key.lower()
-        return any(token in lowered for token in ("api_key", "authorization", "token"))
+        if "api_key" in lowered or "authorization" in lowered:
+            return True
+        # ``*_token`` names a credential; ``*_tokens`` (``max_tokens``,
+        # ``prompt_tokens``) is a count, as the activity sanitiser also holds.
+        return "token" in lowered and "tokens" not in lowered

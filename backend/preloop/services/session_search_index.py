@@ -17,7 +17,6 @@ writes nothing.
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -44,10 +43,11 @@ from preloop.models.models.session_search_document import (
     SessionSearchDocument,
 )
 from preloop.services import artifact_text
-from preloop.services.gateway_usage_search import GatewayUsageSearchService
+from preloop.services.gateway_usage_search import (
+    GatewayUsageSearchService,
+    redact_free_text,
+)
 from preloop.services.model_content_detectors import PII_EMAIL_RE
-from preloop.utils.secret_scrubbing import REDACTED as SCRUB_PLACEHOLDER
-from preloop.utils.secret_scrubbing import scrub_secrets
 
 logger = logging.getLogger(__name__)
 
@@ -67,18 +67,6 @@ MAX_CHUNKS_PER_SOURCE = 64
 ARTIFACT_MAX_CHUNKS = 1200
 #: Mask applied to a credential-looking value found in free text.
 REDACTED_VALUE = GatewayUsageSearchService.REDACTED_VALUE
-
-_CREDENTIAL_PATTERN = re.compile(
-    r"(?i)\b([\w.-]{0,64}(?:api[_-]?key|authorization|secret|token|password)"
-    r"[\w.-]{0,64})\s*[:=]\s*"
-    r"(\"[^\"]{0,4096}+[^\"]*\"|'[^']{0,4096}+[^']*'|\S{1,4096}\S*)"
-)
-#: PEM private-key blocks pasted into transcript, notes, or tool summaries.
-_PEM_PRIVATE_KEY_PATTERN = re.compile(
-    r"-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY-----"
-    r"(?:[A-Za-z0-9+/=\s]{1,16384})"
-    r"-----END [A-Z0-9 ]{0,64}PRIVATE KEY-----"
-)
 
 
 @dataclass(frozen=True)
@@ -156,44 +144,14 @@ def chunk_spans(
 def redact_text(text: str) -> tuple[str, bool]:
     """Mask credential-looking values in free text.
 
-    Returns the text and whether anything was masked. Gateway payloads are
-    sanitised by :class:`GatewayUsageSearchService` before they get here and
-    are not touched again; this covers the free text sources (transcript
-    messages, tool call summaries, operator notes) that never pass through a
-    payload sanitiser.
-
-    Labelled pairs (``api_key: value`` / ``secret=value``) are masked first.
-    The value alternatives consume the rest of a matching run
-    (``\\S{1,4096}\\S*``, and the quoted forms
-    ``"[^"]{0,4096}+[^"]*"`` / ``'[^']{0,4096}+[^']*'``) so a value
-    longer than 4096 characters is fully masked, not truncated. The
-    bounded quoted parts are possessive so an unclosed quote cannot
-    re-scan the run once per split point. Nothing follows those
-    alternatives in the pattern, so per-start cost stays bounded by
-    the first quantifier.
-
-    A labelled key whose prefix before the keyword exceeds 64 characters
-    does not match: there is no word boundary before the keyword inside a
-    longer ``[\\w.-]`` run, so a 70-character prefix plus ``api_key=...``
-    is not labelled-redacted. Provider-shaped values in that leftover are
-    still scrubbed by :func:`scrub_secrets`.
-
-    Known provider key prefixes, URL userinfo, query-parameter secrets and
-    auth headers are masked next via :func:`scrub_secrets`. PEM private key
-    blocks are masked last. Generic high-entropy blobs with no known prefix
-    stay unmasked; that remaining gap is accepted until a broader scanner
-    lands with the retention/legal-hold work.
+    Returns the text and whether anything was masked. This covers the free
+    text sources (transcript messages, tool call summaries, operator notes);
+    gateway payload values are masked the same way while
+    :class:`GatewayUsageSearchService` flattens them. See
+    :func:`preloop.services.gateway_usage_search.redact_free_text` for what
+    is masked and the bounds that keep it linear.
     """
-    if not text:
-        return "", False
-    redacted, _labelled_count = _CREDENTIAL_PATTERN.subn(
-        lambda match: f"{match.group(1)}: {REDACTED_VALUE}", text
-    )
-    shaped = scrub_secrets(redacted) or ""
-    if SCRUB_PLACEHOLDER != REDACTED_VALUE:
-        shaped = shaped.replace(SCRUB_PLACEHOLDER, REDACTED_VALUE)
-    pem, _pem_count = _PEM_PRIVATE_KEY_PATTERN.subn(REDACTED_VALUE, shaped)
-    return pem, pem != text
+    return redact_free_text(text)
 
 
 def _resolve_redaction_state(*, captured: bool, redacted: bool) -> str:

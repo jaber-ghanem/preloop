@@ -3,8 +3,8 @@
   "matrix_rows": [
     "S11"
   ],
-  "description": "Synthetic. The first call of a session triggers the gateway's own summary call: a second, priced row tagged purpose session_summary that counts against budgets.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "description": "Synthetic. The first call of a session triggers the gateway's own summary call: a second, priced row tagged purpose session_summary, rolled into the budget buckets with the request ($0.04 together).",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",
@@ -19,9 +19,16 @@
         "output_price_per_1k": 1
       }
     },
+    "budget_policies": [
+      {
+        "subject": "account",
+        "hard_limit_usd": 10
+      }
+    ],
     "public_endpoint": true,
     "observe": [
-      "accounting_meta"
+      "accounting_meta",
+      "budget_spend"
     ]
   },
   "client_request": {
@@ -252,6 +259,260 @@
         "alias": null,
         "subagent_role": null,
         "ended_at": null
+      }
+    ],
+    "budget_spend": [
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "",
+        "period": "yearly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "account",
+        "subject_id": null,
+        "model_alias": "golden/openai-chat",
+        "period": "yearly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "",
+        "period": "yearly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "api_key",
+        "subject_id": "<uuid:4>",
+        "model_alias": "golden/openai-chat",
+        "period": "yearly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "",
+        "period": "yearly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "all_time",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "daily",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "hourly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "monthly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "weekly",
+        "spend_usd": 0.04
+      },
+      {
+        "subject_type": "user",
+        "subject_id": "<uuid:5>",
+        "model_alias": "golden/openai-chat",
+        "period": "yearly",
+        "spend_usd": 0.04
       }
     ]
   }

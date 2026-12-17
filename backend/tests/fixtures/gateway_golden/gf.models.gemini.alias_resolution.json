@@ -5,7 +5,7 @@
     "R10"
   ],
   "description": "Synthetic. generateContent on the public name `gemini-pro-golden`: no alias matches exactly, one alias has that public name, so the call routes to `google/gemini-pro-golden` (the upstream sees its identifier, `gpt-4o`).",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

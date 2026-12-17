@@ -5,7 +5,7 @@
     "P7"
   ],
   "description": "Synthetic. DeepSeek `reasoning_content` deltas are withheld and emitted as one encrypted reasoning output item.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/deepseek",
@@ -230,7 +230,6 @@
                 "reasoning_tokens": 6,
                 "text_tokens": 3
               },
-              "cost": 7.05e-06,
               "input_tokens_details": {
                 "cached_tokens": 0
               }

@@ -204,7 +204,8 @@ ACCOUNTING_CASES: list[FixtureCase] = [
         matrix_rows=["S1"],
         description=(
             "Synthetic. The upstream refuses the request (400): the row "
-            "records the status and error class, no tokens and no cost."
+            "records the status with no error class (as every upstream 400 "
+            "does), no tokens and no cost."
         ),
         seed=SeedSpec(**_PRICED_SEED, observe=["accounting_meta"]),
         request=_chat(),
@@ -214,8 +215,11 @@ ACCOUNTING_CASES: list[FixtureCase] = [
         id="gf.side.api_usage.stream_deferred",
         matrix_rows=["S1"],
         description=(
-            "Synthetic. A streamed chat writes its one usage row after the "
-            "body has flushed, with the totals the final chunk reported."
+            "Synthetic. A streamed chat writes one usage row, priced, with "
+            "the totals the final chunk reported. LiteLLM rebuilds that usage "
+            "and writes its own catalog estimate into usage.cost; the "
+            "gateway takes that out, so usage_details holds no cost the "
+            "upstream did not report."
         ),
         seed=SeedSpec(**_PRICED_SEED, observe=["accounting_meta"]),
         request=_chat(stream=True),
@@ -355,9 +359,14 @@ ACCOUNTING_CASES: list[FixtureCase] = [
         description=(
             "Synthetic. The first call of a session triggers the gateway's "
             "own summary call: a second, priced row tagged purpose "
-            "session_summary that counts against budgets."
+            "session_summary, rolled into the budget buckets with the "
+            "request ($0.04 together)."
         ),
-        seed=SeedSpec(**_PRICED_SEED, observe=["accounting_meta"]),
+        seed=SeedSpec(
+            **_PRICED_SEED,
+            budget_policies=[{"subject": "account", "hard_limit_usd": 10}],
+            observe=["accounting_meta", "budget_spend"],
+        ),
         request=_chat(session="golden-summary-session"),
         script=_upstream(_CHAT_REPLY),
     ),

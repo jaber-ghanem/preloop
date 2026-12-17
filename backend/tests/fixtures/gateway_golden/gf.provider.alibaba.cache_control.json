@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. Explicit Model Studio caching: an ephemeral cache_control marker on a system text block survives to the wire, and the usage row's details record the explicit cache mode and the cached prompt tokens.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/qwen",

@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. A key naming a managed agent that does not exist. Every key rejection collapses into the same OpenAI-shaped 401 'Invalid authentication credentials'; only the server log names the reason, so a port must not invent a more specific client message.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -6,7 +6,7 @@
     "S11"
   ],
   "description": "Synthetic. Streaming chat completion with stream_options.include_usage, so the usage chunk reaches the client.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

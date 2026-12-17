@@ -5,7 +5,7 @@
     "R9"
   ],
   "description": "Synthetic. A provider-prefixed path resolves: the prefix is stripped before matching, and the descriptor names the public name.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

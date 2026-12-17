@@ -295,7 +295,7 @@ recording, and the backlog only moves one way. The deferrals group as:
 | T4.4 | 13 | Hosted spend metering (billing plugin), tool stripping, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 28 | See `pending.toml` |
+| others | 24 | See `pending.toml` |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and

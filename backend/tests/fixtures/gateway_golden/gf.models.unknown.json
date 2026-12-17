@@ -5,7 +5,7 @@
     "R14"
   ],
   "description": "Synthetic. An alias no row matches is a 404 'Requested model not found' with no error code. The matrix prose says model_not_authorized semantics; the code answers 404, and this records the code.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

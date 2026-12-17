@@ -5,7 +5,7 @@
     "B10"
   ],
   "description": "Synthetic. Two inputs with `dimensions`, `encoding_format` and `user`: all three reach the upstream, both vectors come back in full, and the response carries `X-Preloop-Usage-Id`.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-embed",

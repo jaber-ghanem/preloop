@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The flow allows 10 tokens in total and the execution has already used 50. The refusal is a terminal 429 `execution_budget_exceeded` (`retry-after: 3600`, `x-should-retry: false`), writes no usage row so it is not itself a turn, and fails the execution as `budget_exceeded`. The limit key is `max_usd`, not the matrix's `max_cost`.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

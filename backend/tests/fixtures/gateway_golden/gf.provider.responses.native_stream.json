@@ -5,7 +5,7 @@
     "B5"
   ],
   "description": "Synthetic. `openai-compatible` native stream: `stream: true` forwarded, frames relayed after the first-read prefetch.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/compat",

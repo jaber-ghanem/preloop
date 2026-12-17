@@ -6,7 +6,7 @@
     "S1"
   ],
   "description": "Synthetic. An upstream 400 on generateContent. The error comes back in the OpenAI envelope, not Gemini's: only budget, 403 and 429 denials are converted on the Gemini routes. A failure usage row is written.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The request is about 9k estimated tokens but the upstream reports 100 prompt tokens, so the context was cut. The client still gets its 200; the usage row carries `context_truncated_suspected`, and the execution is failed with the evidence in its startup receipt. The session summary the gateway then requests for this execution is refused by the failed execution and recorded as a second, 400 row.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

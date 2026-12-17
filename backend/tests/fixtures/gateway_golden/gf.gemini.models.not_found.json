@@ -4,7 +4,7 @@
     "R9"
   ],
   "description": "Synthetic. An unknown model is a Gemini-shaped 404 NOT_FOUND. Unlike the auth errors it carries no ErrorInfo details, because the shared resolver raises it without an origin.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

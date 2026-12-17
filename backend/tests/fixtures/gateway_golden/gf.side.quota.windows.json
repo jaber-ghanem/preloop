@@ -4,7 +4,7 @@
     "S9"
   ],
   "description": "Synthetic. A Claude seat's response reports its windows: the reading is keyed by the seat's organization and account, not by a stored credential.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-sonnet-4-5",

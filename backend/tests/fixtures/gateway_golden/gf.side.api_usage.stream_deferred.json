@@ -3,8 +3,8 @@
   "matrix_rows": [
     "S1"
   ],
-  "description": "Synthetic. A streamed chat writes its one usage row after the body has flushed, with the totals the final chunk reported.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "description": "Synthetic. A streamed chat writes one usage row, priced, with the totals the final chunk reported. LiteLLM rebuilds that usage and writes its own catalog estimate into usage.cost; the gateway takes that out, so usage_details holds no cost the upstream did not report.",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",
@@ -182,7 +182,6 @@
           "subscription_use": null,
           "usage_warnings": null,
           "usage_details": {
-            "cost": 7.05e-06,
             "total_tokens": 20,
             "prompt_tokens": 11,
             "completion_tokens": 9,

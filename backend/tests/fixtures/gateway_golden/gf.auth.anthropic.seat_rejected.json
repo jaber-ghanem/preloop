@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. The profile names a different Claude organization: 401, nothing forwarded, no subject, and the refusal is audited (no usage row exists to carry it).",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-sonnet-4-5",

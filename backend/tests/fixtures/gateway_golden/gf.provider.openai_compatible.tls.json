@@ -4,7 +4,7 @@
     "P2"
   ],
   "description": "Synthetic. A custom upstream served over HTTPS with a private CA, trusted through SSL_CERT_FILE: the gateway passes the bundle to the adapter and the call succeeds. Without the bundle the same call fails certificate verification (unit-tested in test_tls_verify.py and test_openai_gateway_drop_params.py).",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/local",

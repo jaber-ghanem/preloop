@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A model with no known price under an account hard limit is never blocked by a limit it cannot be measured against. The request runs and the client is told through `X-Preloop-Warning` (OpenAI route only); the usage row records `pricing_available: false` and $0 spend, and an unpriced-model alert is written to the audit log.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -612,7 +612,7 @@ def _seed_accounting(db: Session, user: Any, seed: Any, model: Any) -> None:
         )
     if seed.credential_rejected is not None:
         assert seed.credential_rejected == "auth", seed.credential_rejected
-        crud_secret_reference.record_upstream_auth_rejection(
+        outcome = crud_secret_reference.record_upstream_auth_rejection(
             db,
             ai_model_id=model.id,
             secret_id=model.credentials_secret_id,
@@ -623,6 +623,9 @@ def _seed_accounting(db: Session, user: Any, seed: Any, model: Any) -> None:
             now=datetime.now(UTC),
             commit=False,
         )
+        # A secret or version mismatch writes nothing and says so only here;
+        # without this the "cleared" fixture would record a vacuous success.
+        assert outcome.written, "credential_rejected seed did not mark the secret"
     if seed.principal_sessions:
         assert seed.principal is not None, "principal_sessions needs seed.principal"
         principal = seed.principal

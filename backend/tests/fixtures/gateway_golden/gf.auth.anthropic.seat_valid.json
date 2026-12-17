@@ -4,7 +4,7 @@
     "A4"
   ],
   "description": "Synthetic. A seat token with a signed connection header: the profile endpoint confirms the organization, the request goes to Anthropic's base URL (never the model's endpoint) with the seat's own token, and the seat becomes subject claude:<uuid>.",
-  "recorded_at_revision": "26a710127397fc636da2362fc6b66d63b955b412",
+  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-sonnet-4-5",

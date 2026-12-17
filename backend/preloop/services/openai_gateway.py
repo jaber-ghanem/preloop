@@ -288,6 +288,11 @@ FORWARDED_RESPONSE_HEADER_PREFIX = "anthropic-ratelimit-unified-"
 FORWARDED_RESPONSE_HEADERS = frozenset({"x-should-retry"})
 logger = logging.getLogger(__name__)
 
+#: Hidden param where litellm keeps the upstream's own ``usage.cost`` after it
+#: writes its catalog bill into ``usage.cost`` on a streamed response
+#: (``litellm_core_utils.core_helpers.UPSTREAM_USAGE_COST``).
+_LITELLM_UPSTREAM_USAGE_COST = "upstream_usage_cost"
+
 #: Refusal of a run whose model calls keep failing identically (#1336). 424
 #: (Failed Dependency) is a 4xx that OpenAI and Anthropic SDKs do not retry,
 #: unlike 409 or 429.
@@ -3551,7 +3556,10 @@ class OpenAIGatewayService:
                     )
                     if chunk_dict.get("usage") is not None:
                         final_usage_details = self._merge_usage_dicts(
-                            final_usage_details, chunk_dict.get("usage")
+                            final_usage_details,
+                            self._upstream_reported_usage(
+                                chunk, chunk_dict.get("usage")
+                            ),
                         )
                         final_usage = self._normalize_usage(
                             final_usage_details,
@@ -4040,7 +4048,10 @@ class OpenAIGatewayService:
                     )
                     if chunk_dict.get("usage") is not None:
                         final_usage_details = self._merge_usage_dicts(
-                            final_usage_details, chunk_dict.get("usage")
+                            final_usage_details,
+                            self._upstream_reported_usage(
+                                chunk, chunk_dict.get("usage")
+                            ),
                         )
                         final_usage = self._normalize_usage(
                             final_usage_details,
@@ -4514,7 +4525,10 @@ class OpenAIGatewayService:
                             )
                     if chunk_dict.get("usage") is not None:
                         final_usage_details = self._merge_usage_dicts(
-                            final_usage_details, chunk_dict.get("usage")
+                            final_usage_details,
+                            self._upstream_reported_usage(
+                                chunk, chunk_dict.get("usage")
+                            ),
                         )
                         usage = self._normalize_usage(
                             final_usage_details,
@@ -10039,6 +10053,42 @@ class OpenAIGatewayService:
                 logger.debug("Failed upstream stream cleanup failed", exc_info=True)
 
     @staticmethod
+    def _upstream_reported_usage(chunk: Any, usage: Any) -> Any:
+        """Return a streamed usage block with litellm's own bill taken out.
+
+        litellm's stream builder writes its catalog estimate into
+        ``usage.cost`` and keeps whatever the upstream reported (``None``
+        when it reported nothing) under the hidden ``upstream_usage_cost``.
+        Only the upstream's figure is a provider-reported cost; litellm's
+        must never be read back as one, or a plain OpenAI stream is billed
+        as ``cost_source: provider`` while the same request unstreamed is
+        priced from the catalog.
+
+        Args:
+            chunk: The litellm chunk the usage came from.
+            usage: Its usage block, as a dict.
+
+        Returns:
+            ``usage`` with ``cost`` set to the upstream's figure, or removed
+            when the upstream reported none. Unchanged when litellm did not
+            stamp a bill.
+        """
+        hidden = getattr(chunk, "_hidden_params", None)
+        if (
+            not isinstance(usage, dict)
+            or not isinstance(hidden, dict)
+            or _LITELLM_UPSTREAM_USAGE_COST not in hidden
+        ):
+            return usage
+        corrected = dict(usage)
+        upstream_cost = hidden[_LITELLM_UPSTREAM_USAGE_COST]
+        if upstream_cost is None:
+            corrected.pop("cost", None)
+        else:
+            corrected["cost"] = upstream_cost
+        return corrected
+
+    @staticmethod
     def _provider_cost_fields(upstream_stream: Any) -> Dict[str, Any]:
         """Recover provider-reported cost fields from the raw litellm stream.
 
@@ -10081,6 +10131,7 @@ class OpenAIGatewayService:
                     usage = usage.model_dump()
                 if not isinstance(usage, dict):
                     continue
+                usage = OpenAIGatewayService._upstream_reported_usage(chunk, usage)
                 for key in ("cost", "cost_details", "is_byok"):
                     value = usage.get(key)
                     if value is not None:

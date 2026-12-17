@@ -3946,6 +3946,127 @@ def test_chat_completions_stream_persists_openrouter_provider_cost(
     assert usage_row.estimated_cost == pytest.approx(_OPENROUTER_EXPECTED_TOTAL)
 
 
+def _real_litellm_openai_stream(model: str):
+    """A real litellm stream from an OpenAI upstream that reports no cost.
+
+    litellm stamps its OWN catalog bill into the streamed ``usage.cost`` and
+    keeps the upstream's figure (here: none) under the hidden
+    ``upstream_usage_cost``. Only the latter is a provider-reported cost.
+    """
+    import httpx
+    import litellm
+    import openai
+
+    def sse(data):
+        return f"data: {json.dumps(data)}\n\n".encode()
+
+    base = {"id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1}
+    body = b"".join(
+        [
+            sse(
+                {
+                    **base,
+                    "model": model,
+                    "choices": [
+                        {
+                            "index": 0,
+                            "delta": {"role": "assistant", "content": "Hello"},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                }
+            ),
+            sse(
+                {
+                    **base,
+                    "model": model,
+                    "choices": [],
+                    "usage": {
+                        "prompt_tokens": 11,
+                        "completion_tokens": 9,
+                        "total_tokens": 20,
+                    },
+                }
+            ),
+            b"data: [DONE]\n\n",
+        ]
+    )
+
+    def handler(request: "httpx.Request") -> "httpx.Response":
+        return httpx.Response(
+            200, headers={"content-type": "text/event-stream"}, content=body
+        )
+
+    client = openai.OpenAI(
+        api_key="sk-test",
+        base_url="https://api.openai.com/v1",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    return litellm.completion(
+        model=f"openai/{model}",
+        messages=[{"role": "user", "content": "Hello"}],
+        api_key="sk-test",
+        stream=True,
+        stream_options={"include_usage": True},
+        client=client,
+    )
+
+
+def _stream_cost_row(db_session, test_user, model: str):
+    crud_ai_model.create_with_account(
+        db=db_session,
+        obj_in={
+            "name": f"OpenAI {model}",
+            "provider_name": "openai",
+            "model_identifier": model,
+            "api_endpoint": "https://api.openai.com/v1",
+            "api_key": "sk-key",
+            "meta_data": {
+                "gateway": {
+                    "enabled": True,
+                    "model_alias": f"openai/{model}",
+                    "provider_adapter": "preloop",
+                }
+            },
+            "is_default": True,
+        },
+        account_id=test_user.account_id,
+    )
+    service = OpenAIGatewayService(
+        db_session, ModelGatewayAuthContext(token="t", user=test_user)
+    )
+    with patch(
+        "preloop.services.openai_gateway.litellm.completion",
+        return_value=_real_litellm_openai_stream(model),
+    ):
+        list(
+            service.stream_chat_completion(
+                {
+                    "model": f"openai/{model}",
+                    "messages": [{"role": "user", "content": "Hello"}],
+                    "stream": True,
+                }
+            )
+        )
+        service.flush_deferred_stream_record()
+    return _latest_usage_row(db_session, "/openai/v1/chat/completions")
+
+
+def test_chat_stream_never_reads_litellms_own_bill_as_provider_cost(
+    db_session, test_user
+):
+    """A stream is priced like the same request unstreamed, from the catalog.
+
+    litellm writes its catalog estimate into the streamed ``usage.cost``; read
+    as a provider-reported charge it would label the row ``provider`` and skip
+    every safeguard the catalog tier applies.
+    """
+    row = _stream_cost_row(db_session, test_user, "gpt-4o-mini")
+    assert row is not None
+    assert row.cost_source == "catalog"
+    assert "cost" not in ((row.meta_data or {}).get("usage_details") or {})
+
+
 def test_provider_cost_fields_recovery_is_fail_open():
     """Absent litellm internals must never break the stream accounting."""
     assert OpenAIGatewayService._provider_cost_fields(iter([])) == {}

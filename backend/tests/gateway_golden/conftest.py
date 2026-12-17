@@ -95,11 +95,16 @@ def _reset_governance_state() -> Iterator[None]:
 
     The kill switch caches halted scopes for five seconds and account
     governance for thirty, both keyed by account id; the H6 halt ancestry,
-    the sensitive-data rule cache and the unpriced-model alert cooldown are
-    module state too. A case seeds its own and must not see another's.
+    the sensitive-data rule cache, the unpriced-model alert cooldown and the
+    gateway 5xx alert quiet windows are module state too. A case seeds its own and must not see another's.
     """
     from preloop.plugins import account_hooks
-    from preloop.services import kill_switch, subscription_quota, unpriced_model_alert
+    from preloop.services import (
+        gateway_error_alerts,
+        kill_switch,
+        subscription_quota,
+        unpriced_model_alert,
+    )
     from preloop.services.account_governance_cache import (
         clear_account_governance_cache,
     )
@@ -112,6 +117,7 @@ def _reset_governance_state() -> Iterator[None]:
         storage.invalidate_cache()
         unpriced_model_alert.reset_alert_state_for_tests()
         subscription_quota.reset_write_cache()
+        gateway_error_alerts.reset_alert_state_for_tests()
 
     reset()
     yield

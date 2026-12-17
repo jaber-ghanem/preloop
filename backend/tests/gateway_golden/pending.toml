@@ -129,22 +129,6 @@ follow_up = "T2.2"
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
 
-[pending."gf.errors.alert"]
-reason = "Remaining upstream error taxonomy branches not yet recorded."
-follow_up = "T2.5"
-
-[pending."gf.errors.policy_refusal"]
-reason = "Remaining upstream error taxonomy branches not yet recorded."
-follow_up = "T2.5"
-
-[pending."gf.errors.translation"]
-reason = "Remaining upstream error taxonomy branches not yet recorded."
-follow_up = "T2.5"
-
-[pending."gf.errors.upstream.5xx"]
-reason = "Remaining upstream error taxonomy branches not yet recorded."
-follow_up = "T2.5"
-
 [pending."gf.flag.account.codex_ws"]
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
@@ -284,26 +268,6 @@ follow_up = "T4.4"
 [pending."gf.gov.tools_meta.stripped"]
 reason = "Governance tool stripping not yet recorded."
 follow_up = "T4.4"
-
-[pending."gf.http.cors"]
-reason = "Shared ASGI error envelopes and CORS not yet recorded."
-follow_up = "T2.3"
-
-[pending."gf.http.errors.anthropic"]
-reason = "Shared ASGI error envelopes and CORS not yet recorded."
-follow_up = "T2.3"
-
-[pending."gf.http.errors.gemini"]
-reason = "Shared ASGI error envelopes and CORS not yet recorded."
-follow_up = "T2.3"
-
-[pending."gf.http.errors.openai"]
-reason = "Shared ASGI error envelopes and CORS not yet recorded."
-follow_up = "T2.3"
-
-[pending."gf.http.pool_timeout"]
-reason = "Shared ASGI error envelopes and CORS not yet recorded."
-follow_up = "T2.3"
 
 [pending."gf.models.codex.autoreg_disabled"]
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
@@ -485,14 +449,6 @@ follow_up = "T3.10"
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
 
-[pending."gf.retry.exhausted"]
-reason = "Remaining retry branches beyond the recorded slice."
-follow_up = "T2.5"
-
-[pending."gf.retry.first_chunk_prefetch"]
-reason = "Remaining retry branches beyond the recorded slice."
-follow_up = "T2.5"
-
 [pending."gf.side.activity.flow_log"]
 reason = "Activity and tool evidence not yet projected into the corpus."
 follow_up = "T4.7"
@@ -581,22 +537,6 @@ follow_up = "T4.7"
 reason = "Runtime session summary generation needs a default model and the summary cadence."
 follow_up = "T4.7"
 
-[pending."gf.stream.abandoned"]
-reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
-follow_up = "T2.4"
-
-[pending."gf.stream.abort.partial"]
-reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
-follow_up = "T2.4"
-
-[pending."gf.stream.eos.*"]
-reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
-follow_up = "T2.4"
-
-[pending."gf.stream.policy_buffer"]
-reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
-follow_up = "T2.4"
-
 [pending."gf.stream.shutdown_drain"]
-reason = "Stream lifecycle, abort and policy-buffer cases need client-disconnect driving."
-follow_up = "T2.4"
+reason = "Planned-shutdown drain is a process-level contract on a real uvicorn server (SIGTERM with an open stream), proved next to gf.deploy.sigterm_drain rather than by the in-process wire corpus."
+follow_up = "T2.2"

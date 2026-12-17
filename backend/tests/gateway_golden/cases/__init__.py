@@ -12,6 +12,7 @@ from .accounting import ACCOUNTING_CASES
 from .adapters import ADAPTER_CASES
 from .anthropic import ANTHROPIC_CASES
 from .embeddings import EMBEDDING_CASES
+from .errors_streams import ERRORS_STREAMS_CASES
 from .gemini import GEMINI_CASES
 from .governance import GOVERNANCE_CASES
 from .models_auth import MODELS_AUTH_CASES
@@ -28,6 +29,7 @@ CASES: list[FixtureCase] = [
     *EMBEDDING_CASES,
     *GOVERNANCE_CASES,
     *ACCOUNTING_CASES,
+    *ERRORS_STREAMS_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

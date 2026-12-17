@@ -4,7 +4,7 @@
     "P11"
   ],
   "description": "Synthetic. The base URL is already remembered as lacking `/responses` (an earlier 404 within 15 minutes), so the gateway goes straight to chat completions without probing.",
-  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

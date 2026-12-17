@@ -40,7 +40,9 @@ HEADER_ALLOWLIST = frozenset(
         "x-should-retry",
         "retry-after",
         "www-authenticate",
-        "access-control-expose-headers",
+        # The CORS family (matrix R14). Only a request with an ``Origin``
+        # gets any of these, so other fixtures carry none.
+        "access-control-*",
         # Anthropic's unified rate-limit telemetry, relayed to Anthropic
         # clients on success and error (matrix R5, G9). A family, not a list:
         # the gateway relays every header with this prefix.
@@ -233,9 +235,13 @@ class Fixture:
 
         Provenance (``recorded_at_revision``) and prose (``description``)
         describe the recording, not the contract, so a fixture re-recorded at
-        a later revision must not read as a behavior change.
+        a later revision must not read as a behavior change. The seed and the
+        client request are compared: a non-Python replayer drives from the
+        fixture, so the fixture must state exactly what Python sent.
         """
         comparable: dict[str, Any] = {
+            "seed": self.seed,
+            "client_request": self.client_request,
             "upstream_exchange": self.upstream_exchange,
             "gateway_response": self.gateway_response,
             "db_effects": self.db_effects,

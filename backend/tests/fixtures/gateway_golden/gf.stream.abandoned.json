@@ -1,0 +1,120 @@
+{
+  "id": "gf.stream.abandoned",
+  "matrix_rows": [
+    "B12",
+    "S1"
+  ],
+  "description": "Synthetic. The client hangs up as soon as the response headers arrive, before reading any frame. The gateway prefetched the first chunk before answering and has already sent it, so the row is a 499 `client_cancelled`, not `stream_abandoned`. `stream_abandoned` needs a body that is never iterated (a disconnect before the headers), which an HTTP client cannot cause here; the unit tests cover it.",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "stream": true
+    },
+    "stream": true,
+    "disconnect_after_frames": 0
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream; charset=utf-8"
+    },
+    "sse_frames": []
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 499,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 10,
+        "completion_tokens": 1,
+        "total_tokens": 11,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "estimated",
+        "is_retry": false,
+        "error_class": "client_cancelled",
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": true,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": []
+  }
+}

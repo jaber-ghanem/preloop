@@ -59,7 +59,8 @@ validated against it.
   "recorded_at_revision": "<git sha>",
   "asgi_spec_version": "2.0",
   "seed":              { ... },          // account/model setup replay rebuilds
-  "client_request":    { ... },          // method, path, headers, body
+  "client_request":    { ... },          // method, path, headers, body,
+                                         //   optional disconnect_after_frames
   "prelude_requests":  [ ... ],          // optional: requests sent first
   "upstream_exchange": { "requests": [ ... ] },   // what the gateway forwarded
   "gateway_response":  { "status": 200, "headers": { ... },
@@ -74,8 +75,15 @@ recorded one (a client retry, a second turn): each entry is
 upstream calls and rows are part of the recording, and a replayer must send
 them first.
 
-Replay asserts on `upstream_exchange`, `gateway_response`, `db_effects` and
-`prelude_requests`.
+`client_request.disconnect_after_frames`, written only when set, makes the
+client hang up early: `0` right after the response headers, `N` after the
+Nth complete SSE frame. `sse_frames` then holds only what the client read.
+
+Replay asserts on `seed`, `client_request`, `upstream_exchange`,
+`gateway_response`, `db_effects` and `prelude_requests`. The seed and the
+request are compared because a replayer in another language drives from the
+fixture, not from the Python case: the fixture has to say exactly what Python
+sent.
 `recorded_at_revision` and `description` describe the recording rather than
 the contract, so re-recording at a later revision does not read as a behavior
 change.
@@ -164,9 +172,10 @@ that doesn't use it:
 | `principal_sessions` | Runtime sessions the key's principal already has, each with a fixed `last_activity_at`. A session idle past `runtime_session_idle_timeout_minutes` is closed by the next signal-less request; the new generation is named from the closed row's last activity, so the timestamp must be fixed |
 | `account_meta` | Keys merged into `Account.meta_data`: `model_io_rules` and `sensitive_data`, the only inputs content policy reads |
 | `policy_unavailable` | Loading the account's policy rules times out, as a database fault does |
+| `fault` | A failure the loopback upstream cannot cause, injected by name: `db_pool_timeout`, `translation_error` or `response_policy_timeout` (see [Known fidelity limits](#known-fidelity-limits)) |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload. `accounting_meta` adds the usage row's `purpose`, `request_fingerprint`, `retry_of_api_usage_id`, `pricing_override_id`, `pricing_snapshot`, `billing_path`, `subscription_use`, `usage_warnings` and `usage_details` meta keys (global contract would rewrite every fixture); `budget_spend` adds the spend buckets the usage write rolled the cost into. Four more capture what a background writer is *handed*, because they run off the request on their own sessions or engines: `quota_readings` (the subscription quota reading: provider, windows, and the seat or stored credential it belongs to), `credential_effects` (the first-rejection notice, plus `credential_verdict`, the secret's standing rejection read back), `unpriced_alert` (the price lookup scheduled and the admin alert sent) and `session_events` (the `session.ended` the idle closer emits) |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload. `accounting_meta` adds the usage row's `purpose`, `request_fingerprint`, `retry_of_api_usage_id`, `pricing_override_id`, `pricing_snapshot`, `billing_path`, `subscription_use`, `usage_warnings` and `usage_details` meta keys (global contract would rewrite every fixture); `budget_spend` adds the spend buckets the usage write rolled the cost into. Five more capture what a background writer is *handed*, because they run off the request on their own sessions or engines: `quota_readings` (the subscription quota reading: provider, windows, and the seat or stored credential it belongs to), `credential_effects` (the first-rejection notice, plus `credential_verdict`, the secret's standing rejection read back), `unpriced_alert` (the price lookup scheduled and the admin alert sent) `session_events` (the `session.ended` the idle closer emits) and `gateway_alerts` (the admin alert a gateway 5xx enqueues: subject, message and incident key; the quiet-window reservation stays real, so a suppressed repeat is the absence of a second entry) |
 
 Placeholders are substituted in the request path as well as the headers and
 body, so a Gemini case can send its key as `?key=<token:api_key>` and the
@@ -259,8 +268,8 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **352** `gf.*` ids. **203** are recorded: the OpenAI
-vertical slice from T0.3a (12), and seven T0.3b slices. Slice 1 is model
+The matrix reserves **354** `gf.*` ids. **220** are recorded: the OpenAI
+vertical slice from T0.3a (12), and eight T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
@@ -270,12 +279,18 @@ embeddings (23). Slice 6 is core governance: the kill switch, flow ceilings, the
 failure breaker, the context window, budgets and content policy (23). Slice 7
 is accounting and runtime sessions: the usage ledger, pricing and cost source,
 rate-limit telemetry, credential health, subscription quota windows and
-session identity (21). The other 149 are deferred.
+session identity (21). Slice 8 is errors, the HTTP surface and the stream
+lifecycle: upstream 5xx and admin alerts, policy refusals, translation
+errors, retry exhaustion and first-chunk prefetch, the error header contract
+on all three protocols, pool timeout, CORS, end of stream, client abort and
+the response-policy wrapper (17). The other 134 are deferred.
 
-The reserved count went from 345 to 352 because the slice replaced two
+The reserved count went from 345 to 352 because slice 1 replaced two
 wildcard reservations with the concrete ids they stood for:
 `gf.auth.key_rejected.*` became eight ids, one per rejection reason in
 matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
+Slice 8 took it to 354 the same way: `gf.stream.eos.*` became
+`gf.stream.eos.chat`, `.responses` and `.anthropic`.
 
 `test_corpus_coverage.py` enforces the accounting:
 
@@ -290,12 +305,12 @@ recording, and the backlog only moves one way. The deferrals group as:
 
 | Follow-up | Deferred ids | Blocker |
 |---|---:|---|
-| T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus |
+| T2.2 | 48 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus; and the SIGTERM stream drain, which needs a real uvicorn |
 | T4.9 | 27 | Requires the proprietary plugin package or a stub plugin harness |
 | T4.4 | 13 | Hosted spend metering (billing plugin), tool stripping, operator notes |
 | T4.7 | 19 | Search indexing, events, audit and activity side effects |
 | T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
-| others | 24 | See `pending.toml` |
+| others | 8 | Runner transport fake (T3.10), OTLP exporter (T4.8) |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
@@ -309,7 +324,13 @@ adapters.
 Slice 2 left three Anthropic-route ids with their own tasks, because the
 behavior they pin belongs there: `gf.gov.kill_switch.anthropic` (T4.3),
 `gf.gov.notes.anthropic` (T4.4) and `gf.http.errors.anthropic` (T2.3). Slice 6
-recorded the first; the other two are still pending.
+recorded the first and slice 8 the third; the notes id is still pending.
+
+Slice 8 moved `gf.stream.shutdown_drain` from T2.4 to T2.2. A planned
+shutdown with a stream open is a property of the server process (SIGTERM,
+listener close, drain), and `test_gateway_rollout_drain.py` proves it on a
+real uvicorn. The in-process corpus cannot send a signal, so it sits with
+`gf.deploy.sigterm_drain`.
 
 ## Known fidelity limits
 
@@ -342,6 +363,32 @@ same as a proven cutover.
   move the corpus. The catalog tier itself (`cost_source: catalog`) is
   therefore not recorded; it is a lookup table, and the Rust gateway's copy is
   checked against the snapshot rather than against a wire fixture.
+- **A client disconnect is a cancellation here.** With
+  `disconnect_after_frames`, the recorder leaves `TestClient`'s stream
+  context early, and Starlette's test transport cancels the app's task. A
+  real server tells the app through `http.disconnect` (below 2.4) or a failed
+  `send` (2.4). The gateway's shielded `close_and_record` runs either way,
+  which is what the fixtures pin, but the signal path differs. One
+  consequence: `stream_abandoned` cannot be recorded. It needs a response
+  body that is never iterated, and an HTTP client can only hang up after the
+  headers, by which time the prefetched first frame has been sent.
+  `gf.stream.abandoned` therefore records a `client_cancelled` row, and
+  `stream_abandoned` stays with the unit tests
+  (`test_gateway_stream_abandonment.py`).
+- **Some faults are injected.** An exhausted database pool, a local
+  translation crash and a response-side policy timeout cannot come from the
+  loopback upstream. The seed's `fault` key names the injection, and a
+  replayer injects the same one: `db_pool_timeout` fails the gateway's
+  authentication read with SQLAlchemy's pool `TimeoutError`;
+  `translation_error` raises `TypeError` from LiteLLM's
+  `get_optional_params` inside `litellm.completion`, as the Ollama mapping
+  did in production; `response_policy_timeout` lets the request-side rules
+  load and times out every later load (the response gate).
+- **Some CORS configuration is not read.** `settings.allowed_origins`
+  (`ALLOWED_ORIGINS`) is never read; the middleware allows
+  `http://localhost:5173` and `http://127.0.0.1:5173` unless `DEV_MODE` or
+  `ALLOW_ALL_ORIGINS` widens it to `*`. `gf.http.cors` records that default.
+  T2.2 should carry the effective knobs, not the dead setting.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

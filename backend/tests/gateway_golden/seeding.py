@@ -499,6 +499,8 @@ def seed_case(
             observe[name] = _capture_unpriced_alert(monkeypatch)
         elif name == "session_events":
             observe[name] = _capture_session_events(monkeypatch)
+        elif name == "gateway_alerts":
+            observe[name] = _capture_gateway_alerts(monkeypatch)
         elif name == "policy_effects":
             observe[name] = (
                 policy_capture
@@ -584,6 +586,8 @@ def _seed_governance(
         _run_as_hosted(monkeypatch)
     if seed.policy_unavailable:
         _fail_policy_load(monkeypatch)
+    if seed.fault is not None:
+        _inject_fault(monkeypatch, seed.fault)
     if seed.public_endpoint:
         from preloop.services import local_model_pricing
 
@@ -725,6 +729,110 @@ def _capture_unpriced_alert(monkeypatch: Any) -> list[dict[str, Any]]:
     monkeypatch.setattr(openai_gateway, "schedule_price_lookup", schedule)
     monkeypatch.setattr(unpriced_model_alert, "notify_admins", notify_admins)
     return captured
+
+
+def _capture_gateway_alerts(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the admin alerts a gateway 5xx enqueues.
+
+    The quiet-window reservation stays real, so a repeat inside the window
+    shows up as no second entry. Delivery is replaced: it would reach every
+    admin on a worker thread.
+
+    The incident key is a SHA-256 over seeded ids, so the hash itself would
+    change on every run. What a second gateway must reproduce to share the
+    throttle is the derivation, so the alert records which key function
+    produced it and the arguments it was given.
+    """
+    from preloop.services import gateway_error_alerts, openai_gateway
+
+    captured: list[dict[str, Any]] = []
+    derivations: dict[str, dict[str, Any]] = {}
+
+    def recorded(name: str, real: Any) -> Any:
+        def derive(*args: Any, **kwargs: Any) -> Any:
+            key = real(*args, **kwargs)
+            if key is not None:
+                derivations[key] = {
+                    "derived_by": name,
+                    "args": list(args),
+                    "kwargs": dict(sorted(kwargs.items())),
+                }
+            return key
+
+        return derive
+
+    monkeypatch.setattr(
+        openai_gateway,
+        "gateway_alert_key",
+        recorded("gateway_alert_key", gateway_error_alerts.gateway_alert_key),
+    )
+    monkeypatch.setattr(
+        openai_gateway,
+        "gateway_outage_key",
+        recorded("gateway_outage_key", gateway_error_alerts.gateway_outage_key),
+    )
+
+    def enqueue(*, subject: str, message: str, incident_key: Any = None) -> None:
+        captured.append(
+            {
+                "subject": subject,
+                "message": message,
+                "incident_key": derivations.get(incident_key, incident_key),
+            }
+        )
+
+    monkeypatch.setattr(openai_gateway, "enqueue_gateway_5xx_alert", enqueue)
+    return captured
+
+
+def _inject_fault(monkeypatch: Any, fault: str) -> None:
+    """Inject a failure the loopback upstream cannot cause."""
+    if fault == "db_pool_timeout":
+        from sqlalchemy.exc import TimeoutError as SQLAlchemyPoolTimeout
+
+        from preloop.api import gateway_auth_dependency
+
+        async def exhausted(*_args: Any, **_kwargs: Any) -> Any:
+            # The message a QueuePool checkout raises when it gives up.
+            raise SQLAlchemyPoolTimeout(
+                "QueuePool limit of size 5 overflow 10 reached, connection "
+                "timed out, timeout 30.00"
+            )
+
+        monkeypatch.setattr(gateway_auth_dependency, "authenticate_request", exhausted)
+        return
+    if fault == "translation_error":
+        import litellm
+
+        def broken(*_args: Any, **_kwargs: Any) -> Any:
+            # The class of bug this path exists for: a param-mapping crash
+            # on an unhashable value, before any network I/O.
+            raise TypeError("unhashable type: 'dict'")
+
+        monkeypatch.setattr(litellm.utils, "get_optional_params", broken)
+        monkeypatch.setattr(litellm.main, "get_optional_params", broken)
+        return
+    if fault == "response_policy_timeout":
+        from sqlalchemy.exc import TimeoutError as SQLTimeoutError
+
+        from preloop.services import model_content_policy
+
+        real_load = model_content_policy.load_gateway_policy_blocks
+        loads = {"count": 0}
+
+        def request_side_only(*args: Any, **kwargs: Any) -> Any:
+            # The request side loads first; every later load is the
+            # response gate, and that one times out.
+            loads["count"] += 1
+            if loads["count"] == 1:
+                return real_load(*args, **kwargs)
+            raise SQLTimeoutError("golden response policy load timeout")
+
+        monkeypatch.setattr(
+            model_content_policy, "load_gateway_policy_blocks", request_side_only
+        )
+        return
+    raise ValueError(f"unknown fault {fault!r}")
 
 
 def _capture_session_events(monkeypatch: Any) -> list[dict[str, Any]]:

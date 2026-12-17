@@ -5,7 +5,7 @@
     "A10"
   ],
   "description": "Synthetic. A revoked OAuth MCP access token. Every key rejection collapses into the same OpenAI-shaped 401 'Invalid authentication credentials'; only the server log names the reason, so a port must not invent a more specific client message.",
-  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -281,7 +281,8 @@ def collect(
             each usage row's ``meta_data``; ``accounting_meta`` adds
             ``ACCOUNTING_META_KEYS``; ``budget_spend`` adds the spend
             buckets; ``quota_readings``, ``credential_effects``,
-            ``unpriced_alert`` and ``session_events`` (lists the seeding
+            ``unpriced_alert``, ``session_events`` and ``gateway_alerts``
+            (lists the seeding
             fills) add what the background writers were handed;
             ``recorded_payload`` (a list the seeding fills) adds the
             payloads usage recording was handed. Each
@@ -320,6 +321,7 @@ def collect(
         "credential_effects",
         "unpriced_alert",
         "session_events",
+        "gateway_alerts",
     ):
         if captured in observe:
             effects[captured] = list(observe[captured])

@@ -4,7 +4,7 @@
     "G9"
   ],
   "description": "Synthetic. A 429 with retry-after and rate-limit headers: the snapshot records them and classifies the refusal's subtype.",
-  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

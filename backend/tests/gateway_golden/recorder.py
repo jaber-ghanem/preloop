@@ -186,6 +186,13 @@ class SeedSpec:
         principal_sessions: Runtime sessions the key's principal already
             has, each ``{"source_id", "last_activity_at"}`` with a fixed ISO
             timestamp, so an idle generation's id is stable (matrix S3).
+        fault: A failure injected where the wire cannot cause it:
+            ``db_pool_timeout`` (the database pool is exhausted when the
+            gateway authenticates), ``translation_error`` (LiteLLM's
+            parameter mapping raises a local ``TypeError``) or
+            ``response_policy_timeout`` (the request-side content-policy
+            rules load; the response gate's load times out). The fixture
+            states it so a replayer injects the same fault (matrix R14, P14).
         account_meta: Keys merged into ``Account.meta_data``, such as
             ``model_io_rules``.
         settings: ``preloop.config.settings`` overrides for the request.
@@ -198,8 +205,8 @@ class SeedSpec:
             indexing), ``accounting_meta`` (the pricing, fingerprint and
             usage-warning ``meta_data`` keys), ``budget_spend`` (the spend
             buckets), ``quota_readings`` and ``credential_effects`` and
-            ``unpriced_alert`` and ``session_events`` (what the background
-            writers are handed).
+            ``unpriced_alert`` and ``session_events`` and ``gateway_alerts``
+            (what the background writers are handed).
     """
 
     alias: str = "golden/openai-chat"
@@ -246,6 +253,7 @@ class SeedSpec:
     price_override: dict[str, Any] | None = None
     credential_rejected: str | None = None
     principal_sessions: list[dict[str, Any]] = field(default_factory=list)
+    fault: str | None = None
     account_meta: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
@@ -312,6 +320,7 @@ _OPTIONAL_SEED_FIELDS = (
     "price_override",
     "credential_rejected",
     "principal_sessions",
+    "fault",
     "account_meta",
     "settings",
     "observe",
@@ -325,6 +334,10 @@ class RequestSpec:
     ``headers`` is written to the fixture verbatim, so it carries
     ``<bearer:api_key>`` rather than a live token; the recorder substitutes
     the real credential only when sending.
+
+    ``disconnect_after_frames`` makes a streaming client hang up early: ``0``
+    closes the connection as soon as the response headers arrive, ``N``
+    after the Nth complete SSE frame. Written only when set.
     """
 
     method: str
@@ -332,16 +345,20 @@ class RequestSpec:
     headers: dict[str, str] = field(default_factory=dict)
     body: Any = None
     stream: bool = False
+    disconnect_after_frames: int | None = None
 
     def to_json(self) -> dict[str, Any]:
         """Return the fixture-file representation of this request."""
-        return {
+        document: dict[str, Any] = {
             "method": self.method,
             "path": self.path,
             "headers": dict(sorted(self.headers.items())),
             "body": self.body,
             "stream": self.stream,
         }
+        if self.disconnect_after_frames is not None:
+            document["disconnect_after_frames"] = self.disconnect_after_frames
+        return document
 
 
 @dataclass
@@ -505,10 +522,33 @@ def _issue(
         ) as response:
             # Read raw bytes rather than ``.text`` so blank-line framing,
             # ``event:`` names and the terminal frame all survive.
-            chunks = list(response.iter_bytes())
-            return response.status_code, response.headers, b"".join(chunks)
+            limit = request.disconnect_after_frames
+            if limit is None:
+                chunks = list(response.iter_bytes())
+                return response.status_code, response.headers, b"".join(chunks)
+            received = _read_frames(response, limit)
+            # Leaving the ``with`` block closes an unfinished response, and
+            # ``TestClient`` then cancels the app: the client has hung up.
+            return response.status_code, response.headers, received
     response = client.request(request.method, path, headers=headers, json=body)
     return response.status_code, response.headers, response.content
+
+
+def _read_frames(response: Any, limit: int) -> bytes:
+    """Read whole SSE frames until ``limit`` of them have arrived.
+
+    Bytes past the last counted frame are dropped, so the recorded body is
+    exactly the frames the client saw before it disconnected.
+    """
+    if limit <= 0:
+        return b""
+    buffer = b""
+    for chunk in response.iter_bytes():
+        buffer += chunk.replace(b"\r\n", b"\n")
+        if buffer.count(b"\n\n") >= limit:
+            break
+    frames = buffer.split(b"\n\n")
+    return b"\n\n".join(frames[:limit]) + b"\n\n"
 
 
 def _is_sse(headers: Any) -> bool:

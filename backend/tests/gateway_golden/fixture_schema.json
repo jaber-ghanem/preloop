@@ -122,6 +122,9 @@
         "price_override": { "type": "object" },
         "credential_rejected": { "enum": ["auth"] },
         "principal_sessions": { "type": "array", "items": { "type": "object" } },
+        "fault": {
+          "enum": ["db_pool_timeout", "translation_error", "response_policy_timeout"]
+        },
         "account_meta": { "type": "object" },
         "settings": { "type": "object" },
         "observe": {
@@ -144,7 +147,8 @@
               "quota_readings",
               "credential_effects",
               "unpriced_alert",
-              "session_events"
+              "session_events",
+              "gateway_alerts"
             ]
           }
         }
@@ -156,14 +160,15 @@
       "type": "object",
       "required": ["method", "path", "headers"],
       "properties": {
-        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] },
         "path": { "type": "string", "pattern": "^/" },
         "headers": {
           "type": "object",
           "additionalProperties": { "type": "string" }
         },
         "body": {},
-        "stream": { "type": "boolean" }
+        "stream": { "type": "boolean" },
+        "disconnect_after_frames": { "type": "integer", "minimum": 0 }
       }
     },
     "prelude_requests": {

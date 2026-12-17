@@ -4,7 +4,7 @@
     "P5"
   ],
   "description": "Synthetic. The model's saved provider routing policy replaces the client's own provider preferences as a whole (a client cannot weaken it), and is forwarded as the top-level provider field. reasoning effort and the saved output cap ride along.",
-  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openrouter",

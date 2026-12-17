@@ -6,7 +6,7 @@
     "S1"
   ],
   "description": "Synthetic. A response rule that can block buffers the whole upstream stream before the first byte reaches the client. On deny the client sees HTTP 200 with exactly two frames, the error and `[DONE]`, and never the withheld text. The usage row is a 403 that bills the stream's tokens but keeps no answer (the gateway used to keep a 200 row holding the refused output).",
-  "recorded_at_revision": "b2ee64e88cf7f9a14e0d4abba8d95ad2c3deeb5b",
+  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -4,7 +4,7 @@
     "R14"
   ],
   "description": "Synthetic. A browser preflight for chat completions from the local console origin, which the default CORS list allows (`DEV_MODE` and `ALLOW_ALL_ORIGINS` unset). The origin is echoed with credentials allowed, every method and the requested headers are allowed, and the answer may be cached for 600 seconds. (`expose-headers` rides on actual responses, not preflights.)",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

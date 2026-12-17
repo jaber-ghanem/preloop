@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A managed-agent key created by the fixture user, for an agent another user owns. Agent traffic counts against the agent owner's user budget, not the key creator's: the owner's spent user-level limit refuses it, though the creator has no limit at all, and the message names the `user` scope.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The client hangs up as soon as the response headers arrive, before reading any frame. The gateway prefetched the first chunk before answering and has already sent it, so the row is a 499 `client_cancelled`, not `stream_abandoned`. `stream_abandoned` needs a body that is never iterated (a disconnect before the headers), which an HTTP client cannot cause here; the unit tests cover it.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

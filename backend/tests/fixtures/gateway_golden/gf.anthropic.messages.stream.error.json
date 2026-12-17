@@ -5,7 +5,7 @@
     "P13"
   ],
   "description": "Synthetic. The upstream drops the connection mid-message (no terminating chunk). Output was already emitted, so nothing is retried: the client gets an Anthropic event: error and no message_stop.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

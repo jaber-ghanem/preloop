@@ -1,0 +1,192 @@
+{
+  "id": "gf.side.audit.success",
+  "matrix_rows": [
+    "S5"
+  ],
+  "description": "Synthetic. A priced call's `model_gateway_request` audit row: resource_id is the requested model, status `success`, and the details carry endpoint, attribution, tokens and cost. Keys whose value is None are left out, not written as null.",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "public_endpoint": true,
+    "observe": [
+      "gateway_audit"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer <credential:model_api_key>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gpt-4o-mini",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-usage-id": "<uuid:1>"
+    },
+    "body": {
+      "id": "<id:1>",
+      "object": "chat.completion",
+      "created": "<ts>",
+      "model": "golden/openai-chat",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello there."
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.02,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": [],
+    "gateway_audit": [
+      {
+        "action": "model_gateway_request",
+        "resource_type": "model_gateway",
+        "resource_id": "golden/openai-chat",
+        "status": "success",
+        "details": {
+          "budget": {
+            "flow_limit_usd": null,
+            "account_limit_usd": null,
+            "pricing_available": true,
+            "enforcement_reason": null,
+            "flow_soft_limit_usd": null,
+            "hard_limit_exceeded": false,
+            "soft_limit_exceeded": false,
+            "account_soft_limit_usd": null,
+            "flow_current_spend_usd": 0.0,
+            "flow_estimated_total_usd": null,
+            "account_current_spend_usd": 0.0,
+            "estimated_request_cost_usd": 1.027,
+            "account_estimated_total_usd": null,
+            "trial_hosted_model_limit_usd": null,
+            "trial_hosted_model_current_spend_usd": null,
+            "trial_hosted_model_estimated_total_usd": null
+          },
+          "outcome": "success",
+          "endpoint": "/openai/v1/chat/completions",
+          "is_retry": false,
+          "api_key_id": "<uuid:3>",
+          "model_alias": "golden/openai-chat",
+          "status_code": 200,
+          "api_key_name": "Golden corpus runtime token",
+          "api_usage_id": "<uuid:1>",
+          "total_tokens": 20,
+          "endpoint_kind": "chat_completions",
+          "prompt_tokens": 11,
+          "provider_name": "openai",
+          "estimated_cost": 0.02,
+          "gateway_attempt": 1,
+          "requested_model": "golden/openai-chat",
+          "gateway_provider": "preloop",
+          "auth_subject_type": "api_key",
+          "completion_tokens": 9,
+          "request_fingerprint": "08b39da4af29754c88c106e2c97dbfe60998fbdf4e91e10f9f5dd342830290e8",
+          "upstream_request_id": "<id:1>"
+        }
+      }
+    ]
+  }
+}

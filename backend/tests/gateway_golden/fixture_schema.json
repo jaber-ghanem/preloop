@@ -123,8 +123,14 @@
         "credential_rejected": { "enum": ["auth"] },
         "principal_sessions": { "type": "array", "items": { "type": "object" } },
         "fault": {
-          "enum": ["db_pool_timeout", "translation_error", "response_policy_timeout"]
+          "enum": [
+            "db_pool_timeout",
+            "translation_error",
+            "response_policy_timeout",
+            "otlp_export_failure"
+          ]
         },
+        "prompt_secrets": { "type": "array", "items": { "enum": ["prompt_token"] } },
         "account_meta": { "type": "object" },
         "settings": { "type": "object" },
         "observe": {
@@ -148,7 +154,15 @@
               "credential_effects",
               "unpriced_alert",
               "session_events",
-              "gateway_alerts"
+              "gateway_alerts",
+              "gateway_audit",
+              "session_activity",
+              "execution_logs",
+              "realtime_events",
+              "index_documents",
+              "search_chunks",
+              "session_summary",
+              "otlp_spans"
             ]
           }
         }
@@ -272,6 +286,46 @@
           "type": "array",
           "items": { "type": "object" },
           "description": "Present only when seed.observe asks for it."
+        },
+        "gateway_audit": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "The gateway's model_gateway_request audit rows with their full details (matrix S5). Present only when seed.observe asks for it."
+        },
+        "session_activity": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "RuntimeSessionActivity model_gateway_call rows (matrix S7). Present only when seed.observe asks for it."
+        },
+        "execution_logs": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "FlowExecutionLog rows the gateway wrote for the execution: model_gateway_call, then execution_tool_evidence (matrix S7). Present only when seed.observe asks for it."
+        },
+        "realtime_events": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Every realtime event handed to the NATS publisher, as {subject, event} (matrix S6). Present only when seed.observe asks for it."
+        },
+        "index_documents": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Gateway search documents handed to the index queue (matrix S8). Present only when seed.observe asks for it."
+        },
+        "search_chunks": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Session search chunks indexed for each usage row (matrix S8). Present only when seed.observe asks for it."
+        },
+        "session_summary": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Each runtime session's summary outcome and its session_summary chunks (matrix S4). Present only when seed.observe asks for it."
+        },
+        "otlp_spans": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Finished OTLP spans: name, kind, status, attributes and link count (matrix S10). Present only when seed.observe asks for it."
         }
       }
     }

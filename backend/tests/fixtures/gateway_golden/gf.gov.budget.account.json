@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. An account hard limit of $0.01 with $0.01 already spent on a priced model. The refusal is a 429 `insufficient_quota` / `budget_limit_exceeded` with `x-should-retry: false`; `all_time` has no period end, so `retry-after` is the fixed 3600. This enforcer path writes no usage row.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

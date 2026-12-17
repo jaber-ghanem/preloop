@@ -5,7 +5,7 @@
     "A4"
   ],
   "description": "Synthetic. A seat lists models: only provider-anthropic models are shown, because a seat token may only be spent at Anthropic.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-sonnet-4-5",

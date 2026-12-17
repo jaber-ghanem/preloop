@@ -191,8 +191,14 @@ class SeedSpec:
             gateway authenticates), ``translation_error`` (LiteLLM's
             parameter mapping raises a local ``TypeError``) or
             ``response_policy_timeout`` (the request-side content-policy
-            rules load; the response gate's load times out). The fixture
+            rules load; the response gate's load times out) or
+            ``otlp_export_failure`` (mapping a usage row onto span
+            attributes raises inside the OTLP exporter). The fixture
             states it so a replayer injects the same fault (matrix R14, P14).
+        prompt_secrets: Names of ``seeding.SYNTHETIC_SECRETS`` sent inside
+            the request body as ``<secret:NAME>``. The live value is masked
+            back to the placeholder wherever it is recorded, so a fixture
+            shows it in clear exactly where the gateway did not redact it.
         account_meta: Keys merged into ``Account.meta_data``, such as
             ``model_io_rules``.
         settings: ``preloop.config.settings`` overrides for the request.
@@ -206,7 +212,13 @@ class SeedSpec:
             usage-warning ``meta_data`` keys), ``budget_spend`` (the spend
             buckets), ``quota_readings`` and ``credential_effects`` and
             ``unpriced_alert`` and ``session_events`` and ``gateway_alerts``
-            (what the background writers are handed).
+            (what the background writers are handed), ``gateway_audit`` (the
+            gateway's audit rows in full), ``session_activity`` and
+            ``execution_logs`` (activity and tool evidence),
+            ``realtime_events`` (everything handed to the NATS publisher),
+            ``index_documents`` and ``search_chunks`` (search indexing),
+            ``session_summary`` (each session's summary outcome) and
+            ``otlp_spans`` (OTLP spans, exported to memory).
     """
 
     alias: str = "golden/openai-chat"
@@ -254,6 +266,7 @@ class SeedSpec:
     credential_rejected: str | None = None
     principal_sessions: list[dict[str, Any]] = field(default_factory=list)
     fault: str | None = None
+    prompt_secrets: list[str] = field(default_factory=list)
     account_meta: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
@@ -321,6 +334,7 @@ _OPTIONAL_SEED_FIELDS = (
     "credential_rejected",
     "principal_sessions",
     "fault",
+    "prompt_secrets",
     "account_meta",
     "settings",
     "observe",

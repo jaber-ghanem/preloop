@@ -1,0 +1,73 @@
+{
+  "id": "gf.side.otlp.list_models",
+  "matrix_rows": [
+    "S10"
+  ],
+  "description": "Synthetic. Listing models exports one `list_models` SERVER span tagged with the account.",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "observe": [
+      "otlp_spans"
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models",
+    "headers": {
+      "authorization": "<bearer:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "golden/openai-chat",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ],
+      "models": [
+        {
+          "id": "golden/openai-chat",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "otlp_spans": [
+      {
+        "name": "list_models",
+        "kind": "SERVER",
+        "status": "UNSET",
+        "attributes": {
+          "gen_ai.operation.name": "list_models",
+          "preloop.account.id": "<uuid:1>"
+        },
+        "links": 0
+      }
+    ]
+  }
+}

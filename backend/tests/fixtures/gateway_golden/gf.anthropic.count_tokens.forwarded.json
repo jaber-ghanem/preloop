@@ -4,7 +4,7 @@
     "B9"
   ],
   "description": "Synthetic. An Anthropic API-key model forwards count_tokens with the model's key as x-api-key and the model spelling mapped to the upstream identifier.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/claude-api",

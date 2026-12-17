@@ -196,6 +196,9 @@ SYNTHETIC_SECRETS = {
     "bedrock_api_key": "golden-bedrock-secret-token",
     "aws_access_key_id": "golden-aws-access-key-id",
     "aws_secret_access_key": "golden-aws-secret-access-key",
+    # GitHub-token shaped, so the gateway's credential redaction recognises
+    # it inside prompt text (``seed.prompt_secrets``).
+    "prompt_token": "ghp_GoldenExampleToken000000",
 }
 
 _SECRET_REF = re.compile(r"^<secret:([a-z_]+)>$")
@@ -349,6 +352,17 @@ def seed_case(
             started_at=now,
             ended_at=now if seed.runtime_session.get("ended") else None,
         )
+        if seed.runtime_session.get("summary"):
+            # A last-good summary from an earlier refresh, which a failed
+            # attempt must keep.
+            crud_runtime_session.update(
+                db,
+                db_obj=runtime_session,
+                obj_in={
+                    "summary": seed.runtime_session["summary"],
+                    "summary_updated_at": now,
+                },
+            )
 
     _api_key, runtime_token = _seed_key(
         db,
@@ -450,6 +464,13 @@ def seed_case(
     if (seed.key.get("trusted_upstream") or {}).get("secret"):
         substitutions[UPSTREAM_SECRET_PLACEHOLDER] = UPSTREAM_SECRET
         secrets.append(UPSTREAM_SECRET)
+    for name in seed.prompt_secrets:
+        # Prompt text, not a credential the gateway holds: it is sent in the
+        # body and written back as its placeholder wherever it is recorded,
+        # so what the fixture shows in clear is what was *not* redacted.
+        live = SYNTHETIC_SECRETS[name]
+        substitutions[f"<secret:{name}>"] = live
+        literals[live] = f"<secret:{name}>"
     if seed.marker is not None:
         assert flow is not None and execution is not None, "marker needs a flow"
         marker = _execution_marker(account_id, flow, execution, forged=seed.marker)
@@ -482,6 +503,10 @@ def seed_case(
             "model_secret",
             "usage_details",
             "upstream_user_agent",
+            "gateway_audit",
+            "session_activity",
+            "search_chunks",
+            "session_summary",
         }:
             observe[name] = True
         elif name == "recorded_payload":
@@ -501,6 +526,15 @@ def seed_case(
             observe[name] = _capture_session_events(monkeypatch)
         elif name == "gateway_alerts":
             observe[name] = _capture_gateway_alerts(monkeypatch)
+        elif name == "execution_logs":
+            assert execution is not None, "observe execution_logs needs a flow"
+            observe[name] = True
+        elif name == "realtime_events":
+            observe[name] = _capture_realtime_events(monkeypatch)
+        elif name == "index_documents":
+            observe[name] = _capture_index_documents(monkeypatch)
+        elif name == "otlp_spans":
+            observe[name] = _capture_otlp_spans()
         elif name == "policy_effects":
             observe[name] = (
                 policy_capture
@@ -832,7 +866,74 @@ def _inject_fault(monkeypatch: Any, fault: str) -> None:
             model_content_policy, "load_gateway_policy_blocks", request_side_only
         )
         return
+    if fault == "otlp_export_failure":
+        from preloop.services import otel_export
+
+        def unmappable(_usage: Any) -> dict[str, Any]:
+            raise RuntimeError("golden OTLP attribute mapping failure")
+
+        monkeypatch.setattr(otel_export, "attributes_from_usage", unmappable)
+        return
     raise ValueError(f"unknown fault {fault!r}")
+
+
+def _capture_realtime_events(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture every realtime event the gateway publishes (matrix S6).
+
+    All of them, account and execution subjects alike, pass through
+    ``RealtimePublisher.submit``. With no NATS connection it drops them, so
+    capturing at the submit records what a broker would have received.
+    """
+    from preloop.sync.services.realtime_publisher import realtime_publisher
+
+    captured: list[dict[str, Any]] = []
+
+    def submit(subject: str, payload: bytes) -> bool:
+        captured.append({"subject": subject, "event": json.loads(payload)})
+        return True
+
+    monkeypatch.setattr(realtime_publisher, "submit", submit)
+    return captured
+
+
+def _capture_index_documents(monkeypatch: Any) -> list[dict[str, Any]]:
+    """Capture the gateway search documents handed to the index queue (S8).
+
+    The queue's worker never runs under ``TESTING`` and its drain writes
+    through the global engine, outside the test transaction, so the document
+    is recorded where the gateway submits it.
+    """
+    import dataclasses
+
+    from preloop.services import openai_gateway
+
+    captured: list[dict[str, Any]] = []
+
+    class _Queue:
+        def submit(self, document: Any) -> bool:
+            captured.append(dataclasses.asdict(document))
+            return True
+
+    queue = _Queue()
+    monkeypatch.setattr(openai_gateway, "get_gateway_usage_index_queue", lambda: queue)
+    return captured
+
+
+def _capture_otlp_spans() -> Any:
+    """Export the gateway's OTLP spans to memory for this case (S10).
+
+    ``configure_for_tests`` installs a private synchronous provider; the
+    suite's reset calls ``shutdown_otel`` on either side of every case.
+    """
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
+
+    from preloop.services import otel_export
+
+    exporter = InMemorySpanExporter()
+    otel_export.configure_for_tests(exporter)
+    return exporter
 
 
 def _capture_session_events(monkeypatch: Any) -> list[dict[str, Any]]:

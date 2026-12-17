@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. Three identical upstream 500s in a row for one execution. The fourth request is refused with a terminal 424 `repeated_upstream_failure` that nests the first failure as `cause`. No usage row is written; the execution is failed and one milestone is logged.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

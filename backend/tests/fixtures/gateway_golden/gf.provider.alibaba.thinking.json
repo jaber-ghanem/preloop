@@ -4,7 +4,7 @@
     "P6"
   ],
   "description": "Synthetic. Model Studio thinking controls: enable_thinking and thinking_budget from the client are validated and sent as top-level body fields. The matrix's 'alibaba' provider name is not recognised by the gateway; the controls belong to qwen and dashscope models, so this records a qwen model.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/qwen",

@@ -96,7 +96,13 @@ def _reset_governance_state() -> Iterator[None]:
     The kill switch caches halted scopes for five seconds and account
     governance for thirty, both keyed by account id; the H6 halt ancestry,
     the sensitive-data rule cache, the unpriced-model alert cooldown and the
-    gateway 5xx alert quiet windows are module state too. A case seeds its own and must not see another's.
+    gateway 5xx alert quiet windows are module state too. A case seeds its
+    own and must not see another's.
+
+    Two process singletons are reset as well. The audit service is disabled
+    by any earlier app lifespan's shutdown, and a disabled service drops the
+    gateway's audit row silently. An OTLP provider a case installed must not
+    export the next case's spans.
     """
     from preloop.plugins import account_hooks
     from preloop.services import (
@@ -108,6 +114,8 @@ def _reset_governance_state() -> Iterator[None]:
     from preloop.services.account_governance_cache import (
         clear_account_governance_cache,
     )
+    from preloop.services import otel_export
+    from preloop.services.audit.service import get_audit_service
     from preloop.services.sensitive_data import storage
 
     def reset() -> None:
@@ -118,6 +126,8 @@ def _reset_governance_state() -> Iterator[None]:
         unpriced_model_alert.reset_alert_state_for_tests()
         subscription_quota.reset_write_cache()
         gateway_error_alerts.reset_alert_state_for_tests()
+        otel_export.shutdown_otel()
+        get_audit_service().enabled = True
 
     reset()
     yield

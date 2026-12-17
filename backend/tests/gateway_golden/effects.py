@@ -14,6 +14,8 @@ the ~35 private ``_latest_usage``/``_usage_rows`` helpers in the suite.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any, cast
 from uuid import UUID
 
@@ -25,10 +27,17 @@ from preloop.models.crud import (
     crud_audit_log,
     crud_budget_spend,
     crud_flow_execution,
+    crud_flow_execution_log,
     crud_gateway_subject,
     crud_managed_agent_ai_model_binding,
     crud_runtime_session,
+    crud_runtime_session_activity,
     crud_secret_reference,
+    crud_session_search_document,
+)
+from preloop.models.models.session_search_document import (
+    SOURCE_KIND_GATEWAY_INTERACTION,
+    SOURCE_KIND_SESSION_SUMMARY,
 )
 
 from .corpus import API_USAGE_FIELDS, API_USAGE_META_KEYS, RUNTIME_SESSION_FIELDS
@@ -237,6 +246,108 @@ def project_audit_entry(row: Any) -> dict[str, Any]:
     }
 
 
+def project_gateway_audit(row: Any) -> dict[str, Any]:
+    """Project one ``model_gateway_request`` audit row in full (matrix S5).
+
+    ``audit_log`` keeps its narrow projection for the auth fixtures; this one
+    is the gateway's own audit contract, so ``details`` is kept whole.
+    """
+    return {
+        "action": row.action,
+        "resource_type": row.resource_type,
+        "resource_id": row.resource_id,
+        "status": row.status,
+        "details": row.details,
+    }
+
+
+def project_activity(row: Any) -> dict[str, Any]:
+    """Project one ``RuntimeSessionActivity`` row (matrix S7)."""
+    return {
+        "activity_type": row.activity_type,
+        "status": row.status,
+        "summary": row.summary,
+        "flow_execution_id": row.flow_execution_id,
+        "api_key_bound": row.api_key_id is not None,
+        "metadata": row.metadata_,
+    }
+
+
+def project_execution_log(row: Any) -> dict[str, Any]:
+    """Project one gateway-written ``FlowExecutionLog`` row (matrix S7).
+
+    Tool evidence is stored as canonical JSON cut into text chunks with its
+    SHA-256. The projection joins and parses the chunks, so keys inside the
+    evidence stay keys rather than text the normalizer rewrites, and states
+    whether the stored hash is the hash of that text: the hash itself covers
+    the run's ``api_usage_id`` and changes every run.
+    """
+    metadata = dict(row.metadata_ or {})
+    if row.log_type == "execution_tool_evidence" and "chunks" in metadata:
+        chunks = metadata.pop("chunks")
+        canonical = "".join(chunks)
+        digest = metadata.pop("sha256", None)
+        metadata["chunk_count"] = len(chunks)
+        metadata["evidence"] = json.loads(canonical)
+        metadata["sha256_matches_chunks"] = (
+            digest == hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        )
+    return {"log_type": row.log_type, "message": row.message, "metadata": metadata}
+
+
+def project_search_chunk(row: Any) -> dict[str, Any]:
+    """Project one ``SessionSearchDocument`` chunk (matrix S4, S8).
+
+    Ids, timestamps, the content hash and the search vector are derived or
+    minted per run; ``content`` and ``meta_data`` are what search serves.
+    """
+    return {
+        "source_kind": row.source_kind,
+        "chunk_index": row.chunk_index,
+        "role": row.role,
+        "content": row.content,
+        "redaction_state": row.redaction_state,
+        "embedding_state": row.embedding_state,
+        "model_alias": row.model_alias,
+        "provider_name": row.provider_name,
+        "status": row.status,
+        "meta_data": row.meta_data,
+    }
+
+
+def project_span(span: Any) -> dict[str, Any]:
+    """Project one finished OTLP span (matrix S10).
+
+    Start and end times and the trace and span ids are per run; the name,
+    kind, status and attributes are what a collector receives.
+    """
+    attributes = {
+        key: list(value) if isinstance(value, tuple) else value
+        for key, value in sorted((span.attributes or {}).items())
+    }
+    return {
+        "name": span.name,
+        "kind": span.kind.name,
+        "status": span.status.status_code.name,
+        "attributes": attributes,
+        "links": len(span.links or ()),
+    }
+
+
+def _drain_request_started_emits() -> None:
+    """Wait for the gateway's request-started emits to run.
+
+    They go to a single-worker executor (``openai_gateway``'s
+    ``_GATEWAY_STARTED_EMIT_EXECUTOR``), so a no-op submitted behind them
+    finishes only after every earlier emit has.
+    """
+    from preloop.services import openai_gateway
+
+    openai_gateway._GATEWAY_STARTED_EMIT_EXECUTOR.submit(lambda: None).result(
+        timeout=10
+    )
+
+
 def project_model_secret(row: Any) -> dict[str, Any]:
     """Project a model's ``SecretReference`` without its material.
 
@@ -397,4 +508,80 @@ def collect(
             if secret is not None:
                 secrets.append(project_model_secret(secret))
         effects["model_secret"] = secrets
+    usage_rows = [r for r in api_usage_rows(db, account_id) if str(r.id) not in seeded]
+    sessions = runtime_session_rows(db, account_id)
+    if observe.get("gateway_audit"):
+        entries = crud_audit_log.get_by_account(
+            db, account_id=account_id, limit=_ROW_LIMIT
+        )
+        effects["gateway_audit"] = [
+            project_gateway_audit(r)
+            for r in sorted(entries, key=lambda r: (r.timestamp, r.id))
+            if r.action == "model_gateway_request"
+        ]
+    if observe.get("session_activity"):
+        effects["session_activity"] = [
+            project_activity(row)
+            for session in sessions
+            for row in sorted(
+                crud_runtime_session_activity.list_for_runtime_session(
+                    db,
+                    account_id=str(account_id),
+                    runtime_session_id=str(session.id),
+                    limit=_ROW_LIMIT,
+                ),
+                key=lambda r: (r.timestamp, r.activity_type),
+            )
+            if row.activity_type == "model_gateway_call"
+        ]
+    if observe.get("execution_logs"):
+        effects["execution_logs"] = [
+            project_execution_log(row)
+            for log_type in ("model_gateway_call", "execution_tool_evidence")
+            for row in crud_flow_execution_log.list_by_type(
+                db, execution_id=UUID(observe["execution_id"]), log_type=log_type
+            )
+        ]
+    if observe.get("search_chunks"):
+        effects["search_chunks"] = [
+            project_search_chunk(chunk)
+            for row in usage_rows
+            for chunk in crud_session_search_document.list_for_source(
+                db, source_kind=SOURCE_KIND_GATEWAY_INTERACTION, source_id=str(row.id)
+            )
+        ]
+    if observe.get("session_summary"):
+        effects["session_summary"] = [
+            {
+                "summary": session.summary,
+                "summary_failure_reason": session.summary_failure_reason,
+                "summary_updated": session.summary_updated_at is not None,
+                "chunks": [
+                    project_search_chunk(chunk)
+                    for chunk in crud_session_search_document.list_for_source(
+                        db,
+                        source_kind=SOURCE_KIND_SESSION_SUMMARY,
+                        source_id=str(session.id),
+                    )
+                ],
+            }
+            for session in sessions
+        ]
+    if "realtime_events" in observe:
+        _drain_request_started_emits()
+        effects["realtime_events"] = sorted(
+            observe["realtime_events"],
+            key=lambda e: (
+                e["subject"].split(".", 1)[0],
+                str(e["event"].get("topic")),
+                str(e["event"].get("type")),
+            ),
+        )
+    if "index_documents" in observe:
+        effects["index_documents"] = list(observe["index_documents"])
+    if "otlp_spans" in observe:
+        effects["otlp_spans"] = sorted(
+            (project_span(s) for s in observe["otlp_spans"].get_finished_spans()),
+            key=lambda s: (s["name"], s["kind"]),
+        )
     return effects

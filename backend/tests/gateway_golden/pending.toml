@@ -449,93 +449,9 @@ follow_up = "T3.10"
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
 
-[pending."gf.side.activity.flow_log"]
-reason = "Activity and tool evidence not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.activity.redaction"]
-reason = "Activity and tool evidence not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.activity.session_activity"]
-reason = "Activity and tool evidence not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.activity.tool_evidence"]
-reason = "Activity and tool evidence not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.audit.budget_denied"]
-reason = "Audit rows not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.audit.failure"]
-reason = "Audit rows not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.audit.success"]
-reason = "Audit rows not yet projected into the corpus."
-follow_up = "T4.7"
-
-[pending."gf.side.events.budget_health"]
-reason = "NATS-backed event emission needs a broker or a capture seam."
-follow_up = "T4.7"
-
-[pending."gf.side.events.completed"]
-reason = "NATS-backed event emission needs a broker or a capture seam."
-follow_up = "T4.7"
-
-[pending."gf.side.events.nats_flow"]
-reason = "NATS-backed event emission needs a broker or a capture seam."
-follow_up = "T4.7"
-
-[pending."gf.side.events.request_started"]
-reason = "NATS-backed event emission needs a broker or a capture seam."
-follow_up = "T4.7"
-
-[pending."gf.side.otlp.failure_nonfatal"]
-reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
-follow_up = "T4.8"
-
-[pending."gf.side.otlp.list_models"]
-reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
-follow_up = "T4.8"
-
-[pending."gf.side.otlp.usage_span"]
-reason = "OTLP spans need an in-memory exporter assertion rather than a DB projection."
-follow_up = "T4.8"
-
-[pending."gf.side.search.capture_disabled"]
-reason = "Search indexing side effects need the index queue drained deterministically."
-follow_up = "T4.7"
-
-[pending."gf.side.search.gateway_document"]
-reason = "Search indexing side effects need the index queue drained deterministically."
-follow_up = "T4.7"
-
-[pending."gf.side.search.session_chunks"]
-reason = "Search indexing side effects need the index queue drained deterministically."
-follow_up = "T4.7"
-
-[pending."gf.side.summary.budget_denied"]
-reason = "Runtime session summary generation needs a default model and the summary cadence."
-follow_up = "T4.7"
-
-[pending."gf.side.summary.empty_output"]
-reason = "Runtime session summary generation needs a default model and the summary cadence."
-follow_up = "T4.7"
-
-[pending."gf.side.summary.generated"]
-reason = "Runtime session summary generation needs a default model and the summary cadence."
-follow_up = "T4.7"
-
 [pending."gf.side.summary.oss_core"]
-reason = "Runtime session summary generation needs a default model and the summary cadence."
-follow_up = "T4.7"
-
-[pending."gf.side.summary.usage_row"]
-reason = "Runtime session summary generation needs a default model and the summary cadence."
-follow_up = "T4.7"
+reason = "Matrix row E8: without the session_title_scheduler plugin service, core keeps the opening-prompt title and its own summary. Proved next to gf.plugin.title_scheduler.absent/admit with the stub-plugin harness; the summary itself is core and recorded under gf.side.summary.*."
+follow_up = "T4.9"
 
 [pending."gf.stream.shutdown_drain"]
 reason = "Planned-shutdown drain is a process-level contract on a real uvicorn server (SIGTERM with an open stream), proved next to gf.deploy.sigterm_drain rather than by the in-process wire corpus."

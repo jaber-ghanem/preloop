@@ -4,7 +4,7 @@
     "P14"
   ],
   "description": "Synthetic. Two identical upstream 5xx failures on the same model, one after the other. The first enqueues an admin alert and opens the quiet window; the second, inside the window, enqueues nothing. Exactly one alert is captured.",
-  "recorded_at_revision": "9288e0ac5d2a4f061ddd239da9b0a23dce3adaf6",
+  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

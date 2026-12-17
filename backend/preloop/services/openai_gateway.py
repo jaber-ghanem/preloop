@@ -279,6 +279,7 @@ from preloop.services.secret_service import (
     get_secret_service,
 )
 from preloop.utils.audit import log_model_gateway_request
+from preloop.utils.reporting_window import as_utc
 from preloop.utils.secret_scrubbing import scrub_secrets
 
 
@@ -1801,7 +1802,9 @@ class OpenAIGatewayService:
             # Fall through: we still roll to a new generation. A stale row left
             # open is a cosmetic defect; continuing to append a brand-new
             # conversation onto it is the bug this closer exists to prevent.
-        stamp = int((ended_at or datetime.now(timezone.utc)).timestamp())
+        # Stored times are naive UTC; ``.timestamp()`` on a naive value reads
+        # it in the host's zone, which would move the id by the zone offset.
+        stamp = int(as_utc(ended_at or datetime.now(timezone.utc)).timestamp())
         return f"{base_source_id}{IDLE_GENERATION_INFIX}{stamp}"
 
     def _resolve_parent_runtime_session_id(
@@ -2309,7 +2312,7 @@ class OpenAIGatewayService:
             {
                 "id": alias,
                 "object": "model",
-                "created": int(ai_model.created_at.timestamp())
+                "created": int(as_utc(ai_model.created_at).timestamp())
                 if ai_model.created_at
                 else 0,
                 "owned_by": "preloop",

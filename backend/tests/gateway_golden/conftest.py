@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
-import time
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -15,13 +13,6 @@ from fastapi.testclient import TestClient
 from .upstream import GoldenUpstream
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-
-# The suite runs on a UTC clock, as the gateway's containers do. An idle
-# runtime-session generation is named ``<principal>:idle-<epoch>`` from
-# ``int(naive_utc_datetime.timestamp())``, which Python reads in the host's
-# zone; on any other zone the id (and so the fixture) would move.
-os.environ["TZ"] = "UTC"
-time.tzset()
 
 
 @pytest.fixture(scope="module")

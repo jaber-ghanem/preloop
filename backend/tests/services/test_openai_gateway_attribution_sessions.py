@@ -1393,6 +1393,48 @@ def test_idle_signal_less_session_rolls_to_a_new_generation(db_session, test_use
     assert ":idle-" in _source_id_for(db_session, test_user, rows[1])
 
 
+def test_idle_generation_is_named_from_utc_on_any_host_zone(
+    db_session, test_user, monkeypatch
+):
+    """The generation's epoch is the UTC instant, whatever the host's zone.
+
+    Session times are stored as naive UTC. Reading one with ``.timestamp()``
+    interprets it in the host's zone, which shifts the id by the zone offset
+    on any host that is not UTC.
+    """
+    import time
+
+    if not hasattr(time, "tzset"):
+        pytest.skip("time.tzset unavailable on this platform")
+    _create_gateway_model(db_session, test_user.account_id)
+    api_key = _durable_key(db_session, test_user, "gemini_cli")
+    payload = {"model": "openai/gpt-5", "messages": [{"role": "user", "content": "hi"}]}
+
+    _run_chat(_service(db_session, test_user, api_key), payload)
+    first = _openai_usage_rows(db_session)[0]
+    stale = crud_runtime_session.get_account_session(
+        db_session,
+        account_id=str(first.account_id),
+        runtime_session_id=str(first.runtime_session_id),
+    )
+    instant = datetime(2020, 1, 1)  # naive UTC, as the column stores it
+    stale.last_activity_at = instant
+    stale.started_at = instant
+    db_session.add(stale)
+    db_session.flush()
+
+    monkeypatch.setenv("TZ", "Europe/Madrid")
+    time.tzset()
+    try:
+        _run_chat(_service(db_session, test_user, api_key), payload)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+    rows = _openai_usage_rows(db_session)
+    assert _source_id_for(db_session, test_user, rows[1]).endswith(":idle-1577836800")
+
+
 def test_active_signal_less_session_is_not_split(db_session, test_user):
     """Inside the window, consecutive turns stay in one session."""
     _create_gateway_model(db_session, test_user.account_id)

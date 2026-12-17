@@ -342,11 +342,6 @@ same as a proven cutover.
   move the corpus. The catalog tier itself (`cost_source: catalog`) is
   therefore not recorded; it is a lookup table, and the Rust gateway's copy is
   checked against the snapshot rather than against a wire fixture.
-- **The suite pins `TZ=UTC`.** The idle runtime-session generation is named
-  `<principal>:idle-<epoch>` from `int(naive_utc_datetime.timestamp())`, which
-  Python reads in the host's zone. The containers run UTC, so production is
-  right; the suite sets the zone so the recorded id does not depend on the
-  machine. A Rust gateway must derive the epoch from UTC explicitly.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

@@ -4,7 +4,7 @@
     "B3"
   ],
   "description": "Synthetic. Transcode-pinned text turn: the chat reply is rebuilt as a Responses object with `output_text` and input/output/total usage. `model` is the gateway alias, and the message item reuses the response id.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

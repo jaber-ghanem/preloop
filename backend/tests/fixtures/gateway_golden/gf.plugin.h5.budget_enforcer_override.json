@@ -1,0 +1,75 @@
+{
+  "id": "gf.plugin.h5.budget_enforcer_override",
+  "matrix_rows": [
+    "E3"
+  ],
+  "description": "Synthetic. The plugin overrides `get_budget_enforcer` with one that raises the legacy 403 \"budget exceeded\". Core renders every budget denial as its 429 contract, whoever raised it.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "dependencies": {
+        "get_budget_enforcer": "deny_budget"
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "3600",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "error": {
+        "message": "Model gateway budget exceeded for this team.",
+        "type": "insufficient_quota",
+        "param": null,
+        "code": "insufficient_quota",
+        "preloop_code": "budget_limit_exceeded"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "enforce_or_raise",
+        "account_id": "<uuid:1>",
+        "model": "golden/openai-chat",
+        "answer": "deny_budget"
+      }
+    ]
+  }
+}

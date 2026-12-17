@@ -4,7 +4,7 @@
     "S4"
   ],
   "description": "Synthetic. A session's first successful call refreshes its summary inline, before the response returns. The second upstream request is the summary prompt, and the session stores the reply with a `session_summary` search chunk. gf.side.usage.internal_summary pins how that call is billed.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

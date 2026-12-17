@@ -396,7 +396,9 @@ def collect(
             (lists the seeding
             fills) add what the background writers were handed;
             ``recorded_payload`` (a list the seeding fills) adds the
-            payloads usage recording was handed. Each
+            payloads usage recording was handed; ``plugin_calls`` (the stub
+            plugin's call log) every call into the stub; ``session_titles``
+            each session's title and title admission count. Each
             is keyed separately so fixtures that do not ask for it are
             unchanged.
 
@@ -577,6 +579,19 @@ def collect(
                 str(e["event"].get("type")),
             ),
         )
+    if observe.get("session_titles"):
+        # Title admission commits through its own session; reread the rows.
+        db.expire_all()
+        effects["session_titles"] = [
+            {
+                "session_source_id": session.session_source_id,
+                "title": session.title,
+                "title_request_count": session.title_request_count,
+            }
+            for session in runtime_session_rows(db, account_id)
+        ]
+    if "plugin_calls" in observe:
+        effects["plugin_calls"] = list(observe["plugin_calls"])
     if "index_documents" in observe:
         effects["index_documents"] = list(observe["index_documents"])
     if "otlp_spans" in observe:

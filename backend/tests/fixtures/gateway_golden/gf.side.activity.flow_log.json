@@ -4,7 +4,7 @@
     "S7"
   ],
   "description": "Synthetic. A flow-execution call appends a `model_gateway_call` row to the execution's log, with the slimmed payload and its `body_compaction` marker, and logs no session activity. Every execution call also stores tool evidence, empty here. The execution's runtime session gets its first summary too.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

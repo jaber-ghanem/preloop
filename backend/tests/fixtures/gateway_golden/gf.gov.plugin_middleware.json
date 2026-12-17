@@ -1,0 +1,74 @@
+{
+  "id": "gf.gov.plugin_middleware",
+  "matrix_rows": [
+    "G10"
+  ],
+  "description": "Synthetic. The guard answers 403 itself, before any route runs: no authentication, no usage row, nothing dispatched.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "role": "gateway",
+      "middleware": "deny"
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Blocked by the golden plugin's request guard."
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "on_gateway_startup",
+        "plugin": "golden-stub"
+      },
+      {
+        "call": "middleware",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "answer": "deny"
+      },
+      {
+        "call": "on_gateway_shutdown",
+        "plugin": "golden-stub"
+      }
+    ]
+  }
+}

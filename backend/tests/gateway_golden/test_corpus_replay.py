@@ -51,6 +51,7 @@ def test_fixture_matches_recorded_behavior(
         monkeypatch=monkeypatch,
         upstream_tls_base_url=golden_upstream.tls_base_url,
         upstream_ca_path=golden_upstream.ca_path,
+        request_specs=[spec.to_json() for spec in (*case.prelude, case.request)],
     )
 
     case.script(golden_upstream.script)

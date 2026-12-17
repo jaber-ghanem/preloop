@@ -162,9 +162,78 @@
               "index_documents",
               "search_chunks",
               "session_summary",
-              "otlp_spans"
+              "otlp_spans",
+              "plugin_calls",
+              "session_titles"
             ]
           }
+        },
+        "plugin": {
+          "type": "object",
+          "description": "A stub extension plugin built from data; see gateway_golden/plugins.py. Absent means no plugin beyond the builtin one.",
+          "properties": {
+            "role": { "enum": ["gateway"] },
+            "plugins": { "type": "array", "items": { "type": "string" } },
+            "fail_startup": { "type": "string" },
+            "services": {
+              "type": "object",
+              "properties": {
+                "hosted_spend": {
+                  "type": "object",
+                  "properties": {
+                    "prepare": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
+                    "prepare_native": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
+                    "guard_unmetered": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
+                    "selectable": { "type": "boolean" }
+                  },
+                  "additionalProperties": false
+                },
+                "entitlement_enforcement": { "enum": ["enforce", "waive", "raise"] },
+                "session_title_scheduler": { "enum": ["record"] },
+                "analysis_model_authorizer": { "enum": ["allow", "deny"] }
+              },
+              "additionalProperties": false
+            },
+            "hooks": {
+              "type": "object",
+              "properties": {
+                "authorizer": {
+                  "type": "object",
+                  "properties": {
+                    "deny": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "additionalProperties": false
+                },
+                "budget_extension": {
+                  "type": "object",
+                  "properties": {
+                    "extra_policy": {
+                      "type": "object",
+                      "required": ["period", "hard_limit_usd"],
+                      "properties": {
+                        "period": { "type": "string" },
+                        "hard_limit_usd": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "halt_ancestry": { "type": "array", "items": { "type": "string" } },
+                "billing_account": { "enum": ["unknown"] }
+              },
+              "additionalProperties": false
+            },
+            "dependencies": {
+              "type": "object",
+              "properties": {
+                "get_budget_enforcer": { "enum": ["record", "deny_budget"] }
+              },
+              "additionalProperties": false
+            },
+            "middleware": { "enum": ["record", "deny"] }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,
@@ -222,7 +291,23 @@
       "type": "object",
       "required": ["status", "headers"],
       "properties": {
-        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "status": {
+          "anyOf": [
+            { "type": "integer", "minimum": 100, "maximum": 599 },
+            { "type": "null" }
+          ],
+          "description": "Null only when startup_error is set: the gateway never served."
+        },
+        "startup_error": {
+          "type": "object",
+          "required": ["type", "message"],
+          "properties": {
+            "type": { "type": "string" },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false,
+          "description": "The exception the gateway's plugin startup raised; no request was sent."
+        },
         "headers": {
           "type": "object",
           "additionalProperties": { "type": "string" }
@@ -248,6 +333,20 @@
       "properties": {
         "api_usage": { "type": "array", "items": { "type": "object" } },
         "runtime_session": { "type": "array", "items": { "type": "object" } },
+        "plugin_calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["call"],
+            "properties": { "call": { "type": "string" } }
+          },
+          "description": "Every call the gateway made into the stub plugin, in order: method, contract arguments and the stub's answer. Present only when seed.observe asks for it."
+        },
+        "session_titles": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Each runtime session's title and title admission count (title_request_count). Present only when seed.observe asks for it."
+        },
         "ai_model": {
           "type": "array",
           "items": { "type": "object" },

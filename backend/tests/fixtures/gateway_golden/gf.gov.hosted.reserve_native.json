@@ -1,0 +1,126 @@
+{
+  "id": "gf.gov.hosted.reserve_native",
+  "matrix_rows": [
+    "G8"
+  ],
+  "description": "Synthetic. The meter refuses a native Responses call with a 402 credit error. The plugin's error reaches the client unchanged and is not retried; nothing is dispatched.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "hosted": true,
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "public_endpoint": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "services": {
+        "hosted_spend": {
+          "prepare_native": "refuse_credit"
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/responses",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "input": "Say hello."
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 402,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Hosted credit exhausted; add credit or use your own provider key.",
+        "type": "api_error",
+        "param": null,
+        "code": "hosted_credit_exhausted"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/responses",
+        "method": "POST",
+        "status_code": 402,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/openai-chat",
+        "provider_name": "openai",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "prepare_native",
+        "account_id": "<uuid:3>",
+        "model": "golden/openai-chat",
+        "body_model": "gpt-4o-mini",
+        "url": "<upstream>/responses",
+        "owns_session": true,
+        "answer": "refuse_credit"
+      }
+    ]
+  }
+}

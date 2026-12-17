@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from .cases import CASES
-from .corpus import CORPUS_DIR
+from .corpus import CORPUS_DIR, load_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MATRIX_PATH = REPO_ROOT / "docs" / "architecture" / "gateway-migration" / "matrix.md"
@@ -177,3 +177,21 @@ def test_no_fixture_contains_credential_material() -> None:
             if needle in text:
                 leaked.append(f"{path.name}: contains {needle!r}")
     assert not leaked, "Credential material in the corpus:\n" + "\n".join(leaked)
+
+
+def test_a_plugin_that_registers_nothing_changes_nothing() -> None:
+    """Matrix E10: installing an empty plugin leaves the wire and rows alone.
+
+    ``gf.plugin.absent.core_parity`` sends the request of its baseline with a
+    stub plugin that registers no service, hook, override or middleware.
+    Everything but the seed must equal the baseline, so a port that calls
+    into the plugin boundary unconditionally, or changes behavior merely
+    because one is loaded, fails here rather than in production.
+    """
+    from .cases.plugins import CORE_PARITY_BASELINE
+
+    parity = load_fixture(CORPUS_DIR / "gf.plugin.absent.core_parity.json")
+    baseline = load_fixture(CORPUS_DIR / f"{CORE_PARITY_BASELINE}.json")
+    for part in ("client_request", "upstream_exchange", "gateway_response"):
+        assert getattr(parity, part) == getattr(baseline, part), part
+    assert parity.db_effects == baseline.db_effects

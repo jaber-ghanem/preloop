@@ -32,6 +32,7 @@ from preloop.models.crud import (
     crud_managed_agent,
     crud_managed_agent_ai_model_binding,
     crud_runtime_session,
+    crud_runtime_session_activity,
 )
 from preloop.services.secret_service import ANTHROPIC_CLAUDE_CODE_OAUTH_CREDENTIAL_TYPE
 
@@ -39,7 +40,9 @@ from .recorder import (
     BEARER_PLACEHOLDER,
     CLAUDE_ORG_PLACEHOLDER,
     MARKER_PLACEHOLDER,
+    MODEL_PLACEHOLDER,
     REASONING_PLACEHOLDER,
+    RUNTIME_SESSION_PLACEHOLDER,
     TOKEN_PLACEHOLDER,
     UPSTREAM_SECRET_PLACEHOLDER,
 )
@@ -244,6 +247,7 @@ def seed_case(
     monkeypatch: Any,
     upstream_tls_base_url: str = "",
     upstream_ca_path: str = "",
+    request_specs: list[Any] | None = None,
 ) -> SeededCase:
     """Build the account state a fixture's ``seed`` block describes.
 
@@ -255,6 +259,9 @@ def seed_case(
         monkeypatch: Used to apply ``seed.settings`` for this case only.
         upstream_tls_base_url: The same upstream's HTTPS ``/v1`` base URL.
         upstream_ca_path: PEM of the CA that issued its certificate.
+        request_specs: The case's requests, as fixture documents. A path or
+            body naming ``<model:primary>`` or ``<runtime_session:pinned>``
+            gets the seeded id.
 
     Returns:
         The values the recorder needs to send, mask and normalize.
@@ -352,6 +359,30 @@ def seed_case(
             started_at=now,
             ended_at=now if seed.runtime_session.get("ended") else None,
         )
+        if seed.runtime_session.get("opening_prompt"):
+            # The harness's transcript: the opening prompt the session list
+            # reads. Gateway traffic carries none of its own.
+            from types import SimpleNamespace
+
+            crud_runtime_session_activity.add_transcript_messages(
+                db,
+                account_id=account_id,
+                runtime_session_id=runtime_session.id,
+                source="golden",
+                record=SimpleNamespace(
+                    transcript=[
+                        SimpleNamespace(
+                            role="user",
+                            text=seed.runtime_session["opening_prompt"],
+                            timestamp=None,
+                        )
+                    ],
+                    external_id="golden-transcript",
+                    conversation_id=None,
+                ),
+                timestamp=now,
+                summary_limit=1000,
+            )
         if seed.runtime_session.get("summary"):
             # A last-good summary from an earlier refresh, which a failed
             # attempt must keep.
@@ -471,6 +502,17 @@ def seed_case(
         live = SYNTHETIC_SECRETS[name]
         substitutions[f"<secret:{name}>"] = live
         literals[live] = f"<secret:{name}>"
+    # Ids an API route takes in its path or body. Written back as their
+    # placeholder only when the case uses them, so the ids every other
+    # fixture shows as ``<uuid:N>`` are unchanged.
+    request_text = json.dumps(request_specs or [], default=str)
+    by_placeholder = {MODEL_PLACEHOLDER: str(primary_model.id)}
+    if runtime_session is not None:
+        by_placeholder[RUNTIME_SESSION_PLACEHOLDER] = str(runtime_session.id)
+    for placeholder, live in by_placeholder.items():
+        if placeholder in request_text:
+            substitutions[placeholder] = live
+            literals[live] = placeholder
     if seed.marker is not None:
         assert flow is not None and execution is not None, "marker needs a flow"
         marker = _execution_marker(account_id, flow, execution, forged=seed.marker)
@@ -535,6 +577,15 @@ def seed_case(
             observe[name] = _capture_index_documents(monkeypatch)
         elif name == "otlp_spans":
             observe[name] = _capture_otlp_spans()
+        elif name == "plugin_calls":
+            from . import plugins
+
+            installation = plugins.active()
+            assert installation is not None, "observe plugin_calls needs a plugin"
+            observe[name] = installation.log
+        elif name == "session_titles":
+            _bind_session_factory(db, monkeypatch)
+            observe[name] = True
         elif name == "policy_effects":
             observe[name] = (
                 policy_capture
@@ -1049,16 +1100,38 @@ def _seed_subscription(db: Session, account_id: Any, spec: dict[str, Any]) -> No
 
 
 def _run_as_hosted(monkeypatch: Any) -> None:
-    """Behave as a hosted instance with no plugin registered.
+    """Behave as a hosted instance, with only the case's stub plugin if any.
 
-    Entitlement enforcement asks the plugin manager, and with none registered
-    the core caps apply (matrix G3).
+    Entitlement enforcement and hosted metering ask the plugin manager. With
+    no stub the manager is empty and the core caps apply (matrix G3); a case
+    that declares ``plugin`` has already installed its own manager, which is
+    kept.
     """
-    from preloop.plugins import PluginManager
+    from . import plugins
 
     monkeypatch.setenv("PRELOOP_HOSTED", "true")
-    monkeypatch.setattr("preloop.plugins.get_plugin_manager", PluginManager)
-    monkeypatch.setattr("preloop.plugins.base._plugin_manager", None)
+    if plugins.active() is None:
+        from preloop.plugins import PluginManager
+
+        monkeypatch.setattr("preloop.plugins.base._plugin_manager", PluginManager())
+
+
+def _bind_session_factory(db: Session, monkeypatch: Any) -> None:
+    """Open the sessions ``get_session_factory`` hands out on the test connection.
+
+    Session-title admission opens its own session and commits, outside the
+    request's. Bound to the test connection with a savepoint per session,
+    its write stays inside the test transaction, where the projection reads
+    it and the teardown rolls it back.
+    """
+    connection = db.connection()
+
+    def factory() -> Session:
+        return Session(bind=connection, join_transaction_mode="create_savepoint")
+
+    monkeypatch.setattr(
+        "preloop.models.db.session.get_session_factory", lambda: factory
+    )
 
 
 def _fail_policy_load(monkeypatch: Any) -> None:

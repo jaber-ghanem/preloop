@@ -5,7 +5,7 @@
     "B2"
   ],
   "description": "Synthetic. A streaming answer whose upstream chunks carry an extra field (system_fingerprint) and an empty keep-alive delta. Chunks are re-emitted as chat.completion.chunk under the alias: system_fingerprint is not relayed, the empty delta is dropped, and the usage chunk is withheld because the client did not ask for it (include_usage is still requested upstream).",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

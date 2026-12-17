@@ -5,7 +5,7 @@
     "S8"
   ],
   "description": "Synthetic. The prompt carries a GitHub-token-shaped string (`<secret:prompt_token>` in the fixture). Every store masks it: the activity payload, the queued search document and the session chunks (the last marked `redacted`). It still reaches the upstream, in the request and in the summary call's excerpt, because it is the prompt.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

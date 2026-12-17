@@ -1,0 +1,87 @@
+{
+  "id": "gf.plugin.h5.extra_policy_deny",
+  "matrix_rows": [
+    "E3"
+  ],
+  "description": "Synthetic. The H5 budget extension adds a $0.001 monthly policy on the request's own account, which has no policy of its own. The estimate passes it, so the gateway refuses with its budget 429 and writes no usage row.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "public_endpoint": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "hooks": {
+        "budget_extension": {
+          "extra_policy": {
+            "period": "monthly",
+            "hard_limit_usd": 0.001
+          }
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "max_tokens": 10
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "<seconds-until-period-reset>",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "error": {
+        "message": "Model gateway budget exceeded: account monthly hard limit of $0.00 reached (current spend $0.00, projected $0.01)",
+        "type": "insufficient_quota",
+        "param": null,
+        "code": "insufficient_quota",
+        "preloop_code": "budget_limit_exceeded"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "extra_policies",
+        "account_id": "<uuid:1>",
+        "model_alias": "golden/openai-chat"
+      }
+    ]
+  }
+}

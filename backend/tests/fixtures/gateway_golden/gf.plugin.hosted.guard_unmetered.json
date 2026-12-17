@@ -1,0 +1,212 @@
+{
+  "id": "gf.plugin.hosted.guard_unmetered",
+  "matrix_rows": [
+    "E7"
+  ],
+  "description": "Synthetic. A passing guard on the Claude subscription passthrough, which the upstream overloads once (529). The guard is asked once, before the passthrough's retry loop; the retry succeeds.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "anthropic/claude-fable-5",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-fable-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "credential": "claude_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "claude_code"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "anthropic/claude-fable-5"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    },
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "services": {
+        "hosted_spend": {
+          "guard_unmetered": "pass"
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "anthropic/claude-fable-5",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/v1/messages",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "anthropic-client-platform": "claude-code",
+          "anthropic-version": "2023-06-01",
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "claude-fable-5",
+          "max_tokens": 64,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "stream": false
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/v1/messages",
+        "headers": {
+          "anthropic-beta": "oauth-2025-04-20",
+          "anthropic-client-platform": "claude-code",
+          "anthropic-version": "2023-06-01",
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "claude-fable-5",
+          "max_tokens": 64,
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello."
+            }
+          ],
+          "stream": false
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-runtime-session-id": "<uuid:1>"
+    },
+    "body": {
+      "id": "<id:1>",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-fable-5",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello there."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 11,
+        "output_tokens": 9
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/anthropic/v1/messages",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "anthropic/claude-fable-5",
+        "provider_name": "anthropic",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 11,
+        "completion_tokens": 9,
+        "total_tokens": 20,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "subscription",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:2>",
+        "api_key_id": "<uuid:3>",
+        "runtime_session_id": "<uuid:1>",
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "oauth",
+          "api_equivalent_cost": 0.0,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 1,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "gateway_source": "direct",
+          "client": "unknown",
+          "client_request_id": null,
+          "gateway_subject_id": null,
+          "gateway_subject_email": null
+        }
+      }
+    ],
+    "runtime_session": [
+      {
+        "session_source_type": "custom",
+        "session_source_id": "<agent:a>",
+        "session_reference": null,
+        "parent_session_id": null,
+        "root_session_id": null,
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "alias": null,
+        "subagent_role": null,
+        "ended_at": null
+      }
+    ],
+    "plugin_calls": [
+      {
+        "call": "guard_unmetered",
+        "model": "anthropic/claude-fable-5",
+        "answer": "pass"
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@
     "P6"
   ],
   "description": "Synthetic. A qwen model answers with reasoning_content and a tool call but finish_reason 'stop': the reasoning is kept on the client message and the finish reason becomes tool_calls.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/qwen",

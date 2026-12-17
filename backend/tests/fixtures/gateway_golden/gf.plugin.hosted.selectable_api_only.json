@@ -1,0 +1,79 @@
+{
+  "id": "gf.plugin.hosted.selectable_api_only",
+  "matrix_rows": [
+    "E7"
+  ],
+  "description": "Synthetic. The meter says the hosted model is not selectable. That answer only shapes the API's model pickers: the gateway's own model list neither asks nor hides the model.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "hosted": true,
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "hosted": true,
+    "public_endpoint": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "services": {
+        "hosted_spend": {
+          "selectable": false
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "golden/openai-chat",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ],
+      "models": [
+        {
+          "id": "golden/openai-chat",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "plugin_calls": []
+  }
+}

@@ -50,6 +50,12 @@ CLAUDE_ORG_PLACEHOLDER = "<header:claude_org>"
 REASONING_PLACEHOLDER = "<reasoning:deepseek>"
 
 
+#: Stand-ins, in an API route's path or body, for the primary model's id and
+#: the seeded runtime session's id.
+MODEL_PLACEHOLDER = "<model:primary>"
+RUNTIME_SESSION_PLACEHOLDER = "<runtime_session:pinned>"
+
+
 def recording_enabled() -> bool:
     """Return whether fixtures should be (re)written this run."""
     return os.getenv(RECORD_ENV_VAR, "").strip().lower() in {"1", "true", "yes"}
@@ -217,8 +223,15 @@ class SeedSpec:
             ``execution_logs`` (activity and tool evidence),
             ``realtime_events`` (everything handed to the NATS publisher),
             ``index_documents`` and ``search_chunks`` (search indexing),
-            ``session_summary`` (each session's summary outcome) and
-            ``otlp_spans`` (OTLP spans, exported to memory).
+            ``session_summary`` (each session's summary outcome),
+            ``otlp_spans`` (OTLP spans, exported to memory),
+            ``plugin_calls`` (every call into the stub plugin, see
+            ``plugin``) and ``session_titles`` (each session's title and
+            title admission count).
+        plugin: A stub extension plugin, described in
+            ``gateway_golden.plugins``: its services, account hooks,
+            dependency override, middleware and lifecycle. ``role:
+            gateway`` runs the case on a gateway-role app.
     """
 
     alias: str = "golden/openai-chat"
@@ -270,6 +283,7 @@ class SeedSpec:
     account_meta: dict[str, Any] = field(default_factory=dict)
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
+    plugin: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
         """Return the fixture-file representation of this seed.
@@ -338,6 +352,7 @@ _OPTIONAL_SEED_FIELDS = (
     "account_meta",
     "settings",
     "observe",
+    "plugin",
 )
 
 
@@ -465,6 +480,21 @@ def record_case(
     Returns:
         The recorded fixture, fully normalized.
     """
+    normalizer = Normalizer(upstream_base_url=upstream.base_url, literals=literals)
+    startup_error = getattr(client, "golden_startup_error", None)
+    if startup_error is not None:
+        return _record_refused_startup(
+            case,
+            startup_error,
+            db=db,
+            account_id=account_id,
+            normalizer=normalizer,
+            upstream=upstream,
+            revision=revision,
+            asgi_spec_version=asgi_spec_version,
+            credentials=credentials or {},
+            observe=observe,
+        )
     prelude_requests: list[dict[str, Any]] = []
     for earlier in case.prelude:
         prelude_status, _headers, _body = _issue(
@@ -484,8 +514,12 @@ def record_case(
     status, headers, body_bytes = _issue(
         client, case.request, sent_path, sent_headers, sent_body
     )
+    # A gateway-role app is stopped here, so the plugins' shutdown is part of
+    # what the case records.
+    close_lifespan = getattr(client, "golden_close_lifespan", None)
+    if close_lifespan is not None:
+        close_lifespan()
 
-    normalizer = Normalizer(upstream_base_url=upstream.base_url, literals=literals)
     gateway_response: dict[str, Any] = {
         "status": status,
         "headers": normalizer.normalize(filter_headers(headers)),
@@ -516,6 +550,50 @@ def record_case(
             effects.collect(db, account_id, observe=observe)
         ),
         prelude_requests=prelude_requests,
+    )
+
+
+def _record_refused_startup(
+    case: FixtureCase,
+    error: BaseException,
+    *,
+    db: Session,
+    account_id: Any,
+    normalizer: Normalizer,
+    upstream: GoldenUpstream,
+    revision: str,
+    asgi_spec_version: str,
+    credentials: dict[str, str],
+    observe: dict[str, Any] | None,
+) -> Fixture:
+    """Record a gateway whose plugin startup failed: nothing was served.
+
+    The client request is written as the request a client would have sent,
+    but it is never sent. ``gateway_response`` carries no status, only the
+    exception the startup raised, which is what an ASGI server sees before it
+    refuses to accept connections.
+    """
+    gateway_response = {
+        "status": None,
+        "headers": {},
+        "body": None,
+        "startup_error": {"type": type(error).__name__, "message": str(error)},
+    }
+    return Fixture(
+        id=case.id,
+        matrix_rows=list(case.matrix_rows),
+        description=case.description,
+        recorded_at_revision=revision,
+        asgi_spec_version=asgi_spec_version,
+        seed=case.seed.to_json(),
+        client_request=case.request.to_json(),
+        upstream_exchange=_capture_upstream(
+            upstream, normalizer, credentials=credentials
+        ),
+        gateway_response=gateway_response,
+        db_effects=normalizer.normalize(
+            effects.collect(db, account_id, observe=observe)
+        ),
     )
 
 

@@ -1,0 +1,77 @@
+{
+  "id": "gf.plugin.h4.deny_model",
+  "matrix_rows": [
+    "E2"
+  ],
+  "description": "Synthetic. The authorizer denies the requested model. The gateway treats it as not configured for the caller: nothing is dispatched and no usage row is written.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "hooks": {
+        "authorizer": {
+          "deny": [
+            "golden/openai-chat"
+          ]
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/openai-chat",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Model 'golden/openai-chat' is not configured for this agent. Models available to this credential: none. Add it under the agent's Models & spend in the Preloop console, or re-run `preloop agents onboard` with it selected.",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "model_not_authorized"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "authorize",
+        "account_id": "<uuid:1>",
+        "action": "model:invoke",
+        "resource": "golden/openai-chat",
+        "answer": "deny"
+      }
+    ]
+  }
+}

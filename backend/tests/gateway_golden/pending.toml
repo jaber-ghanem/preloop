@@ -205,22 +205,6 @@ follow_up = "T2.2"
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
 
-[pending."gf.gov.hosted.guard_unmetered_refusal"]
-reason = "Hosted spend metering requires the proprietary billing plugin."
-follow_up = "T4.4"
-
-[pending."gf.gov.hosted.no_plugin"]
-reason = "Hosted spend metering requires the proprietary billing plugin."
-follow_up = "T4.4"
-
-[pending."gf.gov.hosted.reserve_litellm"]
-reason = "Hosted spend metering requires the proprietary billing plugin."
-follow_up = "T4.4"
-
-[pending."gf.gov.hosted.reserve_native"]
-reason = "Hosted spend metering requires the proprietary billing plugin."
-follow_up = "T4.4"
-
 [pending."gf.gov.notes.anthropic"]
 reason = "Operator note delivery needs agent_control_command fixtures."
 follow_up = "T4.4"
@@ -240,18 +224,6 @@ follow_up = "T4.4"
 [pending."gf.gov.notes.store_failure"]
 reason = "Operator note delivery needs agent_control_command fixtures."
 follow_up = "T4.4"
-
-[pending."gf.gov.plugin_dependency_override"]
-reason = "Plugin extension boundary requires plugin fixtures."
-follow_up = "T4.9"
-
-[pending."gf.gov.plugin_middleware"]
-reason = "Plugin extension boundary requires plugin fixtures."
-follow_up = "T4.9"
-
-[pending."gf.gov.plugin_startup_failure"]
-reason = "Plugin extension boundary requires plugin fixtures."
-follow_up = "T4.9"
 
 [pending."gf.gov.tools.choice_sanitize"]
 reason = "Governance tool stripping not yet recorded."
@@ -296,102 +268,6 @@ follow_up = "T3.10"
 [pending."gf.openai.models.codex_catalog"]
 reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
 follow_up = "T3.8"
-
-[pending."gf.plugin.absent.core_parity"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.analysis_authorizer.allow"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.analysis_authorizer.deny"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.dependency_override"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.entitlement.disabled"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.entitlement.enabled"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.entitlement.service_error_fallback"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h4.allow_default"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h4.deny_model"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h5.budget_enforcer_override"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h5.extra_policy_deny"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h6.ancestor_halt"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h6.no_hook"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h7.billing_account"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.h7.no_hook"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.hosted.guard_unmetered"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.hosted.prepare_litellm"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.hosted.prepare_native"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.hosted.selectable_api_only"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.lifecycle.start_stop"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.lifecycle.startup_failure"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.middleware_install"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.title_scheduler.absent"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
-
-[pending."gf.plugin.title_scheduler.admit"]
-reason = "Requires the proprietary plugin package or a stub plugin harness."
-follow_up = "T4.9"
 
 [pending."gf.provider.codex.chat_stream_bridge"]
 reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
@@ -448,10 +324,6 @@ follow_up = "T3.10"
 [pending."gf.provider.runner.responses_translate"]
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
-
-[pending."gf.side.summary.oss_core"]
-reason = "Matrix row E8: without the session_title_scheduler plugin service, core keeps the opening-prompt title and its own summary. Proved next to gf.plugin.title_scheduler.absent/admit with the stub-plugin harness; the summary itself is core and recorded under gf.side.summary.*."
-follow_up = "T4.9"
 
 [pending."gf.stream.shutdown_drain"]
 reason = "Planned-shutdown drain is a process-level contract on a real uvicorn server (SIGTERM with an open stream), proved next to gf.deploy.sigterm_drain rather than by the in-process wire corpus."

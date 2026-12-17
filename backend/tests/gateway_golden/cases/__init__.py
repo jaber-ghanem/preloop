@@ -17,6 +17,7 @@ from .gemini import GEMINI_CASES
 from .governance import GOVERNANCE_CASES
 from .models_auth import MODELS_AUTH_CASES
 from .openai import OPENAI_CASES
+from .plugins import PLUGIN_CASES
 from .responses import RESPONSES_CASES
 from .side_effects import SIDE_EFFECTS_CASES
 
@@ -32,6 +33,7 @@ CASES: list[FixtureCase] = [
     *ACCOUNTING_CASES,
     *ERRORS_STREAMS_CASES,
     *SIDE_EFFECTS_CASES,
+    *PLUGIN_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

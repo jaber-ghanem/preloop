@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import subprocess
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Iterator
+from unittest.mock import AsyncMock
 
 import fastapi
 import pytest
@@ -94,8 +97,8 @@ def _reset_governance_state() -> Iterator[None]:
     """Forget process-wide governance state on either side of a case.
 
     The kill switch caches halted scopes for five seconds and account
-    governance for thirty, both keyed by account id; the H6 halt ancestry,
-    the sensitive-data rule cache, the unpriced-model alert cooldown and the
+    governance for thirty, both keyed by account id; the account hooks
+    (H4-H7), the analysis-model authorizer, the sensitive-data rule cache, the unpriced-model alert cooldown and the
     gateway 5xx alert quiet windows are module state too. A case seeds its
     own and must not see another's.
 
@@ -108,6 +111,7 @@ def _reset_governance_state() -> Iterator[None]:
     from preloop.services import (
         gateway_error_alerts,
         kill_switch,
+        optimization_gating,
         subscription_quota,
         unpriced_model_alert,
     )
@@ -120,7 +124,8 @@ def _reset_governance_state() -> Iterator[None]:
 
     def reset() -> None:
         kill_switch.invalidate_kill_switch_cache()
-        account_hooks.register_halt_ancestry(None)
+        account_hooks.reset_account_hooks()
+        optimization_gating.register_analysis_model_authorizer(None)
         clear_account_governance_cache()
         storage.invalidate_cache()
         unpriced_model_alert.reset_alert_state_for_tests()
@@ -132,6 +137,48 @@ def _reset_governance_state() -> Iterator[None]:
     reset()
     yield
     reset()
+
+
+@pytest.fixture(autouse=True)
+def _golden_plugins(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    _reset_governance_state: None,
+) -> Iterator[None]:
+    """Install the case's stub plugin before the app is built.
+
+    ``create_app`` applies plugin dependency overrides and middleware when it
+    runs, and Starlette refuses middleware once an app has started, so the
+    manager must be in place before the ``app`` fixture. Autouse fixtures are
+    set up before the ones a test asks for, and the case is already known
+    from the parametrization.
+
+    On the shared all-role app no lifespan starts plugins (``TESTING``), so
+    the harness runs ``startup_gateway`` and ``shutdown_gateway`` around the
+    case. A gateway-role case leaves both to the app's own lifespan.
+    """
+    callspec = getattr(request.node, "callspec", None)
+    case = callspec.params.get("case") if callspec is not None else None
+    spec = getattr(getattr(case, "seed", None), "plugin", None)
+    if spec is None:
+        yield
+        return
+    from . import plugins
+
+    installation = plugins.install(spec, monkeypatch)
+    if installation.gateway_role:
+        monkeypatch.setenv("PRELOOP_SERVICE_ROLE", "gateway")
+        monkeypatch.setenv("DB_MONITORING_ENABLED", "false")
+        monkeypatch.setattr("preloop.api.app.connect_nats", AsyncMock())
+        monkeypatch.setattr("preloop.api.app.close_nats", AsyncMock())
+    else:
+        asyncio.run(installation.manager.startup_gateway())
+    try:
+        yield
+    finally:
+        if not installation.gateway_role:
+            asyncio.run(installation.manager.shutdown_gateway())
+        plugins.uninstall()
 
 
 @pytest.fixture(scope="session")
@@ -181,8 +228,44 @@ def asgi_spec_version() -> dict[str, Any]:
 
 @pytest.fixture()
 def golden_client(
-    app: fastapi.FastAPI, asgi_spec_version: dict[str, Any]
+    app: fastapi.FastAPI,
+    asgi_spec_version: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[TestClient]:
-    """A client that reports which ASGI spec version the gateway served under."""
-    with TestClient(_SpecVersionProbe(app, asgi_spec_version)) as client:
+    """A client that reports which ASGI spec version the gateway served under.
+
+    On a gateway-role case the lifespan runs with ``TESTING`` off, so it
+    starts and stops the plugins as a deployed gateway does, and ``TESTING``
+    is back on before any request: the indexing queues and the live price
+    lookup read it per call and must not start real workers. The client
+    carries ``golden_close_lifespan`` so the recorder can stop the app, and
+    log the plugins' shutdown, before it collects the side effects. A
+    startup failure is kept on ``golden_startup_error`` rather than raised:
+    it is what such a case records.
+    """
+    from . import plugins
+
+    installation = plugins.active()
+    client = TestClient(_SpecVersionProbe(app, asgi_spec_version))
+    if installation is None or not installation.gateway_role:
+        with client:
+            yield client
+        return
+    from preloop.config import settings
+
+    monkeypatch.setattr(settings, "model_price_live_lookup_enabled", False)
+    monkeypatch.setattr(settings, "model_price_refresh_url", "")
+    stack = ExitStack()
+    client.golden_startup_error = None  # type: ignore[attr-defined]
+    client.golden_close_lifespan = stack.close  # type: ignore[attr-defined]
+    monkeypatch.setenv("TESTING", "false")
+    try:
+        stack.enter_context(client)
+    except Exception as exc:  # noqa: BLE001 - the failure is the recording
+        client.golden_startup_error = exc  # type: ignore[attr-defined]
+    finally:
+        monkeypatch.setenv("TESTING", "true")
+    try:
         yield client
+    finally:
+        stack.close()

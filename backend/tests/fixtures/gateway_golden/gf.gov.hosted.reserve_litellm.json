@@ -1,0 +1,149 @@
+{
+  "id": "gf.gov.hosted.reserve_litellm",
+  "matrix_rows": [
+    "G8"
+  ],
+  "description": "Synthetic. An Anthropic-route request to a Claude model on an API key, which goes through LiteLLM. The meter refuses the call with the tariff error core builds for it (`hosted_tariff_unconfigured_error`, OpenAI-shaped by default), and the client gets it in the Anthropic envelope: a terminal 503 that is not retried, and nothing is dispatched. Core asks the meter about every call; it does not decide itself which models are hosted.",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/claude-api",
+    "provider_name": "anthropic",
+    "model_identifier": "claude-sonnet-4-5",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "extra_meta": {
+      "hosted": true,
+      "pricing": {
+        "input_price_per_1k": 1,
+        "output_price_per_1k": 1
+      }
+    },
+    "public_endpoint": true,
+    "observe": [
+      "plugin_calls"
+    ],
+    "plugin": {
+      "services": {
+        "hosted_spend": {
+          "prepare": "refuse_tariff"
+        }
+      }
+    }
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/anthropic/v1/messages",
+    "headers": {
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      "x-api-key": "<token:api_key>"
+    },
+    "body": {
+      "model": "golden/claude-api",
+      "max_tokens": 64,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-error-class": "hosted_tariff_unconfigured",
+      "x-preloop-retry-terminal": "true",
+      "x-should-retry": "false"
+    },
+    "body": {
+      "type": "error",
+      "error": {
+        "type": "api_error",
+        "message": "Hosted model golden/claude-api has no operator tariff; use your own provider key or pick another model."
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/anthropic/v1/messages",
+        "method": "POST",
+        "status_code": 503,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/claude-api",
+        "provider_name": "anthropic",
+        "upstream_request_id": null,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": null,
+        "is_retry": false,
+        "error_class": "hosted_tariff_unconfigured",
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:1>",
+        "api_key_id": "<uuid:2>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "api_key",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop",
+          "gateway_source": "direct",
+          "client": "unknown",
+          "client_request_id": null,
+          "gateway_subject_id": null,
+          "gateway_subject_email": null
+        }
+      }
+    ],
+    "runtime_session": [],
+    "plugin_calls": [
+      {
+        "call": "prepare",
+        "account_id": "<uuid:3>",
+        "model": "golden/claude-api",
+        "kwargs_keys": [
+          "api_base",
+          "api_key",
+          "drop_params",
+          "extra_headers",
+          "max_tokens",
+          "messages",
+          "model",
+          "timeout"
+        ],
+        "kwargs_model": "anthropic/claude-sonnet-4-5",
+        "owns_session": true,
+        "answer": "refuse_tariff"
+      }
+    ]
+  }
+}

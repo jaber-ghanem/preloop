@@ -4,7 +4,7 @@
     "S10"
   ],
   "description": "Synthetic. With OTLP export on, a priced session call exports a `chat <model>` CLIENT span carrying the GenAI attributes, tokens and cost, and the summary call exports its own. Prompt and completion text are never attributes.",
-  "recorded_at_revision": "ecd366acfd2b9a3427bae4d8368d72d2717e1d3c",
+  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

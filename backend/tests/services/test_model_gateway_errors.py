@@ -242,3 +242,39 @@ def test_policy_refusal_vetoes_upstream_retry_hint() -> None:
     error.extra_response_headers = {"X-Should-Retry": "true"}
     assert error.response_headers()["x-should-retry"] == "false"
     assert "X-Should-Retry" not in error.response_headers()
+
+
+def test_terminal_error_vetoes_upstream_retry_hint() -> None:
+    """A relayed provider hint cannot contradict a terminal classification.
+
+    The Anthropic route relays the upstream's ``x-should-retry``. An
+    exhausted quota relayed as ``true`` next to ``X-Preloop-Retry-Terminal``
+    would send SDKs that honour the hint into a retry loop.
+    """
+    from preloop.services.model_gateway_errors import ModelGatewayAPIError
+
+    error = ModelGatewayAPIError(
+        provider="anthropic",
+        status_code=429,
+        message="You exceeded your current quota.",
+        terminal=True,
+        error_class="upstream_quota_exhausted",
+    )
+    error.extra_response_headers = {"x-should-retry": "true"}
+    headers = error.response_headers()
+    assert headers["X-Preloop-Retry-Terminal"] == "true"
+    assert headers["x-should-retry"] == "false"
+
+
+def test_non_terminal_error_keeps_the_upstream_retry_hint() -> None:
+    """Only a terminal verdict overrides the provider's own hint."""
+    from preloop.services.model_gateway_errors import ModelGatewayAPIError
+
+    error = ModelGatewayAPIError(
+        provider="anthropic",
+        status_code=429,
+        message="Rate limited.",
+        error_class="upstream_rate_limited",
+    )
+    error.extra_response_headers = {"x-should-retry": "true"}
+    assert error.response_headers()["x-should-retry"] == "true"

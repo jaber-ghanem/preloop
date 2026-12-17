@@ -458,11 +458,13 @@ class ModelGatewayAPIError(Exception):
                 for key, value in headers.items()
                 if key.lower() != "x-should-retry"
             }
-        if self.error_class in {
+        if self.terminal or self.error_class in {
             "upstream_policy_refusal",
             CLAUDE_SUBSCRIPTION_RECONNECT_ERROR,
         }:
-            # A provider retry hint cannot override a terminal refusal.
+            # A provider retry hint cannot override a terminal verdict: the
+            # Anthropic route relays the upstream's ``x-should-retry``, and
+            # SDKs that honour it would retry an exhausted quota forever.
             headers = {
                 key: value
                 for key, value in headers.items()

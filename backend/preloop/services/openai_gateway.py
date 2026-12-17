@@ -7962,7 +7962,9 @@ class OpenAIGatewayService:
         """
         from preloop.services.hosted_spend_guard import guard_unmetered_hosted_call
 
-        guard_unmetered_hosted_call(ai_model, account_id=self.auth_context.account_id)
+        guard_unmetered_hosted_call(
+            ai_model, account_id=self.auth_context.account_id, provider="anthropic"
+        )
         self.release_db_for_wait()
 
         def _attempt() -> Dict[str, Any]:
@@ -8034,7 +8036,9 @@ class OpenAIGatewayService:
         """
         from preloop.services.hosted_spend_guard import guard_unmetered_hosted_call
 
-        guard_unmetered_hosted_call(ai_model, account_id=self.auth_context.account_id)
+        guard_unmetered_hosted_call(
+            ai_model, account_id=self.auth_context.account_id, provider="anthropic"
+        )
         self.release_db_for_wait()
         client = _anthropic_passthrough_http_client()
 
@@ -9754,17 +9758,23 @@ class OpenAIGatewayService:
             from preloop.plugins import get_plugin_manager
 
             meter = get_plugin_manager().get_service("hosted_spend")
-            reservation = (
-                meter.prepare(
-                    self.db,
-                    account_id=self.auth_context.account_id,
-                    model=ai_model,
-                    kwargs=kwargs,
-                    owns_session=self._owns_db_session,
+            try:
+                reservation = (
+                    meter.prepare(
+                        self.db,
+                        account_id=self.auth_context.account_id,
+                        model=ai_model,
+                        kwargs=kwargs,
+                        owns_session=self._owns_db_session,
+                    )
+                    if meter is not None
+                    else None
                 )
-                if meter is not None
-                else None
-            )
+            except ModelGatewayAPIError as exc:
+                # The plugin cannot tell which route it is answering.
+                from preloop.services.hosted_spend_guard import in_gateway_dialect
+
+                raise in_gateway_dialect(exc, provider) from exc
             if reservation is not None:
                 return reservation.invoke(_completion, stream=stream)
             return _completion()

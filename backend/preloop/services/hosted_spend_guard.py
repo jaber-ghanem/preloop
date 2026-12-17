@@ -7,6 +7,7 @@ the code, the class and the sentence are defined once here rather than three
 times in three repositories.
 """
 
+import dataclasses
 import logging
 from typing import Any, Optional
 
@@ -89,15 +90,57 @@ def hosted_tariff_unconfigured_error(
     )
 
 
-def guard_unmetered_hosted_call(model: Any, *, account_id: Any = None) -> None:
-    """BYOK/OSS pass; metered hosted adapters must reserve before dispatch."""
+def in_gateway_dialect(
+    error: ModelGatewayAPIError, provider: GatewayProvider
+) -> ModelGatewayAPIError:
+    """Render a metering plugin's refusal in the protocol the client speaks.
+
+    The plugin is not told which gateway route it is answering, and
+    :func:`hosted_tariff_unconfigured_error` builds the OpenAI shape by
+    default, so the route re-renders it. Code, class, retry hints and the
+    terminal flag are kept; an ``error_type`` that was only the old dialect's
+    default is recomputed for the new one.
+
+    Args:
+        error: What the plugin raised.
+        provider: Gateway dialect of the route serving the request.
+
+    Returns:
+        ``error`` itself when it is already in that dialect, else a copy.
+    """
+    if error.provider == provider:
+        return error
+    default = ModelGatewayAPIError(
+        provider=error.provider, status_code=error.status_code, message=""
+    ).error_type
+    error_type = None if error.error_type == default else error.error_type
+    return dataclasses.replace(error, provider=provider, error_type=error_type)
+
+
+def guard_unmetered_hosted_call(
+    model: Any, *, account_id: Any = None, provider: GatewayProvider = "openai"
+) -> None:
+    """BYOK/OSS pass; metered hosted adapters must reserve before dispatch.
+
+    Args:
+        model: The resolved model about to be dispatched unmetered.
+        account_id: Account whose entitlement decides whether to ask.
+        provider: Gateway dialect of the calling route; a refusal is
+            rendered in it.
+
+    Raises:
+        ModelGatewayAPIError: The plugin's refusal, in ``provider``'s shape.
+    """
     from preloop.services.billing_enforcement import entitlements_enforced
 
     if account_id is not None and not entitlements_enforced(account_id):
         return
     meter = get_plugin_manager().get_service("hosted_spend")
     if meter is not None:
-        meter.guard_unmetered(model)
+        try:
+            meter.guard_unmetered(model)
+        except ModelGatewayAPIError as exc:
+            raise in_gateway_dialect(exc, provider) from exc
 
 
 def hosted_model_selectable(model: Any) -> bool:

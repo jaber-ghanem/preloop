@@ -36,6 +36,19 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
+
+def _info_or_above(record: logging.LogRecord) -> bool:
+    return record.levelno >= logging.INFO
+
+
+#: The connection's own logger. ``websockets`` logs every handshake header
+#: (the subscription's bearer token, ``chatgpt-account-id``) and every frame
+#: (prompt text) at DEBUG on ``websockets.client``. Its connections log here
+#: instead, and a filter drops those lines whatever level logging config
+#: sets; state changes and errors at INFO and above still get through.
+_PROTOCOL_LOGGER = logging.getLogger(f"{__name__}.protocol")
+_PROTOCOL_LOGGER.addFilter(_info_or_above)
+
 CODEX_WS_URL = "wss://chatgpt.com/backend-api/codex/responses"
 #: Beta header the Codex CLI sends on the WebSocket handshake (client.rs:175).
 CODEX_WS_BETA = "responses_websockets=2026-02-06"
@@ -311,6 +324,7 @@ def default_connect(
             open_timeout=open_timeout,
             max_size=None,
             compression=None,
+            logger=_PROTOCOL_LOGGER,
         )
     except InvalidStatus as exc:
         status = exc.response.status_code

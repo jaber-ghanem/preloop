@@ -883,3 +883,61 @@ def test_usage_row_records_transport_and_raw_usage(db_session, test_user):
     assert meta["ws_mode"] == "incremental"
     assert meta["ws_override_source"] == "model"
     assert meta["usage_details"] == raw_usage
+
+
+# --------------------------------------------------------------------------
+# Logging: the subscription token never reaches a log line
+# --------------------------------------------------------------------------
+
+
+def test_default_connect_never_logs_the_bearer_or_frames(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The websockets library logs handshake headers and frames at DEBUG.
+
+    Its default ``websockets.client`` logger would write the ChatGPT
+    subscription's bearer token and every prompt into the process log for
+    anyone running at DEBUG. The connection must use a logger that drops
+    protocol DEBUG lines however the logging config is set.
+    """
+    import logging
+    import threading
+
+    from websockets.sync.server import serve
+
+    def echo(connection: Any) -> None:
+        for message in connection:
+            connection.send(message)
+
+    server = serve(
+        echo,
+        "127.0.0.1",
+        0,
+        logger=logging.getLogger("test.codex_ws.server.silent"),
+    )
+    logging.getLogger("test.codex_ws.server.silent").disabled = True
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    port = server.socket.getsockname()[1]
+    monkeypatch.setattr(cw, "CODEX_WS_URL", f"ws://127.0.0.1:{port}/codex")
+    try:
+        with caplog.at_level(logging.DEBUG):
+            logging.getLogger(cw.__name__ + ".protocol").setLevel(logging.DEBUG)
+            socket, _turn_state = cw.default_connect(
+                {
+                    "Authorization": "Bearer secret-subscription-token",
+                    "chatgpt-account-id": "acct-example",
+                    "User-Agent": "Preloop/1.0",
+                },
+                open_timeout=5,
+            )
+            socket.send(
+                json.dumps({"type": "response.create", "input": "secret prompt"})
+            )
+            socket.recv(timeout=5)
+            socket.close()
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+    assert "secret-subscription-token" not in caplog.text
+    assert "secret prompt" not in caplog.text

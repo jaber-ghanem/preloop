@@ -51,6 +51,10 @@ class UpstreamReply:
             transport fault (``httpx.RemoteProtocolError``) mid-stream; a
             clean close without the provider's terminal event would not be
             one.
+        gate: For SSE replies, an event the handler waits on after sending
+            ``gate_after`` records, so a test can act while the stream is
+            open (the SIGTERM drain sends its signal there).
+        gate_after: How many records go out before the handler waits.
     """
 
     status: int = 200
@@ -58,6 +62,8 @@ class UpstreamReply:
     sse: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
     truncate: bool = False
+    gate: threading.Event | None = None
+    gate_after: int = 1
 
 
 class UpstreamScript:
@@ -367,7 +373,9 @@ def _make_handler(upstream: GoldenUpstream) -> type[BaseHTTPRequestHandler]:
             for name, value in reply.headers.items():
                 self.send_header(name, value)
             self.end_headers()
-            for chunk in _sse_chunks(reply.sse or ""):
+            for index, chunk in enumerate(_sse_chunks(reply.sse or "")):
+                if reply.gate is not None and index == reply.gate_after:
+                    reply.gate.wait(timeout=60)
                 payload = chunk.encode("utf-8")
                 self.wfile.write(f"{len(payload):X}\r\n".encode("ascii"))
                 self.wfile.write(payload)

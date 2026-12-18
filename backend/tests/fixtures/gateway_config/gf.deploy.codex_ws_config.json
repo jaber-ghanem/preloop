@@ -1,0 +1,228 @@
+{
+  "id": "gf.deploy.codex_ws_config",
+  "kind": "config",
+  "matrix_rows": [
+    "C5"
+  ],
+  "description": "The Codex upstream WebSocket switch and its socket caps.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "CODEX_UPSTREAM_WEBSOCKET"
+      ],
+      "reader": "settings:codex_upstream_websocket",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS"
+      ],
+      "reader": "settings:codex_upstream_websocket_max_sockets",
+      "cases": [
+        {
+          "env": {},
+          "result": 256
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "8"
+          },
+          "result": 8
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS"
+      ],
+      "reader": "settings:codex_upstream_websocket_idle_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 600.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "30"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS"
+      ],
+      "reader": "settings:codex_upstream_websocket_http_only_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 600.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "60"
+          },
+          "result": 60.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "CODEX_UPSTREAM_WEBSOCKET"
+      ],
+      "reader": "settings:codex_upstream_websocket",
+      "note": "Pydantic matches the variable name case-insensitively: a lower-case spelling is honoured too.",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "codex_upstream_websocket": "true"
+          },
+          "result": true
+        }
+      ]
+    }
+  ]
+}

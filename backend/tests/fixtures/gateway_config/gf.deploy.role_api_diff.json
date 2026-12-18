@@ -1,0 +1,143 @@
+{
+  "id": "gf.deploy.role_api_diff",
+  "kind": "config",
+  "matrix_rows": [
+    "C1"
+  ],
+  "description": "What separates the gateway role from the API role: the routes only one of them serves, and the role predicates of api and all.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "role": {
+    "gateway_only": [
+      {
+        "methods": "POST",
+        "path": "/anthropic/v1/messages"
+      },
+      {
+        "methods": "POST",
+        "path": "/anthropic/v1/messages/count_tokens"
+      },
+      {
+        "methods": "GET",
+        "path": "/anthropic/v1/models"
+      },
+      {
+        "methods": "GET",
+        "path": "/gemini/v1beta/models"
+      },
+      {
+        "methods": "GET",
+        "path": "/gemini/v1beta/models/{model_name:path}"
+      },
+      {
+        "methods": "POST",
+        "path": "/gemini/v1beta/models/{model_name:path}:generateContent"
+      },
+      {
+        "methods": "POST",
+        "path": "/gemini/v1beta/models/{model_name:path}:streamGenerateContent"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/chat/completions"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/embeddings"
+      },
+      {
+        "methods": "GET",
+        "path": "/openai/v1/models"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/responses"
+      }
+    ],
+    "shared_with_api": [
+      {
+        "methods": "GET",
+        "path": "/api/v1/health"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/health/plugins"
+      },
+      {
+        "methods": "GET,HEAD",
+        "path": "/api/v1/openapi.json"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/openapi.yaml"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/ping"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/spec"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/version"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/version/status"
+      },
+      {
+        "methods": "GET",
+        "path": "/docs/api"
+      },
+      {
+        "methods": "GET",
+        "path": "/docs/redoc"
+      },
+      {
+        "methods": "WEBSOCKET",
+        "path": "/static"
+      }
+    ],
+    "gateway_routes_missing_from_all": [],
+    "predicates": {
+      "gateway": {
+        "background_passes_allowed": false,
+        "is_dedicated_gateway": true,
+        "serves_api_traffic": false,
+        "serves_gateway_traffic": true
+      },
+      "api": {
+        "background_passes_allowed": true,
+        "is_dedicated_gateway": false,
+        "serves_api_traffic": true,
+        "serves_gateway_traffic": false
+      },
+      "all": {
+        "background_passes_allowed": true,
+        "is_dedicated_gateway": false,
+        "serves_api_traffic": true,
+        "serves_gateway_traffic": true
+      }
+    },
+    "middleware": {
+      "gateway": [
+        "HSTSMiddleware",
+        "RestrictedCiAuthMiddleware",
+        "CORSMiddleware",
+        "CliCheckinReleaseMiddleware"
+      ],
+      "api": [
+        "HSTSMiddleware",
+        "PermissionCheckMiddleware",
+        "ApiUsageMiddleware",
+        "RestrictedCiAuthMiddleware",
+        "MCPPathRewriteMiddleware",
+        "WebSocketAuthMiddleware",
+        "PyinstrumentMiddleware",
+        "CORSMiddleware",
+        "CliCheckinReleaseMiddleware"
+      ]
+    }
+  }
+}

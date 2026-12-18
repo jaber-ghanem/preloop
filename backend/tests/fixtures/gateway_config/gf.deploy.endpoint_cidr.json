@@ -1,0 +1,89 @@
+{
+  "id": "gf.deploy.endpoint_cidr",
+  "kind": "config",
+  "matrix_rows": [
+    "C5"
+  ],
+  "description": "The private-address allowlist for custom model endpoints, raw and as the parsed network list.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "MODEL_ENDPOINT_ALLOWED_CIDRS"
+      ],
+      "reader": "settings:model_endpoint_allowed_cidrs",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.0.0/16"
+          },
+          "result": "10.20.0.0/16"
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_ENDPOINT_ALLOWED_CIDRS"
+      ],
+      "reader": "call:preloop.services.ai_model_provider:_allowed_endpoint_networks",
+      "cases": [
+        {
+          "env": {},
+          "result": []
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.0.0/16"
+          },
+          "result": [
+            "10.20.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.0.0/16, fd00::/8"
+          },
+          "result": [
+            "10.20.0.0/16",
+            "fd00::/8"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.0.1"
+          },
+          "result": [
+            "10.20.0.1/32"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.0.0/16,not-a-cidr"
+          },
+          "result": [
+            "10.20.0.0/16"
+          ],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry 'not-a-cidr'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": " , "
+          },
+          "result": []
+        }
+      ]
+    }
+  ]
+}

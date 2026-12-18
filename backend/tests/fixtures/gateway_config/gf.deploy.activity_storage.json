@@ -1,0 +1,509 @@
+{
+  "id": "gf.deploy.activity_storage",
+  "kind": "config",
+  "matrix_rows": [
+    "C4"
+  ],
+  "description": "Activity body caps and the compaction, retention and backfill switches for stored gateway activity.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS"
+      ],
+      "reader": "settings:model_gateway_activity_max_body_chars",
+      "cases": [
+        {
+          "env": {},
+          "result": 8192
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "1024"
+          },
+          "result": 1024
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES"
+      ],
+      "reader": "settings:model_gateway_activity_max_stored_bytes",
+      "cases": [
+        {
+          "env": {},
+          "result": 8388608
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "65536"
+          },
+          "result": 65536
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS"
+      ],
+      "reader": "settings:model_gateway_activity_truncate_keep_chars",
+      "cases": [
+        {
+          "env": {},
+          "result": 2048
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "256"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ACTIVITY_COMPACTION_ENABLED"
+      ],
+      "reader": "settings:gateway_activity_compaction_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "FLOW_LOG_GATEWAY_COMPACTION_ENABLED"
+      ],
+      "reader": "settings:flow_log_gateway_compaction_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED"
+      ],
+      "reader": "settings:gateway_activity_body_retention_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED"
+      ],
+      "reader": "settings:gateway_activity_size_backfill_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE"
+      ],
+      "reader": "settings:gateway_activity_maintenance_batch_size",
+      "cases": [
+        {
+          "env": {},
+          "result": 200
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "20"
+          },
+          "result": 20
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES"
+      ],
+      "reader": "settings:gateway_activity_maintenance_max_batches",
+      "cases": [
+        {
+          "env": {},
+          "result": 50
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    }
+  ]
+}

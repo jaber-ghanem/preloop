@@ -1,0 +1,204 @@
+{
+  "id": "gf.deploy.helm_manifest",
+  "kind": "config",
+  "matrix_rows": [
+    "C10"
+  ],
+  "description": "The gateway Deployment, Service and HPA the chart renders with default values.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "manifests": {
+    "helm_gateway": {
+      "deployment": {
+        "name": "preloop-gateway",
+        "replicas": null,
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "termination_grace_period_seconds": 3630,
+        "pod_security_context": {},
+        "containers": [
+          {
+            "name": "preloop",
+            "ports": [
+              {
+                "name": "http",
+                "containerPort": 8000,
+                "protocol": "TCP"
+              }
+            ],
+            "env": {
+              "RUNNER_MODEL_IDLE_SECONDS": "60",
+              "RUNNER_MODEL_SILENT_SECONDS": "600",
+              "RUNNER_MODEL_TOTAL_SECONDS": "3600",
+              "FLOW_EXECUTION_MAX_WAIT_SECONDS": "3600",
+              "PRELOOP_URL": "https://preloop.ai",
+              "HOST": "0.0.0.0",
+              "PORT": "8000",
+              "DEBUG": "false",
+              "PRELOOP_SERVICE_ROLE": "gateway",
+              "MODEL_GATEWAY_CAPTURE_CONTENT": "true",
+              "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "3",
+              "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "0.2",
+              "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "8",
+              "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "300",
+              "DATABASE_URL": {
+                "secretKeyRef": {
+                  "name": "preloop-credentials",
+                  "key": "database-url"
+                }
+              },
+              "DATABASE_POOL_SIZE": "5",
+              "DATABASE_MAX_OVERFLOW": "15",
+              "MALLOC_ARENA_MAX": "2",
+              "PRELOOP_API_SERVICE_HTTP_ENDPOINT": "http://preloop-api:80",
+              "AGENT_MEMORY_LIMIT": "4Gi",
+              "AGENT_MEMORY_REQUEST": "512Mi",
+              "AGENT_EXECUTION_NAMESPACE": "default",
+              "USE_KUBERNETES": "true",
+              "SECRET_KEY": {
+                "secretKeyRef": {
+                  "name": "preloop",
+                  "key": "jwt-secret"
+                }
+              },
+              "JWT_ALGORITHM": "HS256",
+              "ACCESS_TOKEN_EXPIRE_MINUTES": "1440",
+              "LOG_LEVEL": "INFO",
+              "LOG_FORMAT": "json",
+              "NATS_URL": "nats://preloop-nats:4222",
+              "PROFILING_ENABLED": "false",
+              "STRIPE_SECRET_KEY": "<secret>",
+              "STRIPE_WEBHOOK_SECRET": "<secret>",
+              "HSTS_ENABLED": "true",
+              "HSTS_MAX_AGE": "31536000",
+              "HSTS_INCLUDE_SUBDOMAINS": "false",
+              "HSTS_PRELOAD": "false"
+            },
+            "env_from": null,
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "2Gi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "768Mi"
+              }
+            },
+            "liveness_probe": {
+              "httpGet": {
+                "path": "/api/v1/ping",
+                "port": 8000
+              },
+              "initialDelaySeconds": 10,
+              "periodSeconds": 15,
+              "timeoutSeconds": 5,
+              "successThreshold": 1,
+              "failureThreshold": 3
+            },
+            "readiness_probe": {
+              "httpGet": {
+                "path": "/api/v1/health",
+                "port": 8000
+              },
+              "initialDelaySeconds": 10,
+              "periodSeconds": 10,
+              "timeoutSeconds": 10,
+              "successThreshold": 1,
+              "failureThreshold": 6
+            },
+            "startup_probe": null,
+            "lifecycle": {
+              "preStop": {
+                "exec": {
+                  "command": [
+                    "sleep",
+                    "10"
+                  ]
+                }
+              }
+            },
+            "security_context": {},
+            "command": null,
+            "args": null
+          }
+        ],
+        "init_containers": []
+      },
+      "service": {
+        "name": "preloop-gateway",
+        "type": "ClusterIP",
+        "ports": [
+          {
+            "port": 80,
+            "targetPort": 8000,
+            "protocol": "TCP",
+            "name": "http"
+          }
+        ]
+      },
+      "autoscaling_enabled": {
+        "deployment_replicas": null,
+        "hpa": [
+          {
+            "min_replicas": 2,
+            "max_replicas": 5,
+            "metrics": [
+              {
+                "type": "Resource",
+                "resource": {
+                  "name": "cpu",
+                  "target": {
+                    "type": "Utilization",
+                    "averageUtilization": 75
+                  }
+                }
+              },
+              {
+                "type": "Resource",
+                "resource": {
+                  "name": "memory",
+                  "target": {
+                    "type": "Utilization",
+                    "averageUtilization": 90
+                  }
+                }
+              }
+            ],
+            "behavior": null
+          }
+        ]
+      },
+      "ingress_gateway_paths": [
+        {
+          "path": "/openai",
+          "path_type": "Prefix",
+          "service": "preloop-gateway",
+          "port": {
+            "number": 80
+          }
+        },
+        {
+          "path": "/anthropic",
+          "path_type": "Prefix",
+          "service": "preloop-gateway",
+          "port": {
+            "number": 80
+          }
+        },
+        {
+          "path": "/gemini",
+          "path_type": "Prefix",
+          "service": "preloop-gateway",
+          "port": {
+            "number": 80
+          }
+        }
+      ]
+    }
+  }
+}

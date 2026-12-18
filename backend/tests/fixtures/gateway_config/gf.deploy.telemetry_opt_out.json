@@ -1,0 +1,192 @@
+{
+  "id": "gf.deploy.telemetry_opt_out",
+  "kind": "config",
+  "matrix_rows": [
+    "C7"
+  ],
+  "description": "Outbound instance telemetry: the opt-out, the CI detection that also suppresses it, the version-check interval and the installer timestamps. The gateway role registers no instance, so none of these change a gateway request.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "PRELOOP_DISABLE_TELEMETRY",
+        "DISABLE_VERSION_CHECK"
+      ],
+      "reader": "call:preloop.services.instance_service:is_telemetry_disabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": ""
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_VERSION_CHECK": "true"
+          },
+          "result": true
+        }
+      ]
+    },
+    {
+      "env": [
+        "CI",
+        "GITHUB_ACTIONS",
+        "GITLAB_CI",
+        "BUILDKITE",
+        "CIRCLECI",
+        "TRAVIS",
+        "TF_BUILD",
+        "JENKINS_URL",
+        "TEAMCITY_VERSION",
+        "BITBUCKET_BUILD_NUMBER",
+        "CODEBUILD_BUILD_ID",
+        "DRONE"
+      ],
+      "reader": "call:preloop.services.instance_service:is_ci_environment",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "CI": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CI": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GITHUB_ACTIONS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "JENKINS_URL": "https://ci.example.com"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DRONE": " "
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "VERSION_CHECK_INTERVAL"
+      ],
+      "reader": "const:preloop.services.instance_service:VERSION_CHECK_INTERVAL",
+      "cases": [
+        {
+          "env": {},
+          "result": 86400
+        },
+        {
+          "env": {
+            "VERSION_CHECK_INTERVAL": "3600"
+          },
+          "result": 3600
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_INSTALL_STARTED_AT",
+        "PRELOOP_INSTALL_COMPLETED_AT"
+      ],
+      "reader": "call:preloop.services.instance_service:_installer_timestamps",
+      "cases": [
+        {
+          "env": {},
+          "result": {}
+        },
+        {
+          "env": {
+            "PRELOOP_INSTALL_COMPLETED_AT": "2026-01-01T00:05:00Z",
+            "PRELOOP_INSTALL_STARTED_AT": "2026-01-01T00:00:00Z"
+          },
+          "result": {
+            "install_completed_at": "2026-01-01T00:05:00Z",
+            "install_started_at": "2026-01-01T00:00:00Z"
+          }
+        },
+        {
+          "env": {
+            "PRELOOP_INSTALL_STARTED_AT": "yesterday"
+          },
+          "result": {
+            "install_started_at": "yesterday"
+          }
+        }
+      ]
+    }
+  ]
+}

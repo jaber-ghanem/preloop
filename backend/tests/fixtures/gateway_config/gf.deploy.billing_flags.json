@@ -1,0 +1,762 @@
+{
+  "id": "gf.deploy.billing_flags",
+  "kind": "config",
+  "matrix_rows": [
+    "C6"
+  ],
+  "description": "Core budget estimation, trial and free hosted caps, entitlement enforcement, the hosted-instance flag, and the EE caps read on the API side.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "BILLING_ENFORCE_ENTITLEMENTS"
+      ],
+      "reader": "settings:billing_enforce_entitlements",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_TRIAL_DAYS"
+      ],
+      "reader": "settings:billing_trial_days",
+      "cases": [
+        {
+          "env": {},
+          "result": 14
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "7"
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD"
+      ],
+      "reader": "settings:billing_trial_requires_payment_method",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD"
+      ],
+      "reader": "settings:billing_trial_hosted_model_hard_cap_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 2.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "2.5"
+          },
+          "result": 2.5
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD"
+      ],
+      "reader": "settings:billing_free_hosted_model_hard_cap_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "0.5"
+          },
+          "result": 0.5
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS"
+      ],
+      "reader": "settings:billing_budget_default_estimated_output_tokens",
+      "cases": [
+        {
+          "env": {},
+          "result": 1024
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "512"
+          },
+          "result": 512
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_BUDGET_CHARS_PER_TOKEN"
+      ],
+      "reader": "settings:billing_budget_chars_per_token",
+      "cases": [
+        {
+          "env": {},
+          "result": 4.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "3.5"
+          },
+          "result": 3.5
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE"
+      ],
+      "reader": "settings:billing_budget_notification_queue_size",
+      "cases": [
+        {
+          "env": {},
+          "result": 32
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "50"
+          },
+          "result": 50
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_BUDGET_NOTIFICATION_WORKERS"
+      ],
+      "reader": "settings:billing_budget_notification_workers",
+      "cases": [
+        {
+          "env": {},
+          "result": 4
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_SESSION_TITLE_DAILY_CAP_USD"
+      ],
+      "reader": "settings:billing_session_title_daily_cap_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 0.25
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "0.25"
+          },
+          "result": 0.25
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD"
+      ],
+      "reader": "settings:billing_session_optimization_daily_cap_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 0.5
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "0.25"
+          },
+          "result": 0.25
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD"
+      ],
+      "reader": "settings:billing_default_extra_credit_price_per_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "1.1"
+          },
+          "result": 1.1
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_PREPAID_CREDITS_ENABLED"
+      ],
+      "reader": "settings:billing_prepaid_credits_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "BILLING_SUBSCRIPTION_RECONCILE_HOURS"
+      ],
+      "reader": "settings:billing_subscription_reconcile_hours",
+      "cases": [
+        {
+          "env": {},
+          "result": 6
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "12"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_HOSTED"
+      ],
+      "reader": "call:preloop.services.instance_service:is_hosted_instance",
+      "note": "Decides whether hosted models get the trial and free caps.",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": ""
+          },
+          "result": false
+        }
+      ]
+    }
+  ]
+}

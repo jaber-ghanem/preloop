@@ -1,0 +1,126 @@
+{
+  "id": "gf.deploy.idp_network",
+  "kind": "config",
+  "matrix_rows": [
+    "C5"
+  ],
+  "description": "Customer IdP discovery: private issuers and the CA bundle used for JWKS fetches.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS"
+      ],
+      "reader": "settings:gateway_idp_allow_private_issuers",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_IDP_CA_BUNDLE"
+      ],
+      "reader": "settings:gateway_idp_ca_bundle",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_CA_BUNDLE": "/etc/ssl/idp-ca.pem"
+          },
+          "result": "/etc/ssl/idp-ca.pem"
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_CA_BUNDLE": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_IDP_CA_BUNDLE"
+      ],
+      "reader": "call:preloop.services.gateway_idp_auth:_tls_verify",
+      "note": "What the JWKS client passes as httpx's verify argument. A bundle path that does not exist raises instead of falling back to the system store.",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_CA_BUNDLE": "/etc/ssl/idp-ca.pem"
+          },
+          "error": "FileNotFoundError"
+        }
+      ]
+    }
+  ]
+}

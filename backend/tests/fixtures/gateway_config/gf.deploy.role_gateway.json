@@ -1,0 +1,165 @@
+{
+  "id": "gf.deploy.role_gateway",
+  "kind": "config",
+  "matrix_rows": [
+    "C1"
+  ],
+  "description": "PRELOOP_SERVICE_ROLE=gateway: the routes, middleware and role predicates a dedicated gateway serves with, and how the role variable is normalized.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "PRELOOP_SERVICE_ROLE"
+      ],
+      "reader": "call:preloop.services.service_roles:current_service_role",
+      "note": "Stripped and lower-cased; empty means 'all'. An unknown role is returned as given and matches no predicate.",
+      "cases": [
+        {
+          "env": {},
+          "result": "all"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": "gateway"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": " Gateway "
+          },
+          "result": "gateway"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "api"
+          },
+          "result": "api"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "all"
+          },
+          "result": "all"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": ""
+          },
+          "result": "all"
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "worker"
+          },
+          "result": "worker"
+        }
+      ]
+    }
+  ],
+  "role": {
+    "role": "gateway",
+    "middleware": [
+      "HSTSMiddleware",
+      "RestrictedCiAuthMiddleware",
+      "CORSMiddleware",
+      "CliCheckinReleaseMiddleware"
+    ],
+    "predicates": {
+      "background_passes_allowed": false,
+      "is_dedicated_gateway": true,
+      "serves_api_traffic": false,
+      "serves_gateway_traffic": true
+    },
+    "routes": [
+      {
+        "methods": "POST",
+        "path": "/anthropic/v1/messages"
+      },
+      {
+        "methods": "POST",
+        "path": "/anthropic/v1/messages/count_tokens"
+      },
+      {
+        "methods": "GET",
+        "path": "/anthropic/v1/models"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/health"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/health/plugins"
+      },
+      {
+        "methods": "GET,HEAD",
+        "path": "/api/v1/openapi.json"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/openapi.yaml"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/ping"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/spec"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/version"
+      },
+      {
+        "methods": "GET",
+        "path": "/api/v1/version/status"
+      },
+      {
+        "methods": "GET",
+        "path": "/docs/api"
+      },
+      {
+        "methods": "GET",
+        "path": "/docs/redoc"
+      },
+      {
+        "methods": "GET",
+        "path": "/gemini/v1beta/models"
+      },
+      {
+        "methods": "GET",
+        "path": "/gemini/v1beta/models/{model_name:path}"
+      },
+      {
+        "methods": "POST",
+        "path": "/gemini/v1beta/models/{model_name:path}:generateContent"
+      },
+      {
+        "methods": "POST",
+        "path": "/gemini/v1beta/models/{model_name:path}:streamGenerateContent"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/chat/completions"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/embeddings"
+      },
+      {
+        "methods": "GET",
+        "path": "/openai/v1/models"
+      },
+      {
+        "methods": "POST",
+        "path": "/openai/v1/responses"
+      },
+      {
+        "methods": "WEBSOCKET",
+        "path": "/static"
+      }
+    ]
+  }
+}

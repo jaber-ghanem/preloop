@@ -838,6 +838,18 @@ jobs:
           PRELOOP_DISABLE_TELEMETRY: 'true'
         run: python -m pytest backend/tests/helm -q
 
+      # The gateway config corpus (T2.2) records the chart's gateway
+      # Deployment, HPA, ingress paths and nginx locations from `helm
+      # template`; those cases skip without helm, so they run here.
+      - name: Gateway config manifest fixtures
+        env:
+          PYTHONPATH: ${{ github.workspace }}/scripts
+          PYTEST_ADDOPTS: --reruns 1 -p ci_pytest_retry
+          PRELOOP_DISABLE_TELEMETRY: 'true'
+        run: >-
+          python -m pytest backend/tests/gateway_config/test_config_corpus.py -q
+          -k "helm_manifest or ingress_proxy or db_pool"
+
       # Real nginx (the console image's base) with the repo's templates and
       # the CSP entrypoint script: proves the CSP_* settings reach nginx
       # through the entrypoint's envsh -> envsubst chain (#2280), plus the

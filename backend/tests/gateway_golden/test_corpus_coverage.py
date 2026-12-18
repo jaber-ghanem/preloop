@@ -23,6 +23,9 @@ from .cases import CASES
 from .corpus import CORPUS_DIR, load_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+#: The config and deployment contracts (T2.2) are recorded beside the wire
+#: corpus by tests/gateway_config/ and count towards the same matrix.
+CONFIG_CORPUS_DIR = CORPUS_DIR.parent / "gateway_config"
 MATRIX_PATH = REPO_ROOT / "docs" / "architecture" / "gateway-migration" / "matrix.md"
 PENDING_PATH = Path(__file__).resolve().parent / "pending.toml"
 
@@ -38,8 +41,19 @@ def matrix_fixture_ids() -> set[str]:
 
 
 def recorded_fixture_ids() -> set[str]:
-    """Return every id with a recorded fixture on disk."""
-    return {path.stem for path in CORPUS_DIR.glob("*.json")}
+    """Return every id with a recorded fixture on disk, wire or config."""
+    return {
+        path.stem
+        for directory in (CORPUS_DIR, CONFIG_CORPUS_DIR)
+        for path in directory.glob("*.json")
+    }
+
+
+def test_no_id_is_recorded_in_both_corpora() -> None:
+    """An id is a wire fixture or a config fixture, never both."""
+    wire = {path.stem for path in CORPUS_DIR.glob("*.json")}
+    config = {path.stem for path in CONFIG_CORPUS_DIR.glob("*.json")}
+    assert not wire & config, f"Recorded in both corpora: {sorted(wire & config)}"
 
 
 def pending_entries() -> dict[str, dict[str, str]]:
@@ -171,7 +185,8 @@ def test_no_fixture_contains_credential_material() -> None:
         "-----BEGIN",
     )
     leaked: list[str] = []
-    for path in sorted(CORPUS_DIR.glob("*.json")):
+    paths = [*CORPUS_DIR.glob("*.json"), *CONFIG_CORPUS_DIR.glob("*.json")]
+    for path in sorted(paths):
         text = path.read_text(encoding="utf-8")
         for needle in needles:
             if needle in text:

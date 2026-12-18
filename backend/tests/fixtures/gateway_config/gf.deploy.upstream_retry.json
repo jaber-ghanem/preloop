@@ -1,0 +1,306 @@
+{
+  "id": "gf.deploy.upstream_retry",
+  "kind": "config",
+  "matrix_rows": [
+    "C4"
+  ],
+  "description": "The upstream adapter and retry budget, and the runner hop's idle, silent and total deadlines.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "MODEL_GATEWAY_UPSTREAM_BACKEND"
+      ],
+      "reader": "settings:model_gateway_upstream_backend",
+      "note": "Only 'litellm' exists; the field is a Literal.",
+      "cases": [
+        {
+          "env": {},
+          "result": "litellm"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_BACKEND": "litellm"
+          },
+          "result": "litellm"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_BACKEND": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_UPSTREAM_BACKEND"
+      ],
+      "reader": "settings:model_gateway_upstream_backend",
+      "cases": [
+        {
+          "env": {},
+          "result": "litellm"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_BACKEND": "native"
+          },
+          "result": "native"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS"
+      ],
+      "reader": "settings:model_gateway_upstream_retry_max_attempts",
+      "cases": [
+        {
+          "env": {},
+          "result": 3
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS"
+      ],
+      "reader": "settings:model_gateway_upstream_retry_base_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 0.2
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "0.5"
+          },
+          "result": 0.5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS"
+      ],
+      "reader": "settings:model_gateway_upstream_retry_after_cap_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 8.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "4"
+          },
+          "result": 4.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "RUNNER_MODEL_IDLE_SECONDS"
+      ],
+      "reader": "settings:runner_model_idle_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 60.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "30"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "RUNNER_MODEL_SILENT_SECONDS"
+      ],
+      "reader": "settings:runner_model_silent_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 600.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "120"
+          },
+          "result": 120.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "RUNNER_MODEL_TOTAL_SECONDS"
+      ],
+      "reader": "settings:runner_model_total_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 3600.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "900"
+          },
+          "result": 900.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    }
+  ]
+}

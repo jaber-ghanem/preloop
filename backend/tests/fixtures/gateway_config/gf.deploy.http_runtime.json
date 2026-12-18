@@ -1,0 +1,1214 @@
+{
+  "id": "gf.deploy.http_runtime",
+  "kind": "config",
+  "matrix_rows": [
+    "C7",
+    "R12",
+    "R13"
+  ],
+  "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "HSTS_ENABLED",
+        "HSTS_MAX_AGE",
+        "HSTS_INCLUDE_SUBDOMAINS",
+        "HSTS_PRELOAD",
+        "DEV_MODE",
+        "ALLOW_ALL_ORIGINS",
+        "PROFILING_ENABLED",
+        "DISABLE_API_USAGE_TRACKING"
+      ],
+      "reader": "probe:app_middleware",
+      "common_env": {
+        "PRELOOP_SERVICE_ROLE": "gateway"
+      },
+      "note": "ALLOWED_ORIGINS does not reach CORS: only DEV_MODE and ALLOW_ALL_ORIGINS change it.",
+      "cases": [
+        {
+          "env": {},
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "DEV_MODE": "true"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "*"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "ALLOW_ALL_ORIGINS": "true"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "*"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "ALLOWED_ORIGINS": "https://console.example.com"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "HSTS_ENABLED": "false"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": false,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "HSTS_INCLUDE_SUBDOMAINS": "yes",
+            "HSTS_MAX_AGE": "600",
+            "HSTS_PRELOAD": "1"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "HSTS_MAX_AGE": "soon"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "PROFILING_ENABLED": "true"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "DISABLE_API_USAGE_TRACKING": "true"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "TESTING": "true"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "ALLOWED_ORIGINS"
+      ],
+      "reader": "settings:server.allowed_origins",
+      "note": "Parsed into Settings and read by nothing on the gateway path.",
+      "cases": [
+        {
+          "env": {},
+          "result": [
+            "*"
+          ]
+        },
+        {
+          "env": {
+            "ALLOWED_ORIGINS": "https://a.example.com,https://b.example.com"
+          },
+          "result": [
+            "https://a.example.com",
+            "https://b.example.com"
+          ]
+        },
+        {
+          "env": {
+            "ALLOWED_ORIGINS": ""
+          },
+          "result": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "SERVER_HOST"
+      ],
+      "reader": "settings:server.host",
+      "cases": [
+        {
+          "env": {},
+          "result": "0.0.0.0"
+        },
+        {
+          "env": {
+            "SERVER_HOST": "127.0.0.1"
+          },
+          "result": "127.0.0.1"
+        },
+        {
+          "env": {
+            "SERVER_HOST": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "SERVER_PORT"
+      ],
+      "reader": "settings:server.port",
+      "cases": [
+        {
+          "env": {},
+          "result": 8000
+        },
+        {
+          "env": {
+            "SERVER_PORT": "9000"
+          },
+          "result": 9000
+        },
+        {
+          "env": {
+            "SERVER_PORT": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "SERVER_PORT": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "SERVER_PORT": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "SERVER_PORT": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DEBUG"
+      ],
+      "reader": "settings:server.debug",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DEBUG": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DEBUG": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DEBUG": "yes"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "LOG_LEVEL"
+      ],
+      "reader": "settings:log_level",
+      "cases": [
+        {
+          "env": {},
+          "result": "INFO"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "debug"
+          },
+          "result": "debug"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "LOG_LEVEL"
+      ],
+      "reader": "const:preloop.logging:LOG_LEVEL",
+      "note": "The logging config upper-cases it.",
+      "cases": [
+        {
+          "env": {},
+          "result": "INFO"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "debug"
+          },
+          "result": "DEBUG"
+        }
+      ]
+    },
+    {
+      "env": [
+        "ROOT_LOG_LEVEL"
+      ],
+      "reader": "const:preloop.logging:ROOT_LOG_LEVEL",
+      "cases": [
+        {
+          "env": {},
+          "result": "WARNING"
+        },
+        {
+          "env": {
+            "ROOT_LOG_LEVEL": "info"
+          },
+          "result": "INFO"
+        }
+      ]
+    },
+    {
+      "env": [
+        "APP_NAME"
+      ],
+      "reader": "settings:app_name",
+      "cases": [
+        {
+          "env": {},
+          "result": "Preloop"
+        },
+        {
+          "env": {
+            "APP_NAME": "Example Gateway"
+          },
+          "result": "Example Gateway"
+        },
+        {
+          "env": {
+            "APP_NAME": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "VERSION"
+      ],
+      "reader": "settings:version",
+      "note": "Pydantic reads VERSION into Settings.version, which overrides the packaged server version.",
+      "cases": [
+        {
+          "env": {},
+          "result": "1.1.0-rc.13"
+        },
+        {
+          "env": {
+            "VERSION": "9.9.9"
+          },
+          "result": "9.9.9"
+        },
+        {
+          "env": {
+            "VERSION": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_URL"
+      ],
+      "reader": "settings:preloop_url",
+      "cases": [
+        {
+          "env": {},
+          "result": "http://localhost:8000"
+        },
+        {
+          "env": {
+            "PRELOOP_URL": "https://preloop.example.com"
+          },
+          "result": "https://preloop.example.com"
+        },
+        {
+          "env": {
+            "PRELOOP_URL": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_SSL_VERIFY",
+        "SSL_CERT_FILE",
+        "REQUESTS_CA_BUNDLE",
+        "CURL_CA_BUNDLE"
+      ],
+      "reader": "call:preloop.services.tls_verify:ssl_verify_setting",
+      "note": "The TLS verify argument for provider HTTP clients.",
+      "cases": [
+        {
+          "env": {},
+          "result": null
+        },
+        {
+          "env": {
+            "PRELOOP_SSL_VERIFY": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_SSL_VERIFY": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_SSL_VERIFY": "true"
+          },
+          "result": null
+        },
+        {
+          "env": {
+            "SSL_CERT_FILE": "/etc/ssl/a.pem"
+          },
+          "result": "/etc/ssl/a.pem"
+        },
+        {
+          "env": {
+            "REQUESTS_CA_BUNDLE": "/etc/ssl/b.pem"
+          },
+          "result": "/etc/ssl/b.pem"
+        },
+        {
+          "env": {
+            "CURL_CA_BUNDLE": "/etc/ssl/c.pem"
+          },
+          "result": "/etc/ssl/c.pem"
+        },
+        {
+          "env": {
+            "REQUESTS_CA_BUNDLE": "/etc/ssl/b.pem",
+            "SSL_CERT_FILE": "/etc/ssl/a.pem"
+          },
+          "result": "/etc/ssl/a.pem"
+        },
+        {
+          "env": {
+            "PRELOOP_SSL_VERIFY": "false",
+            "SSL_CERT_FILE": "/etc/ssl/a.pem"
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "CI_AUTH_PASS_THROUGH_TTL_SECONDS"
+      ],
+      "reader": "call:preloop.api.middleware.ci_auth:_env_seconds",
+      "args": [
+        "CI_AUTH_PASS_THROUGH_TTL_SECONDS",
+        60.0
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 60.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "30"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "-1"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "many"
+          },
+          "result": 60.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": ""
+          },
+          "result": 60.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS"
+      ],
+      "reader": "call:preloop.api.middleware.ci_auth:_env_seconds",
+      "args": [
+        "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS",
+        600.0
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 600.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "120"
+          },
+          "result": 120.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "-1"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "many"
+          },
+          "result": 600.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": ""
+          },
+          "result": 600.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_USAGE_LOGGING_ENABLED"
+      ],
+      "reader": "call:preloop.services.api_usage_recorder:usage_logging_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "maybe"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": ""
+          },
+          "result": true
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_USAGE_QUEUE_SIZE"
+      ],
+      "reader": "call:preloop.services.api_usage_recorder:_env_int",
+      "args": [
+        "API_USAGE_QUEUE_SIZE",
+        1000
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 1000
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "100"
+          },
+          "result": 100
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "0"
+          },
+          "result": 1000,
+          "warnings": [
+            "Invalid API_USAGE_QUEUE_SIZE='0'; using default 1000"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "-1"
+          },
+          "result": 1000,
+          "warnings": [
+            "Invalid API_USAGE_QUEUE_SIZE='-1'; using default 1000"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "many"
+          },
+          "result": 1000,
+          "warnings": [
+            "Invalid API_USAGE_QUEUE_SIZE='many'; using default 1000"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": ""
+          },
+          "result": 1000,
+          "warnings": [
+            "Invalid API_USAGE_QUEUE_SIZE=''; using default 1000"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_USAGE_WORKERS"
+      ],
+      "reader": "call:preloop.services.api_usage_recorder:_env_int",
+      "args": [
+        "API_USAGE_WORKERS",
+        2
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 2
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "4"
+          },
+          "result": 4
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "0"
+          },
+          "result": 2,
+          "warnings": [
+            "Invalid API_USAGE_WORKERS='0'; using default 2"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "-1"
+          },
+          "result": 2,
+          "warnings": [
+            "Invalid API_USAGE_WORKERS='-1'; using default 2"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "many"
+          },
+          "result": 2,
+          "warnings": [
+            "Invalid API_USAGE_WORKERS='many'; using default 2"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": ""
+          },
+          "result": 2,
+          "warnings": [
+            "Invalid API_USAGE_WORKERS=''; using default 2"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_USAGE_BATCH_SIZE"
+      ],
+      "reader": "call:preloop.services.api_usage_recorder:_env_int",
+      "args": [
+        "API_USAGE_BATCH_SIZE",
+        50
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 50
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "10"
+          },
+          "result": 10
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "0"
+          },
+          "result": 50,
+          "warnings": [
+            "Invalid API_USAGE_BATCH_SIZE='0'; using default 50"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "-1"
+          },
+          "result": 50,
+          "warnings": [
+            "Invalid API_USAGE_BATCH_SIZE='-1'; using default 50"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "many"
+          },
+          "result": 50,
+          "warnings": [
+            "Invalid API_USAGE_BATCH_SIZE='many'; using default 50"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": ""
+          },
+          "result": 50,
+          "warnings": [
+            "Invalid API_USAGE_BATCH_SIZE=''; using default 50"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_TRAFFIC_FLUSH_SECONDS"
+      ],
+      "reader": "call:preloop.services.api_traffic_recorder:_env_float",
+      "args": [
+        "API_TRAFFIC_FLUSH_SECONDS",
+        10.0
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "2"
+          },
+          "result": 2.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "0"
+          },
+          "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "-1"
+          },
+          "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "many"
+          },
+          "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": ""
+          },
+          "result": 10.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "IOS_LATEST_VERSION",
+        "IOS_MIN_VERSION",
+        "IOS_APP_STORE_URL",
+        "ANDROID_LATEST_VERSION",
+        "ANDROID_MIN_VERSION",
+        "ANDROID_PLAY_STORE_URL"
+      ],
+      "reader": "call:preloop.api.endpoints.version:_client_version_contracts",
+      "note": "A platform appears only when its LATEST_VERSION is set. A store URL outside the store's hosts falls back to the built-in listing, which is not recorded here.",
+      "cases": [
+        {
+          "env": {},
+          "result": {}
+        },
+        {
+          "env": {
+            "ANDROID_LATEST_VERSION": "2.4.0",
+            "ANDROID_MIN_VERSION": "2.1.0",
+            "ANDROID_PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=com.example.app",
+            "IOS_APP_STORE_URL": "https://apps.apple.com/app/example/id1000000000",
+            "IOS_LATEST_VERSION": "2.3.0",
+            "IOS_MIN_VERSION": "2.0.0"
+          },
+          "result": {
+            "android": {
+              "latest_version": "2.4.0",
+              "min_version": "2.1.0",
+              "store_url": "https://play.google.com/store/apps/details?id=com.example.app"
+            },
+            "ios": {
+              "latest_version": "2.3.0",
+              "min_version": "2.0.0",
+              "store_url": "https://apps.apple.com/app/example/id1000000000"
+            }
+          }
+        },
+        {
+          "env": {
+            "IOS_APP_STORE_URL": "https://downloads.example.com/app.ipa"
+          },
+          "result": {}
+        }
+      ]
+    },
+    {
+      "env": [
+        "INSTALLER_AUDIT_ACCOUNT_ID"
+      ],
+      "reader": "settings:installer_audit_account_id",
+      "note": "The /version check-in also stamps this account's installer audit.",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "INSTALLER_AUDIT_ACCOUNT_ID": "00000000-0000-4000-8000-000000000001"
+          },
+          "result": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "env": {
+            "INSTALLER_AUDIT_ACCOUNT_ID": ""
+          },
+          "result": ""
+        }
+      ]
+    }
+  ],
+  "static": [
+    {
+      "env": [
+        "HOST",
+        "PORT",
+        "DEBUG",
+        "INIT_TEST_DATA"
+      ],
+      "source": "preloop.server:start_server",
+      "semantics": "HOST (default 0.0.0.0) and int(PORT) (default 8000) bind uvicorn; DEBUG == 'true' (case-insensitive) turns on reload; INIT_TEST_DATA == 'true' is passed to the app factory. SERVER_HOST and SERVER_PORT only reach Settings.server and do not bind anything."
+    },
+    {
+      "env": [
+        "PYTHONFAULTHANDLER"
+      ],
+      "source": "preloop.server:start_server",
+      "semantics": "Written, not read: the server sets PYTHONFAULTHANDLER=1 before starting uvicorn so a hung worker can dump its stacks."
+    }
+  ]
+}

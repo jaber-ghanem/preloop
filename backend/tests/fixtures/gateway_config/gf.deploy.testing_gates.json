@@ -1,0 +1,324 @@
+{
+  "id": "gf.deploy.testing_gates",
+  "kind": "config",
+  "matrix_rows": [
+    "C8"
+  ],
+  "description": "Switches that change what starts rather than what a request does: test mode, schema and seed data initialisation, execution recovery, RBAC, API key scope enforcement, the audit outbox and restricted runtime credentials.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "TESTING"
+      ],
+      "reader": "call:preloop.services.gateway_usage_index_queue:_worker_enabled",
+      "note": "Only the exact string 'true' counts as test mode.",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "TESTING": "true"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "TESTING": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "TESTING": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "TESTING": "false"
+          },
+          "result": true
+        }
+      ]
+    },
+    {
+      "env": [
+        "DISABLE_RBAC"
+      ],
+      "reader": "settings:disable_rbac",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_KEY_SCOPE_ENFORCEMENT"
+      ],
+      "reader": "settings:api_key_scope_enforcement",
+      "cases": [
+        {
+          "env": {},
+          "result": "enforce"
+        },
+        {
+          "env": {
+            "API_KEY_SCOPE_ENFORCEMENT": "audit"
+          },
+          "result": "audit"
+        },
+        {
+          "env": {
+            "API_KEY_SCOPE_ENFORCEMENT": ""
+          },
+          "result": "enforce"
+        }
+      ]
+    },
+    {
+      "env": [
+        "API_KEY_SCOPE_ENFORCEMENT"
+      ],
+      "reader": "settings:api_key_scope_enforcement",
+      "cases": [
+        {
+          "env": {},
+          "result": "enforce"
+        },
+        {
+          "env": {
+            "API_KEY_SCOPE_ENFORCEMENT": " OFF "
+          },
+          "result": "off"
+        },
+        {
+          "env": {
+            "API_KEY_SCOPE_ENFORCEMENT": "strict"
+          },
+          "result": "enforce"
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_AUDIT_OUTBOX_ENABLED"
+      ],
+      "reader": "call:preloop.services.audit.async_writer:outbox_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS"
+      ],
+      "reader": "call:preloop.models.crud.restricted_runtime:enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "1"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "yes"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": ""
+          },
+          "result": false
+        }
+      ]
+    }
+  ],
+  "static": [
+    {
+      "env": [
+        "TESTING",
+        "INIT_DB",
+        "INIT_TEST_DATA",
+        "SKIP_EXECUTION_RECOVERY"
+      ],
+      "source": "preloop.api.app:lifespan",
+      "semantics": "TESTING == 'true' skips NATS, plugin startup and the background queues. INIT_DB == 'true' (case-insensitive) creates the schema at startup. INIT_TEST_DATA == 'true' seeds demo data, on the API role only. SKIP_EXECUTION_RECOVERY == 'true' skips execution recovery, which only API-capable roles run."
+    }
+  ]
+}

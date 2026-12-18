@@ -1,0 +1,1218 @@
+{
+  "id": "gf.deploy.capture_index",
+  "kind": "config",
+  "matrix_rows": [
+    "C4"
+  ],
+  "description": "Content capture, interaction indexing and its queue, and the session search and embedding settings the indexer reads.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "MODEL_GATEWAY_CAPTURE_CONTENT"
+      ],
+      "reader": "settings:model_gateway_capture_content",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS"
+      ],
+      "reader": "settings:model_gateway_auto_index_interactions",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS"
+      ],
+      "reader": "settings:model_gateway_auto_index_failed_interactions",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_MAX_PREVIEW_CHARS"
+      ],
+      "reader": "settings:model_gateway_max_preview_chars",
+      "cases": [
+        {
+          "env": {},
+          "result": 32768
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "1024"
+          },
+          "result": 1024
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_USAGE_INDEX_QUEUE_ENABLED"
+      ],
+      "reader": "settings:gateway_usage_index_queue_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING"
+      ],
+      "reader": "settings:gateway_usage_index_queue_max_pending",
+      "cases": [
+        {
+          "env": {},
+          "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "64"
+          },
+          "result": 64
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "0"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "-1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "many"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": ""
+          },
+          "result": 256
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_INDEX_ENABLED"
+      ],
+      "reader": "settings:session_search_index_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_ENABLED"
+      ],
+      "reader": "settings:session_search_backfill_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS"
+      ],
+      "reader": "settings:session_search_backfill_interval_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 900
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "600"
+          },
+          "result": 600
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS"
+      ],
+      "reader": "settings:session_search_backfill_max_rows_per_pass",
+      "cases": [
+        {
+          "env": {},
+          "result": 2000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "100"
+          },
+          "result": 100
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT"
+      ],
+      "reader": "settings:session_search_backfill_max_rows_per_account",
+      "cases": [
+        {
+          "env": {},
+          "result": 500
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "10"
+          },
+          "result": 10
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_MAX_SECONDS"
+      ],
+      "reader": "settings:session_search_backfill_max_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 120
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS"
+      ],
+      "reader": "settings:session_search_backfill_max_age_days",
+      "cases": [
+        {
+          "env": {},
+          "result": 183
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "7"
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS"
+      ],
+      "reader": "settings:session_search_query_embedding_ttl_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 300.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "60"
+          },
+          "result": 60.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "-1"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "many"
+          },
+          "result": 300.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": ""
+          },
+          "result": 300.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE"
+      ],
+      "reader": "settings:session_search_query_embedding_cache_size",
+      "cases": [
+        {
+          "env": {},
+          "result": 256
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "16"
+          },
+          "result": 16
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "0"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "-1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "many"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": ""
+          },
+          "result": 256
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_ENABLED"
+      ],
+      "reader": "settings:session_embedding_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED"
+      ],
+      "reader": "settings:session_embedding_queue_worker_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_BATCH_SIZE"
+      ],
+      "reader": "settings:session_embedding_batch_size",
+      "cases": [
+        {
+          "env": {},
+          "result": 32
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "1000"
+          },
+          "result": 512
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "0"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "-1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "many"
+          },
+          "result": 32
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": ""
+          },
+          "result": 32
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_QUEUE_MAX_PENDING"
+      ],
+      "reader": "settings:session_embedding_queue_max_pending",
+      "cases": [
+        {
+          "env": {},
+          "result": 128
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "64"
+          },
+          "result": 64
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "0"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "-1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "many"
+          },
+          "result": 128
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": ""
+          },
+          "result": 128
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_MAX_ATTEMPTS"
+      ],
+      "reader": "settings:session_embedding_max_attempts",
+      "cases": [
+        {
+          "env": {},
+          "result": 3
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "2"
+          },
+          "result": 2
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "0"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "-1"
+          },
+          "result": 1
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "many"
+          },
+          "result": 3
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": ""
+          },
+          "result": 3
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_TIMEOUT_SECONDS"
+      ],
+      "reader": "settings:session_embedding_timeout_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "5"
+          },
+          "result": 5.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "0"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "-1"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "many"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": ""
+          },
+          "result": 30.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_DAILY_CAP_USD"
+      ],
+      "reader": "settings:session_embedding_daily_cap_usd",
+      "cases": [
+        {
+          "env": {},
+          "result": 2.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "0.5"
+          },
+          "result": 0.5
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "-1"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "many"
+          },
+          "result": 2.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": ""
+          },
+          "result": 2.0
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_API_KEY"
+      ],
+      "reader": "settings:session_embedding_api_key",
+      "redacted": true,
+      "cases": [
+        {
+          "env": {},
+          "result": "<empty>"
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_API_KEY": "embedding-key-placeholder"
+          },
+          "result": "<set>"
+        }
+      ]
+    },
+    {
+      "env": [
+        "SESSION_EMBEDDING_API_KEY_BASE_URLS"
+      ],
+      "reader": "settings:session_embedding_api_key_base_urls",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_API_KEY_BASE_URLS": "https://embeddings.example.com/v1"
+          },
+          "result": "https://embeddings.example.com/v1"
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_API_KEY_BASE_URLS": ""
+          },
+          "result": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "gf.deploy.compose",
+  "kind": "config",
+  "matrix_rows": [
+    "C10"
+  ],
+  "description": "The docker compose gateway service.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "manifests": {
+    "compose_gateway": {
+      "image": "preloop:dev",
+      "command": "python -m preloop.server --debug --init-test-data",
+      "ports": [
+        "8001:8000"
+      ],
+      "depends_on": {
+        "migrate": {
+          "condition": "service_completed_successfully"
+        },
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "nats": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": null,
+      "stop_grace_period": null,
+      "environment": {
+        "ACCESS_TOKEN_EXPIRE_MINUTES": 1440,
+        "DATABASE_URL": "postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres/preloop",
+        "DEBUG": "true",
+        "HOST": "0.0.0.0",
+        "HSTS_ENABLED": "${HSTS_ENABLED:-true}",
+        "HSTS_INCLUDE_SUBDOMAINS": "${HSTS_INCLUDE_SUBDOMAINS:-false}",
+        "HSTS_MAX_AGE": "${HSTS_MAX_AGE:-31536000}",
+        "HSTS_PRELOAD": "${HSTS_PRELOAD:-false}",
+        "INIT_TEST_DATA": "true",
+        "JWT_ALGORITHM": "HS256",
+        "LOG_LEVEL": "DEBUG",
+        "NATS_URL": "nats://nats:4222",
+        "OTLP_DEPLOYMENT_ENVIRONMENT": "${OTLP_DEPLOYMENT_ENVIRONMENT:-}",
+        "OTLP_ENABLED": "${OTLP_ENABLED:-false}",
+        "OTLP_ENDPOINT": "${OTLP_ENDPOINT:-}",
+        "OTLP_HEADERS": "${OTLP_HEADERS:-}",
+        "OTLP_PROTOCOL": "${OTLP_PROTOCOL:-http/protobuf}",
+        "OTLP_SERVICE_NAME": "${OTLP_SERVICE_NAME:-preloop}",
+        "PORT": 8000,
+        "PRELOOP_SERVICE_ROLE": "gateway",
+        "SECRET_KEY": "<secret>",
+        "SECURITY__ENCRYPTION_KEY": "<secret>"
+      }
+    }
+  }
+}

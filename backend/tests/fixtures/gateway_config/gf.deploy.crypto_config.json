@@ -1,0 +1,307 @@
+{
+  "id": "gf.deploy.crypto_config",
+  "kind": "config",
+  "matrix_rows": [
+    "C3"
+  ],
+  "description": "Signing and encryption material: the placeholder-key gate per ENVIRONMENT, the encryption key, JWT algorithm and lifetimes, and the optional vault-compatible secret backend.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "SECRET_KEY",
+        "ENVIRONMENT"
+      ],
+      "reader": "settings:security.secret_key",
+      "redacted": true,
+      "note": "Production refuses to start without a key or with a published placeholder; other environments start with a CRITICAL banner.",
+      "cases": [
+        {
+          "env": {},
+          "result": "<set>"
+        },
+        {
+          "env": {
+            "SECRET_KEY": null
+          },
+          "result": "<set>",
+          "warnings": [
+            "SECRET_KEY not set, using default development key",
+            "============================================================\nINSECURE JWT CONFIGURATION: the configured signing key is a published placeholder. Anyone who can read the Helm chart or this repository can forge access tokens. Set a unique value with `openssl rand -hex 32` and pass it as environment.jwtSecret.\n============================================================"
+          ]
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "production",
+            "SECRET_KEY": null
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "production",
+            "SECRET_KEY": "development_secret_key_do_not_use_in_production"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "staging",
+            "SECRET_KEY": "development_secret_key_do_not_use_in_production"
+          },
+          "result": "<set>",
+          "warnings": [
+            "============================================================\nINSECURE JWT CONFIGURATION: the configured signing key is a published placeholder. Anyone who can read the Helm chart or this repository can forge access tokens. Set a unique value with `openssl rand -hex 32` and pass it as environment.jwtSecret.\n============================================================"
+          ]
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "production"
+          },
+          "result": "<set>"
+        }
+      ]
+    },
+    {
+      "env": [
+        "ENVIRONMENT"
+      ],
+      "reader": "settings:environment",
+      "cases": [
+        {
+          "env": {},
+          "result": "development"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "production"
+          },
+          "result": "production"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "SECURITY__ENCRYPTION_KEY"
+      ],
+      "reader": "settings:security.encryption_key",
+      "redacted": true,
+      "cases": [
+        {
+          "env": {},
+          "result": "<empty>"
+        },
+        {
+          "env": {
+            "SECURITY__ENCRYPTION_KEY": "c2VjcmV0LWVuY3J5cHRpb24ta2V5"
+          },
+          "result": "<set>"
+        }
+      ]
+    },
+    {
+      "env": [
+        "JWT_ALGORITHM"
+      ],
+      "reader": "settings:security.algorithm",
+      "cases": [
+        {
+          "env": {},
+          "result": "HS256"
+        },
+        {
+          "env": {
+            "JWT_ALGORITHM": "HS512"
+          },
+          "result": "HS512"
+        },
+        {
+          "env": {
+            "JWT_ALGORITHM": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "ACCESS_TOKEN_EXPIRE_MINUTES"
+      ],
+      "reader": "settings:security.token_expire_minutes",
+      "cases": [
+        {
+          "env": {},
+          "result": 1440
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "60"
+          },
+          "result": 60
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "ACCESS_TOKEN_EXPIRE_MINUTES"
+      ],
+      "reader": "const:preloop.api.auth.jwt:ACCESS_TOKEN_EXPIRE_MINUTES",
+      "note": "The token minting module reads the variable again at import.",
+      "cases": [
+        {
+          "env": {},
+          "result": 1440
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "60"
+          },
+          "result": 60
+        }
+      ]
+    },
+    {
+      "env": [
+        "REFRESH_TOKEN_EXPIRE_DAYS"
+      ],
+      "reader": "const:preloop.api.auth.jwt:REFRESH_TOKEN_EXPIRE_DAYS",
+      "cases": [
+        {
+          "env": {},
+          "result": 7
+        },
+        {
+          "env": {
+            "REFRESH_TOKEN_EXPIRE_DAYS": "3"
+          },
+          "result": 3
+        }
+      ]
+    },
+    {
+      "env": [
+        "MAX_SESSION_DAYS"
+      ],
+      "reader": "const:preloop.api.auth.jwt:MAX_SESSION_DAYS",
+      "cases": [
+        {
+          "env": {},
+          "result": 30
+        },
+        {
+          "env": {
+            "MAX_SESSION_DAYS": "14"
+          },
+          "result": 14
+        }
+      ]
+    },
+    {
+      "env": [
+        "VAULT_KV_V2_ENABLED",
+        "VAULT_KV_V2_URL",
+        "VAULT_KV_V2_TOKEN",
+        "VAULT_KV_V2_NAMESPACE",
+        "VAULT_KV_V2_MOUNT",
+        "VAULT_KV_V2_PATH_PREFIX",
+        "VAULT_KV_V2_VERIFY_TLS",
+        "VAULT_KV_V2_CA_CERT_PATH",
+        "VAULT_KV_V2_TIMEOUT_SECONDS"
+      ],
+      "reader": "probe:vault_settings",
+      "note": "Model credentials may resolve through this backend.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "ca_cert_path": "",
+            "enabled": false,
+            "mount": "secret",
+            "namespace": "",
+            "path_prefix": "",
+            "timeout_seconds": 5,
+            "token": "<empty>",
+            "url": "",
+            "verify_tls": true
+          }
+        },
+        {
+          "env": {
+            "VAULT_KV_V2_CA_CERT_PATH": "/etc/ssl/vault-ca.pem",
+            "VAULT_KV_V2_ENABLED": "true",
+            "VAULT_KV_V2_MOUNT": "kv",
+            "VAULT_KV_V2_NAMESPACE": "team",
+            "VAULT_KV_V2_PATH_PREFIX": "preloop",
+            "VAULT_KV_V2_TIMEOUT_SECONDS": "9",
+            "VAULT_KV_V2_TOKEN": "vault-token-placeholder",
+            "VAULT_KV_V2_URL": "https://vault.example.com",
+            "VAULT_KV_V2_VERIFY_TLS": "false"
+          },
+          "result": {
+            "ca_cert_path": "/etc/ssl/vault-ca.pem",
+            "enabled": true,
+            "mount": "kv",
+            "namespace": "team",
+            "path_prefix": "preloop",
+            "timeout_seconds": 9,
+            "token": "<set>",
+            "url": "https://vault.example.com",
+            "verify_tls": false
+          }
+        },
+        {
+          "env": {
+            "VAULT_KV_V2_ENABLED": "1"
+          },
+          "result": {
+            "ca_cert_path": "",
+            "enabled": true,
+            "mount": "secret",
+            "namespace": "",
+            "path_prefix": "",
+            "timeout_seconds": 5,
+            "token": "<empty>",
+            "url": "",
+            "verify_tls": true
+          }
+        },
+        {
+          "env": {
+            "VAULT_KV_V2_TIMEOUT_SECONDS": "soon"
+          },
+          "error": "ValueError"
+        }
+      ]
+    }
+  ]
+}

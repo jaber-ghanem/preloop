@@ -1,0 +1,53 @@
+{
+  "id": "gf.deploy.hosted_reasoning_budget",
+  "kind": "config",
+  "matrix_rows": [
+    "C6"
+  ],
+  "description": "The default output budget for hosted reasoning models on the Responses route.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS"
+      ],
+      "reader": "settings:gateway_hosted_reasoning_max_output_tokens",
+      "cases": [
+        {
+          "env": {},
+          "result": 8192
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "4096"
+          },
+          "result": 4096
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    }
+  ]
+}

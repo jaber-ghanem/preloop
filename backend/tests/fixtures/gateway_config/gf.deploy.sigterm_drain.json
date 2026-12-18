@@ -1,0 +1,18 @@
+{
+  "id": "gf.deploy.sigterm_drain",
+  "kind": "config",
+  "matrix_rows": [
+    "C10"
+  ],
+  "description": "SIGTERM during a streamed completion on a real uvicorn: the listener closes, the stream finishes, the process exits cleanly.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "drain": {
+    "signal": "SIGTERM",
+    "sent_after": "first SSE record reached the client",
+    "listener_refused_new_connections": true,
+    "process_alive_while_stream_open": true,
+    "stream_completed_after_signal": true,
+    "exited_after_stream": true,
+    "exit": "SIGTERM re-raised"
+  }
+}

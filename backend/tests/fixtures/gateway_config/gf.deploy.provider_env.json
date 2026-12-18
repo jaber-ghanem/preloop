@@ -1,0 +1,534 @@
+{
+  "id": "gf.deploy.provider_env",
+  "kind": "config",
+  "matrix_rows": [
+    "C9"
+  ],
+  "description": "Provider-facing environment: the OpenRouter usage flag, the client identity written for LiteLLM, the pinned local cost map, the price-map source and refresh settings, and the instance id sent upstream.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "OPENROUTER_USAGE_ACCOUNTING"
+      ],
+      "reader": "call:preloop.services.openai_gateway:_openrouter_usage_accounting_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "maybe"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": ""
+          },
+          "result": true
+        }
+      ]
+    },
+    {
+      "env": [
+        "LITELLM_USER_AGENT",
+        "OR_SITE_URL",
+        "OR_APP_NAME"
+      ],
+      "reader": "probe:client_identity_env",
+      "note": "Written only where unset; an operator value wins.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "LITELLM_USER_AGENT": "<preloop-user-agent>",
+            "OR_APP_NAME": "Preloop",
+            "OR_SITE_URL": "https://preloop.ai"
+          }
+        },
+        {
+          "env": {
+            "LITELLM_USER_AGENT": "custom-agent/1.0"
+          },
+          "result": {
+            "LITELLM_USER_AGENT": "custom-agent/1.0",
+            "OR_APP_NAME": "Preloop",
+            "OR_SITE_URL": "https://preloop.ai"
+          }
+        },
+        {
+          "env": {
+            "OR_APP_NAME": "Example",
+            "OR_SITE_URL": "https://example.com"
+          },
+          "result": {
+            "LITELLM_USER_AGENT": "<preloop-user-agent>",
+            "OR_APP_NAME": "Example",
+            "OR_SITE_URL": "https://example.com"
+          }
+        }
+      ]
+    },
+    {
+      "env": [
+        "LITELLM_LOCAL_MODEL_COST_MAP"
+      ],
+      "reader": "probe:local_cost_map_env",
+      "cases": [
+        {
+          "env": {},
+          "result": "true"
+        },
+        {
+          "env": {
+            "LITELLM_LOCAL_MODEL_COST_MAP": "false"
+          },
+          "result": "false"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_TTL_SECONDS"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:_REMOTE_TTL_SECONDS",
+      "cases": [
+        {
+          "env": {},
+          "result": 21600
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_TTL_SECONDS": "60"
+          },
+          "result": 60
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_TTL_SECONDS": "x"
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_FAILURE_BACKOFF_SECONDS"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:_REMOTE_FAILURE_BACKOFF_SECONDS",
+      "cases": [
+        {
+          "env": {},
+          "result": 900
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_FAILURE_BACKOFF_SECONDS": "30"
+          },
+          "result": 30
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_FAILURE_BACKOFF_SECONDS": "x"
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_NEGATIVE_TTL_SECONDS"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:_NEGATIVE_TTL_SECONDS",
+      "cases": [
+        {
+          "env": {},
+          "result": 86400
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_NEGATIVE_TTL_SECONDS": "60"
+          },
+          "result": 60
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_NEGATIVE_TTL_SECONDS": "x"
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_FETCH_RETRIES"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:_REMOTE_FETCH_RETRIES",
+      "cases": [
+        {
+          "env": {},
+          "result": 2
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_FETCH_RETRIES": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_FETCH_RETRIES": "x"
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_URL"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:REMOTE_PRICE_MAP_URL",
+      "cases": [
+        {
+          "env": {},
+          "result": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_URL": "https://prices.example.com/map.json"
+          },
+          "result": "https://prices.example.com/map.json"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_URL": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_MAP_SHA256"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:REMOTE_PRICE_MAP_SHA256",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "MODEL_PRICE_MAP_SHA256": " ABCDEF "
+          },
+          "result": "abcdef"
+        }
+      ]
+    },
+    {
+      "env": [
+        "OPENROUTER_MODELS_URL"
+      ],
+      "reader": "const:preloop.services.model_price_catalog:OPENROUTER_MODELS_URL",
+      "cases": [
+        {
+          "env": {},
+          "result": "https://openrouter.ai/api/v1/models"
+        },
+        {
+          "env": {
+            "OPENROUTER_MODELS_URL": "https://models.example.com/v1"
+          },
+          "result": "https://models.example.com/v1"
+        },
+        {
+          "env": {
+            "OPENROUTER_MODELS_URL": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_LIVE_LOOKUP_ENABLED"
+      ],
+      "reader": "settings:model_price_live_lookup_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_REFRESH_URL"
+      ],
+      "reader": "settings:model_price_refresh_url",
+      "cases": [
+        {
+          "env": {},
+          "result": ""
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_URL": "https://prices.example.com/reviewed.json"
+          },
+          "result": "https://prices.example.com/reviewed.json"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_URL": ""
+          },
+          "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_REFRESH_ALLOWED_MODELS"
+      ],
+      "reader": "settings:model_price_refresh_allowed_models",
+      "note": "A list field read implicitly by pydantic: the value must be JSON, and a comma-separated list stops startup.",
+      "cases": [
+        {
+          "env": {},
+          "result": []
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"gpt-4o-mini\", \"claude-sonnet\"]"
+          },
+          "result": [
+            "gpt-4o-mini",
+            "claude-sonnet"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "gpt-4o-mini,claude-sonnet"
+          },
+          "error": "SettingsError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": ""
+          },
+          "error": "SettingsError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_PRICE_REFRESH_INTERVAL_SECONDS"
+      ],
+      "reader": "settings:model_price_refresh_interval_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 21600
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "3600"
+          },
+          "result": 3600
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "-1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "UNPRICED_MODEL_ALERT_COOLDOWN_HOURS"
+      ],
+      "reader": "const:preloop.services.unpriced_model_alert:ALERT_COOLDOWN_HOURS",
+      "cases": [
+        {
+          "env": {},
+          "result": 24
+        },
+        {
+          "env": {
+            "UNPRICED_MODEL_ALERT_COOLDOWN_HOURS": "6"
+          },
+          "result": 6
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_INSTANCE_ID"
+      ],
+      "reader": "call:preloop.services.upstream_identity:instance_id",
+      "cases": [
+        {
+          "env": {},
+          "result": null,
+          "warnings": [
+            "Could not get/create instance record: Exception"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_INSTANCE_ID": " instance-example "
+          },
+          "result": "instance-example"
+        },
+        {
+          "env": {
+            "PRELOOP_INSTANCE_ID": ""
+          },
+          "result": null,
+          "warnings": [
+            "Could not get/create instance record: Exception"
+          ]
+        }
+      ]
+    }
+  ],
+  "static": [
+    {
+      "env": [
+        "AWS_*",
+        "OPENAI_API_KEY",
+        "AZURE_*"
+      ],
+      "source": "litellm",
+      "semantics": "Provider SDK variables are read by LiteLLM, not by preloop code. A Bedrock model with no stored key uses the ambient AWS credential chain (gf.provider.bedrock.ambient_key); the Rust gateway needs the same chain."
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+# Environment variables a dedicated gateway process can read that are not
+# part of the gateway's contract.
+#
+# Enforced by test_settings_inventory.py: every name in the gateway settings
+# inventory (inventory.py) must be claimed by a config fixture case
+# (cases.py) or listed here with a reason, and every computed read
+# ("dynamic") must be acknowledged with the names it can resolve to. A name
+# that is no longer read must be removed from this file, so the list stays an
+# account of the code rather than a history of it.
+#
+# One rule covers the Settings fields below: pydantic parses every field at
+# startup on every role, so in the Python gateway a malformed value for any
+# of them stops the process. The Rust gateway does not read them and so will
+# start where Python would have refused to; that difference is accepted.
+
+[[excluded]]
+reason = "Agent execution: container and Kubernetes placement for managed agents, run by the API and worker roles. The gateway process loads these modules only because a Codex helper it imports lives beside them."
+names = [
+  "AGENT_CPU_LIMIT", "AGENT_CPU_QUOTA", "AGENT_CPU_REQUEST",
+  "AGENT_EXECUTION_NAMESPACE", "AGENT_FAILED_CONTAINER_RETENTION_SECONDS",
+  "AGENT_IMAGE_PULL_TIMEOUT_SECONDS", "AGENT_JOB_CREATE_MAX_ATTEMPTS",
+  "AGENT_JOB_CREATE_RETRY_BASE_SECONDS", "AGENT_JOB_TTL_SECONDS",
+  "AGENT_MEMORY_LIMIT", "AGENT_MEMORY_REQUEST", "AGENT_NETWORK_MODE",
+  "AGENT_RUN_AS_NON_ROOT", "CODEX_ENV_GO_VERSION", "CODEX_ENV_NODE_VERSION",
+  "CODEX_ENV_PHP_VERSION", "CODEX_ENV_PYTHON_VERSION", "CODEX_ENV_RUBY_VERSION",
+  "CODEX_ENV_RUST_VERSION", "CODEX_ENV_SWIFT_VERSION", "CODEX_IMAGE",
+  "CUSTOM_API_BASE", "KUBECONFIG", "OPENCODE_LLM_TIMEOUT_SEC",
+  "PRELOOP_EXECUTION_API_URL", "PRELOOP_EXECUTION_KUBECONFIG",
+  "PRELOOP_EXECUTION_PRIORITY_CLASS", "PRELOOP_MCP_URL", "PRELOOP_MCP_URL_K8S",
+  "USE_KUBERNETES",
+]
+
+[[excluded]]
+reason = "The gateway URL handed to agents. Only the control plane reads it to configure agents (gf.flag.model.gateway_url records that it changes no dispatch); KUBERNETES_SERVICE_HOST only picks between these URLs."
+names = [
+  "PRELOOP_MODEL_GATEWAY_URL", "PRELOOP_MODEL_GATEWAY_URL_K8S",
+  "PRELOOP_EXECUTION_GATEWAY_URL", "PRELOOP_API_SERVICE_HTTP_ENDPOINT",
+  "KUBERNETES_SERVICE_HOST",
+]
+
+[[excluded]]
+reason = "Flow orchestration, delegation, nudges and approvals: the API and worker roles' execution engine. The gateway only enforces per-execution ceilings, which gf.deploy.default_execution_limits records."
+names = [
+  "AGENT_CONTROL_ALLOW_QUERY_TOKEN", "AGENT_CONTROL_COMMAND_TTL_SECONDS",
+  "APPROVAL_DEFAULT_WINDOW_SECONDS", "APPROVAL_MAX_WINDOW_SECONDS",
+  "APPROVAL_PARK_AFTER_SECONDS", "APPROVAL_TIMEOUT_AUTO_APPROVE_MIN_SECONDS",
+  "FLOW_ARTIFACT_ACCOUNT_QUOTA_BYTES", "FLOW_ARTIFACT_DIRECT_UPLOAD",
+  "FLOW_ARTIFACT_EXPANDED_MAX_BYTES", "FLOW_CHECKPOINT_INTERVAL_SECONDS",
+  "FLOW_COMPLETION_NUDGE_ENABLED", "FLOW_COMPLETION_NUDGE_TIMEOUT_SECONDS",
+  "FLOW_CONFIRMATION_NUDGE_MAX_TOKENS", "FLOW_CONFIRMATION_NUDGE_TIMEOUT_SECONDS",
+  "FLOW_DELEGATION_CHILD_WAIT_SECONDS", "FLOW_DELEGATION_DEFAULT_CHILD_USD",
+  "FLOW_DELEGATION_MAX_CHILDREN", "FLOW_DELEGATION_MAX_DEPTH",
+  "FLOW_DELEGATION_MAX_TREE_USD", "FLOW_DELEGATION_RESULT_MAX_BYTES",
+  "FLOW_DELEGATION_WAIT_SECONDS", "FLOW_ENVIRONMENT_PROFILES_FILE",
+  "FLOW_EVIDENCE_LOG_PLAINTEXT", "FLOW_EVIDENCE_MAX_BYTES",
+  "FLOW_EVIDENCE_RETENTION_HOURS", "FLOW_EXECUTION_CLAIM_STALE_SECONDS",
+  "FLOW_EXECUTION_MAX_ATTEMPTS", "FLOW_EXECUTION_MAX_INFLIGHT",
+  "FLOW_EXECUTION_MAX_RUNNING_PER_ACCOUNT", "FLOW_EXECUTION_MAX_WAIT_SECONDS",
+  "FLOW_EXECUTION_RECLAIM_INTERVAL_SECONDS",
+  "FLOW_EXECUTION_REDISPATCH_BACKOFF_MAX_SECONDS",
+  "FLOW_EXECUTION_RETRY_BACKOFF_SECONDS", "FLOW_EXECUTION_WORKER_ENABLED",
+  "FLOW_NATIVE_SESSION_RETENTION_HOURS", "MCP_PLAYWRIGHT_DERIVE_BROWSER_STEPS",
+  "NATIVE_REVIEW_AUTOMATIC_RECOVERIES", "PRELOOP_DESKTOP_VIEWS_ENABLED",
+  "PRELOOP_DESKTOP_VIEW_MAX_SECONDS", "WORKSPACE_SNAPSHOT_MAX_BYTES",
+  "WORKSPACE_SNAPSHOT_TTL_HOURS",
+]
+
+[[excluded]]
+reason = "Runtime session artifact limits: uploads of screenshots, recordings and documents go through API routes, not the model gateway."
+names = [
+  "RUNTIME_SESSION_ARTIFACT_ACCOUNT_MAX_BYTES", "RUNTIME_SESSION_AUDIO_MAX_BYTES",
+  "RUNTIME_SESSION_DOCUMENT_MAX_BYTES", "RUNTIME_SESSION_GENERATED_FILE_MAX_BYTES",
+  "RUNTIME_SESSION_RECORDING_MAX_BYTES", "RUNTIME_SESSION_SCREENCAST_MAX_BYTES",
+  "RUNTIME_SESSION_SCREENSHOTS_PER_SESSION_MAX", "RUNTIME_SESSION_SCREENSHOT_MAX_BYTES",
+  "RUNTIME_SESSION_TRACE_MAX_BYTES", "RUNTIME_SESSION_TRANSCRIPT_MAX_BYTES",
+]
+
+[[excluded]]
+reason = "Background passes (retention, audit chain sealing, webhooks, issue cost rebuilds, catalog and billing syncs, digests, governance review). service_roles.background_passes_allowed is false on the gateway role (gf.deploy.role_api_diff), so none of them runs there."
+names = [
+  "ANTHROPIC_USAGE_SYNC_ENABLED", "AUDIT_CHAIN_CHECKPOINT_INTERVAL",
+  "AUDIT_CHAIN_ENABLED", "AUDIT_CHAIN_SEAL_BATCH_SIZE",
+  "AUDIT_CHAIN_SEAL_INTERVAL_SECONDS", "AUDIT_CHAIN_SEAL_LAG_SECONDS",
+  "AUDIT_CHAIN_SEAL_MAX_BATCHES", "AUDIT_CHAIN_SEAL_MAX_SECONDS",
+  "AUDIT_CHAIN_VERIFY_MAX_ROWS", "CLASSIFIER_KEEP_WARM_INTERVAL_SECONDS",
+  "COPILOT_USAGE_SYNC_ENABLED", "COST_DIGEST_ENABLED",
+  "GOVERNANCE_REVIEW_ENABLED", "GOVERNANCE_REVIEW_MODEL_ANALYSIS_ENABLED",
+  "ISSUE_COST_REBUILD_ENABLED", "ISSUE_COST_REBUILD_INTERVAL_SECONDS",
+  "ISSUE_COST_REBUILD_LOOKBACK_HOURS", "ISSUE_COST_REBUILD_MAX_EXECUTIONS_PER_ACCOUNT",
+  "MODEL_CATALOG_SYNC_INTERVAL_HOURS", "MODEL_CATALOG_SYNC_SCHEDULED_ENABLED",
+  "PROVIDER_BILLING_DRIFT_ALERT_MIN_USD", "PROVIDER_BILLING_DRIFT_ALERT_PCT",
+  "PROVIDER_BILLING_SYNC_ENABLED", "RETENTION_DEFAULT_DAYS",
+  "RETENTION_EXPORT_MAX_ARTIFACT_BYTES", "RETENTION_EXPORT_MAX_ROWS",
+  "RETENTION_FLOOR_DAYS", "RETENTION_PURGE_BATCH_SIZE", "RETENTION_PURGE_DRY_RUN",
+  "RETENTION_PURGE_ENABLED", "RETENTION_PURGE_HIGH_VOLUME_ENABLED",
+  "RETENTION_PURGE_INTERVAL_SECONDS", "RETENTION_PURGE_MAX_BATCHES",
+  "RETENTION_PURGE_MAX_SECONDS", "RETENTION_PURGE_WINDOW_UTC",
+  "TICKET_READINESS_ENABLED", "WEBHOOK_BLOCK_PRIVATE_TARGETS",
+  "WEBHOOK_CIRCUIT_COOLDOWN_SECONDS", "WEBHOOK_CIRCUIT_FAILURE_THRESHOLD",
+  "WEBHOOK_DELIVERY_BATCH_SIZE", "WEBHOOK_DELIVERY_CONCURRENCY",
+  "WEBHOOK_DELIVERY_ENABLED", "WEBHOOK_DELIVERY_POLL_SECONDS",
+  "WEBHOOK_DELIVERY_RETENTION_DAYS", "WEBHOOK_DELIVERY_TIMEOUT_SECONDS",
+  "WEBHOOK_MAX_PENDING_PER_ACCOUNT",
+]
+
+[[excluded]]
+reason = "Sign-up, login and organisation integrations served by the API role: OAuth apps, registration, email verification, invitations, bootstrap, Stripe, tracker and chat-tool webhooks."
+names = [
+  "CLAUDE_ORG_AUTO_BOOTSTRAP_PILOT", "EMAIL_VERIFICATION_RESEND_LIMIT",
+  "EMAIL_VERIFICATION_RESEND_WINDOW", "GITHUB_APP_CLIENT_ID",
+  "GITHUB_APP_CLIENT_SECRET", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY",
+  "GITHUB_APP_SLUG", "GITHUB_APP_WEBHOOK_SECRET", "GITLAB_OAUTH_BASE_URL",
+  "GITLAB_OAUTH_CLIENT_ID", "GITLAB_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_CLIENT_ID",
+  "GOOGLE_OAUTH_CLIENT_SECRET", "INVITATION_EXPIRY_DAYS", "MATTERMOST_WEBHOOK_URL",
+  "OPERATOR_ACCOUNT_IDS", "PRELOOP_BOOTSTRAP_TOKEN",
+  "PRELOOP_PENDING_ENROLLMENT_TTL_HOURS", "PRODUCT_TEAM_EMAIL", "PROMPTS_PATH",
+  "REGISTRATION_ENABLED", "REQUIRE_EMAIL_VERIFICATION", "SLACK_WEBHOOK_URL",
+  "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "TRACKER_BLOCK_PRIVATE_TARGETS",
+]
+
+[[excluded]]
+reason = "Request rate limits apply to login, OAuth and public approval routes; the gateway role mounts none of them and only installs the 429 handler."
+names = ["RATE_LIMIT_BACKEND", "RATE_LIMIT_ENABLED", "RATE_LIMIT_TRUSTED_PROXIES"]
+
+[[excluded]]
+reason = "The tracker sync scanner and migration runner: separate entry points that share modules with the app."
+names = [
+  "LOG_FILE", "POLLING_THRESHOLD", "SERVICE_HOST", "SERVICE_POLL_INTERVAL",
+  "SERVICE_PORT", "PRELOOP_MIGRATION_LOCK_TIMEOUT", "PRELOOP_MIGRATION_MAX_ATTEMPTS",
+  "PRELOOP_MIGRATION_RETRY_MAX_SECONDS", "PRELOOP_MIGRATION_RETRY_MIN_SECONDS",
+]
+
+[[excluded]]
+reason = "Passed through to a subprocess environment by the trusted-publisher signing helper, never interpreted."
+names = ["LD_LIBRARY_PATH"]
+
+# Reads whose variable name is computed. Each entry names the enclosing
+# function (module:qualname) the inventory reports and the names it can
+# resolve to. A name in angle brackets is a family the code builds from data.
+# The resolved names are checked like any other inventory name.
+
+[dynamic."preloop.agents.codex:CodexAgent._build_codex_script"]
+names = []
+reason = "Agent execution: forwards CODEX_ENV_* language versions into the agent container."
+
+[dynamic."preloop.agents.harness:ExtensionHarnessAgent._prepare_environment"]
+names = []
+reason = "Agent execution: copies selected variables into a harness container."
+
+[dynamic."preloop.agents.images:default_agent_image"]
+names = []
+reason = "Agent execution: <AGENT>_IMAGE overrides per agent type."
+
+[dynamic."preloop.agents.kubernetes_placement:_json_env"]
+names = []
+reason = "Agent execution: JSON-valued placement variables."
+
+[dynamic."preloop.agents.kubernetes_placement:runtime_class_name"]
+names = []
+reason = "Agent execution: the agent pod runtime class."
+
+[dynamic."preloop.agents.opencode:OpenCodeAgent._build_opencode_config"]
+names = []
+reason = "Agent execution: the OpenCode agent's provider configuration."
+
+[dynamic."preloop.api.middleware.ci_auth:_env_seconds"]
+names = ["CI_AUTH_PASS_THROUGH_TTL_SECONDS", "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS"]
+reason = "Helper; its literal callers are in the inventory and gf.deploy.http_runtime."
+
+[dynamic."preloop.config:Settings.from_env._positive_int"]
+names = [
+  "SESSION_EMBEDDING_BATCH_SIZE", "EMAIL_VERIFICATION_RESEND_LIMIT",
+  "EMAIL_VERIFICATION_RESEND_WINDOW", "SESSION_EMBEDDING_QUEUE_MAX_PENDING",
+  "SESSION_EMBEDDING_MAX_ATTEMPTS", "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE",
+]
+reason = "Helper inside from_env for positive integers; a value below 1 or not a number falls back to the default."
+
+[dynamic."preloop.config:Settings.from_env._positive_float"]
+names = ["SESSION_EMBEDDING_TIMEOUT_SECONDS"]
+reason = "Helper inside from_env for positive floats."
+
+[dynamic."preloop.models.crud.governance_review:default_review_mode"]
+names = ["PRELOOP_GOVERNANCE_ANALYSIS_MODEL"]
+reason = "Governance review is an API-role background feature."
+
+[dynamic."preloop.models.crud.governance_review:CRUDGovernanceReviewSettings.explicitly_enabled"]
+names = ["PRELOOP_GOVERNANCE_ANALYSIS_MODEL"]
+reason = "Governance review is an API-role background feature."
+
+[dynamic."preloop.models.db.session:_env_int"]
+names = ["DATABASE_PERMISSION_<SYNC|ASYNC>_POOL_SIZE"]
+reason = "Helper; its literal callers are in the inventory and gf.deploy.db_pool, and the permission pool sizes are built from the driver kind."
+
+[dynamic."preloop.models.migration_runtime:_env_str"]
+names = []
+reason = "Migration runner helper; its callers are excluded above."
+
+[dynamic."preloop.models.migration_runtime:_env_int"]
+names = []
+reason = "Migration runner helper; its callers are excluded above."
+
+[dynamic."preloop.models.migration_runtime:_env_float"]
+names = []
+reason = "Migration runner helper; its callers are excluded above."
+
+[dynamic."preloop.services.api_traffic_recorder:_env_float"]
+names = ["API_TRAFFIC_FLUSH_SECONDS"]
+reason = "Helper; recorded in gf.deploy.http_runtime."
+
+[dynamic."preloop.services.api_usage_recorder:_env_int"]
+names = ["API_USAGE_QUEUE_SIZE", "API_USAGE_WORKERS", "API_USAGE_BATCH_SIZE"]
+reason = "Helper; recorded in gf.deploy.http_runtime."
+
+[dynamic."preloop.services.audit.async_writer:outbox_enabled"]
+names = ["PRELOOP_AUDIT_OUTBOX_ENABLED"]
+reason = "Recorded in gf.deploy.testing_gates."
+
+[dynamic."preloop.services.classifier_detector:classifier_detector_enabled"]
+names = ["PRELOOP_CLASSIFIER_DETECTOR"]
+reason = "Recorded in gf.deploy.plugin_flag: content policy consults it before calling a classifier."
+
+[dynamic."preloop.services.db_pool_monitor:_env_float"]
+names = ["DB_MONITORING_INTERVAL", "DB_POOL_WARN_RATIO"]
+reason = "Helper; recorded in gf.deploy.db_monitor."
+
+[dynamic."preloop.services.flow_execution_limits:_env_default"]
+names = ["PRELOOP_DEFAULT_MAX_TOTAL_TOKENS", "PRELOOP_DEFAULT_MAX_TURNS", "PRELOOP_DEFAULT_MAX_USD"]
+reason = "Recorded in gf.deploy.default_execution_limits."
+
+[dynamic."preloop.services.gateway_error_alerts:_alert_interval_seconds"]
+names = ["GATEWAY_ERROR_ALERT_INTERVAL_SECONDS"]
+reason = "Recorded in gf.deploy.otlp."
+
+[dynamic."preloop.services.instance_service:is_telemetry_disabled"]
+names = ["PRELOOP_DISABLE_TELEMETRY", "DISABLE_VERSION_CHECK"]
+reason = "Recorded in gf.deploy.telemetry_opt_out."
+
+[dynamic."preloop.services.instance_service:is_ci_environment"]
+names = [
+  "CI", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "CIRCLECI", "TRAVIS",
+  "TF_BUILD", "JENKINS_URL", "TEAMCITY_VERSION", "BITBUCKET_BUILD_NUMBER",
+  "CODEBUILD_BUILD_ID", "DRONE",
+]
+reason = "Recorded in gf.deploy.telemetry_opt_out."
+
+[dynamic."preloop.services.instance_service:is_hosted_instance"]
+names = ["PRELOOP_HOSTED"]
+reason = "Recorded in gf.deploy.billing_flags."
+
+[dynamic."preloop.services.instance_service:_installer_timestamps"]
+names = ["PRELOOP_INSTALL_STARTED_AT", "PRELOOP_INSTALL_COMPLETED_AT"]
+reason = "Recorded in gf.deploy.telemetry_opt_out."
+
+[dynamic."preloop.services.litellm_cost_map:pin_local_litellm_cost_map"]
+names = ["LITELLM_LOCAL_MODEL_COST_MAP"]
+reason = "Recorded in gf.deploy.provider_env."
+
+[dynamic."preloop.services.rate_limit:Rule.effective"]
+names = ["RATE_LIMIT_<RULE>"]
+reason = "Per-rule overrides of the API routes' rate limits, excluded with the rest of rate limiting."
+
+[dynamic."preloop.services.security_screen:get_screen_threshold"]
+names = ["PRELOOP_SECURITY_SCREEN_THRESHOLD"]
+reason = "The security screen runs on API-side review flows, not on model calls."
+
+[dynamic."preloop.services.tls_verify:ssl_verify_setting"]
+names = ["SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"]
+reason = "Recorded in gf.deploy.http_runtime."
+
+[dynamic."preloop.services.upstream_identity:instance_id"]
+names = ["PRELOOP_INSTANCE_ID"]
+reason = "Recorded in gf.deploy.provider_env."
+
+[[excluded]]
+reason = "Resolved by acknowledged dynamic reads above and outside the gateway contract: governance review, and the security screen's threshold, which only its API route reads."
+names = ["PRELOOP_GOVERNANCE_ANALYSIS_MODEL", "PRELOOP_SECURITY_SCREEN_THRESHOLD"]

@@ -1,0 +1,230 @@
+{
+  "id": "gf.deploy.db_monitor",
+  "kind": "config",
+  "matrix_rows": [
+    "C8"
+  ],
+  "description": "The database pool monitor: the switch, its interval and warn ratio, and checkout hold diagnostics.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "DB_MONITORING_ENABLED"
+      ],
+      "reader": "call:preloop.services.db_pool_monitor:db_monitoring_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "maybe"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": ""
+          },
+          "result": true
+        }
+      ]
+    },
+    {
+      "env": [
+        "DB_MONITORING_INTERVAL"
+      ],
+      "reader": "call:preloop.services.db_pool_monitor:_env_float",
+      "args": [
+        "DB_MONITORING_INTERVAL",
+        30
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 30
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "5"
+          },
+          "result": 5.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "many"
+          },
+          "result": 30,
+          "warnings": [
+            "Invalid DB_MONITORING_INTERVAL='many'; using default 30"
+          ]
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": ""
+          },
+          "result": 30,
+          "warnings": [
+            "Invalid DB_MONITORING_INTERVAL=''; using default 30"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "DB_POOL_WARN_RATIO"
+      ],
+      "reader": "call:preloop.services.db_pool_monitor:_env_float",
+      "args": [
+        "DB_POOL_WARN_RATIO",
+        0.8
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": 0.8
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "0.9"
+          },
+          "result": 0.9
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "-1"
+          },
+          "result": -1.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "many"
+          },
+          "result": 0.8,
+          "warnings": [
+            "Invalid DB_POOL_WARN_RATIO='many'; using default 0.8"
+          ]
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": ""
+          },
+          "result": 0.8,
+          "warnings": [
+            "Invalid DB_POOL_WARN_RATIO=''; using default 0.8"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "DB_POOL_HOLD_DIAGNOSTICS",
+        "DB_POOL_HOLD_STACKS"
+      ],
+      "reader": "probe:pool_hold_diagnostics",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "frame_limit": 3,
+            "installed": true
+          }
+        },
+        {
+          "env": {
+            "DB_POOL_HOLD_DIAGNOSTICS": "false"
+          },
+          "result": {
+            "frame_limit": null,
+            "installed": false
+          }
+        },
+        {
+          "env": {
+            "DB_POOL_HOLD_DIAGNOSTICS": "0"
+          },
+          "result": {
+            "frame_limit": null,
+            "installed": false
+          }
+        },
+        {
+          "env": {
+            "DB_POOL_HOLD_STACKS": "true"
+          },
+          "result": {
+            "frame_limit": 8,
+            "installed": true
+          }
+        }
+      ]
+    }
+  ]
+}

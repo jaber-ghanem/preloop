@@ -1,6 +1,6 @@
 # Gateway golden wire corpus (T0.3)
 
-Status: T0.3a complete (harness + OpenAI slice, 2026-12-15); T0.3b open (remaining families).
+Status: T0.3a complete (harness + OpenAI slice, 2026-12-15); T0.3b complete (2026-12-18: every reserved id recorded, the last 28 in the [config corpus](config-corpus.md)).
 Scope authority: [Gateway Rust Migration §4](index.md#4-drop-in-compatibility-contract-release-gate).
 Inventory: [gateway migration matrix](matrix.md).
 
@@ -21,6 +21,7 @@ gateway to its own recorded behavior.
 | `backend/tests/gateway_golden/` | Recorder, replay suite and coverage gate. |
 | `backend/tests/gateway_golden/fixture_schema.json` | The published document schema. |
 | `backend/tests/gateway_golden/pending.toml` | Reserved ids not yet recorded, with reasons. |
+| `backend/tests/fixtures/gateway_config/*.json` | The config and deployment contracts (T2.2), counted with this corpus; see [the config corpus](config-corpus.md). |
 
 ## Recording and replaying
 
@@ -342,7 +343,10 @@ protocols and its fail-open, governance tool stripping and tool attribution,
 and runner-bound local models over the NATS hop (15). Slice 13 is the
 feature-flag matrix: the metadata, governance, key and policy switches,
 each recorded as the contrast it makes, and the probe routes every role
-mounts (21). The other 28 are deferred.
+mounts (21). The last 28 are config and deployment contracts and the
+SIGTERM drain, recorded by T2.2 in the [config corpus](config-corpus.md)
+(`backend/tests/fixtures/gateway_config/`), which the coverage gate counts
+with this one. Nothing is pending.
 
 The reserved count went from 345 to 352 because slice 1 replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -366,11 +370,8 @@ reserved. They are now written out and recorded.
 
 Rule 3 is the point. Without it "357 reserved, 329 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
-recording, and the backlog only moves one way. The deferrals group as:
-
-| Follow-up | Deferred ids | Blocker |
-|---|---:|---|
-| T2.2 | 28 | Config and deployment contracts (env, roles, Helm, Compose, ingress, OTLP, pools), proved by the config diff rather than the wire corpus; and the SIGTERM stream drain, which needs a real uvicorn |
+recording, and the backlog only moves one way. `pending.toml` is now empty;
+the gate also fails if one id is recorded in both corpora.
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
@@ -421,8 +422,9 @@ flag case records the contrast a port is likely to miss: the flat
 an allowlist on two scopes, a `context_optimization` field one scope sets
 and another inherits, a tool override the key settles before the agent,
 a stored trusted secret on a key without the trusted scope, a malformed
-rule beside a valid one. What remains in T2.2 is the settings inventory
-and its diff, which no request can prove.
+rule beside a valid one. What remained in T2.2 was the settings inventory
+and its diff, which no request can prove; the [config
+corpus](config-corpus.md) recorded it.
 
 ## Known fidelity limits
 

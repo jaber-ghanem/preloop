@@ -1,0 +1,484 @@
+{
+  "id": "gf.deploy.db_pool",
+  "kind": "config",
+  "matrix_rows": [
+    "C2"
+  ],
+  "description": "Database pool sizing: the Settings view, the pool kwargs each engine is built with per role, the health and auth engines, and the gateway chart's pool env.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "DATABASE_URL"
+      ],
+      "reader": "settings:database.url",
+      "note": "Unset falls back to the local development database.",
+      "cases": [
+        {
+          "env": {},
+          "result": "postgresql+psycopg://golden:golden@127.0.0.1:9/golden"
+        },
+        {
+          "env": {
+            "DATABASE_URL": null
+          },
+          "result": "postgresql+psycopg://postgres:postgres@localhost/preloop",
+          "warnings": [
+            "DATABASE_URL not set, using default: postgresql+psycopg://postgres:***@localhost/preloop",
+            "DATABASE_URL authenticates with the development default postgres credentials. Set POSTGRES_PASSWORD (docker compose) or a real DATABASE_URL for any deployment that leaves this machine."
+          ]
+        },
+        {
+          "env": {
+            "DATABASE_URL": "postgresql+psycopg://app:pw@db.example.com/app"
+          },
+          "result": "postgresql+psycopg://app:pw@db.example.com/app"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_POOL_SIZE"
+      ],
+      "reader": "settings:database.pool_size",
+      "cases": [
+        {
+          "env": {},
+          "result": 10
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "8"
+          },
+          "result": 8
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_MAX_OVERFLOW"
+      ],
+      "reader": "settings:database.max_overflow",
+      "cases": [
+        {
+          "env": {},
+          "result": 20
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "4"
+          },
+          "result": 4
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_POOL_TIMEOUT"
+      ],
+      "reader": "settings:database.pool_timeout",
+      "cases": [
+        {
+          "env": {},
+          "result": 5
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "2"
+          },
+          "result": 2
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_POOL_RECYCLE"
+      ],
+      "reader": "settings:database.pool_recycle",
+      "cases": [
+        {
+          "env": {},
+          "result": 1800
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "900"
+          },
+          "result": 900
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "many"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": ""
+          },
+          "error": "ValueError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_POOL_SIZE",
+        "DATABASE_MAX_OVERFLOW",
+        "DATABASE_POOL_TIMEOUT",
+        "DATABASE_POOL_RECYCLE"
+      ],
+      "reader": "call:preloop.models.db.session:_request_pool_kwargs",
+      "args": [
+        "SYNC"
+      ],
+      "note": "The engines read the same variables as Settings but fall back to the default on a non-integer instead of failing. The API and all roles give up permission-pool slots from the general pool; the gateway keeps all of them.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 8,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 10,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "api"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 8,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "5",
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 5,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "5",
+            "PRELOOP_SERVICE_ROLE": "api"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 3,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "x",
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 10,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "15",
+            "DATABASE_POOL_TIMEOUT": "2",
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": {
+            "max_overflow": 15,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 10,
+            "pool_timeout": 2,
+            "pool_use_lifo": true
+          }
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_PERMISSION_POOL_TIMEOUT"
+      ],
+      "reader": "call:preloop.models.db.session:_permission_pool_kwargs",
+      "args": [
+        "SYNC"
+      ],
+      "note": "Permission-check pools; DATABASE_PERMISSION_<SYNC|ASYNC>_POOL_SIZE sizes each, minimum 1.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "max_overflow": 0,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 2,
+            "pool_timeout": 3,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_PERMISSION_POOL_TIMEOUT": "1"
+          },
+          "result": {
+            "max_overflow": 0,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 2,
+            "pool_timeout": 1,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "DATABASE_PERMISSION_SYNC_POOL_SIZE": "4"
+          },
+          "result": {
+            "max_overflow": 0,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 4,
+            "pool_timeout": 3,
+            "pool_use_lifo": true
+          }
+        }
+      ]
+    },
+    {
+      "env": [
+        "DATABASE_HEALTH_POOL_TIMEOUT",
+        "DATABASE_AUTH_POOL_SIZE",
+        "DATABASE_AUTH_MAX_OVERFLOW",
+        "DATABASE_AUTH_POOL_TIMEOUT"
+      ],
+      "reader": "probe:side_engines",
+      "note": "The health engine is fixed at one connection; the auth engine has its own pool so authentication never queues behind request work.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "auth": {
+              "max_overflow": 3,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 2,
+              "timeout": 3
+            },
+            "health": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 1,
+              "timeout": 3
+            }
+          }
+        },
+        {
+          "env": {
+            "DATABASE_HEALTH_POOL_TIMEOUT": "1"
+          },
+          "result": {
+            "auth": {
+              "max_overflow": 3,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 2,
+              "timeout": 3
+            },
+            "health": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 1,
+              "timeout": 1
+            }
+          }
+        },
+        {
+          "env": {
+            "DATABASE_AUTH_MAX_OVERFLOW": "0",
+            "DATABASE_AUTH_POOL_SIZE": "4",
+            "DATABASE_AUTH_POOL_TIMEOUT": "1"
+          },
+          "result": {
+            "auth": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 4,
+              "timeout": 1
+            },
+            "health": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 1,
+              "timeout": 3
+            }
+          }
+        },
+        {
+          "env": {
+            "DATABASE_AUTH_POOL_SIZE": "x"
+          },
+          "result": {
+            "auth": {
+              "max_overflow": 3,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 2,
+              "timeout": 3
+            },
+            "health": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 1,
+              "timeout": 3
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "manifests": {
+    "helm_db_pool": {
+      "gateway_env": {
+        "DATABASE_URL": {
+          "secretKeyRef": {
+            "name": "preloop-credentials",
+            "key": "database-url"
+          }
+        },
+        "DATABASE_POOL_SIZE": "5",
+        "DATABASE_MAX_OVERFLOW": "15"
+      }
+    }
+  }
+}

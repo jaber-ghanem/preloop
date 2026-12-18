@@ -59,6 +59,8 @@
       "helm/**",
       "scripts/helm-render-check.sh",
       "backend/tests/helm/**",
+      "backend/tests/gateway_config/**",
+      "backend/tests/fixtures/gateway_config/**",
       "frontend/docker/**",
       "frontend/Dockerfile",
       "backend/tests/test_nginx_*.py"

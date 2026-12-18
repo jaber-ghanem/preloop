@@ -1,0 +1,269 @@
+{
+  "id": "gf.deploy.autoreg_flags",
+  "kind": "config",
+  "matrix_rows": [
+    "C5"
+  ],
+  "description": "Claude and Codex family autoregistration and the idle runtime session closer.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED"
+      ],
+      "reader": "settings:model_gateway_claude_family_autoregister_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM"
+      ],
+      "reader": "settings:model_gateway_claude_family_autoregister_verify_upstream",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED"
+      ],
+      "reader": "settings:model_gateway_codex_family_autoregister_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "maybe"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    },
+    {
+      "env": [
+        "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES"
+      ],
+      "reader": "settings:runtime_session_idle_timeout_minutes",
+      "cases": [
+        {
+          "env": {},
+          "result": 720
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "15"
+          },
+          "result": 15
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "0"
+          },
+          "result": 0
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "-1"
+          },
+          "result": -1
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "many"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": ""
+          },
+          "error": "ValidationError"
+        }
+      ]
+    }
+  ]
+}

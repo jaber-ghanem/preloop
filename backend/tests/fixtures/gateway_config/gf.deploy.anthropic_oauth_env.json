@@ -1,0 +1,79 @@
+{
+  "id": "gf.deploy.anthropic_oauth_env",
+  "kind": "config",
+  "matrix_rows": [
+    "C9"
+  ],
+  "description": "The Anthropic OAuth swap: what the LiteLLM client sees during an OAuth passthrough call and what is restored after it.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN"
+      ],
+      "reader": "probe:anthropic_oauth_environment",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "after": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": null
+            },
+            "inside": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": "<oauth-token>"
+            }
+          }
+        },
+        {
+          "env": {
+            "ANTHROPIC_API_KEY": "ambient-key"
+          },
+          "result": {
+            "after": {
+              "ANTHROPIC_API_KEY": "<ambient-value>",
+              "ANTHROPIC_AUTH_TOKEN": null
+            },
+            "inside": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": "<oauth-token>"
+            }
+          }
+        },
+        {
+          "env": {
+            "ANTHROPIC_AUTH_TOKEN": "ambient-token"
+          },
+          "result": {
+            "after": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": "<ambient-value>"
+            },
+            "inside": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": "<oauth-token>"
+            }
+          }
+        },
+        {
+          "env": {
+            "ANTHROPIC_API_KEY": "ambient-key",
+            "ANTHROPIC_AUTH_TOKEN": "ambient-token"
+          },
+          "result": {
+            "after": {
+              "ANTHROPIC_API_KEY": "<ambient-value>",
+              "ANTHROPIC_AUTH_TOKEN": "<ambient-value>"
+            },
+            "inside": {
+              "ANTHROPIC_API_KEY": null,
+              "ANTHROPIC_AUTH_TOKEN": "<oauth-token>"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

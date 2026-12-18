@@ -1,0 +1,180 @@
+{
+  "id": "gf.deploy.plugin_flag",
+  "kind": "config",
+  "matrix_rows": [
+    "C8"
+  ],
+  "description": "Proprietary plugin discovery, the operator token that guards /health/plugins, and the off-by-default switch that lets content policy call a classifier.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "DISABLE_PROPRIETARY_PLUGINS"
+      ],
+      "reader": "call:preloop.plugins.base:proprietary_plugins_disabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "on"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_PROPRIETARY_PLUGINS": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "PLUGIN_STATUS_OPERATOR_TOKEN"
+      ],
+      "reader": "settings:plugin_status_operator_token",
+      "note": "Unset makes /health/plugins answer 503.",
+      "cases": [
+        {
+          "env": {},
+          "result": "<secret:empty>"
+        },
+        {
+          "env": {
+            "PLUGIN_STATUS_OPERATOR_TOKEN": "operator-token-placeholder"
+          },
+          "result": "<secret:set>"
+        },
+        {
+          "env": {
+            "PLUGIN_STATUS_OPERATOR_TOKEN": ""
+          },
+          "result": "<secret:empty>"
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_CLASSIFIER_DETECTOR"
+      ],
+      "reader": "call:preloop.services.classifier_detector:classifier_detector_enabled",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "True"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "1"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "on"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "0"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "off"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": "maybe"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_CLASSIFIER_DETECTOR": ""
+          },
+          "result": false
+        }
+      ]
+    }
+  ]
+}

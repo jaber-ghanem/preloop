@@ -1,0 +1,276 @@
+{
+  "id": "gf.deploy.otlp",
+  "kind": "config",
+  "matrix_rows": [
+    "C7"
+  ],
+  "description": "OTLP export settings with their OTEL_* fallbacks, Sentry, and the gateway's upstream-error alert interval.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "OTLP_ENABLED",
+        "OTLP_ENDPOINT",
+        "OTLP_PROTOCOL",
+        "OTLP_HEADERS",
+        "OTLP_SERVICE_NAME",
+        "OTLP_SERVICE_NAMESPACE",
+        "OTLP_DEPLOYMENT_ENVIRONMENT",
+        "OTLP_SAMPLER_RATIO",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+        "OTEL_EXPORTER_OTLP_PROTOCOL",
+        "OTEL_EXPORTER_OTLP_HEADERS",
+        "OTEL_SERVICE_NAME"
+      ],
+      "reader": "settings:otlp",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 1.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_DEPLOYMENT_ENVIRONMENT": "staging",
+            "OTLP_ENABLED": "true",
+            "OTLP_ENDPOINT": "https://otel.example.com:4318",
+            "OTLP_HEADERS": "x-team=gateway",
+            "OTLP_PROTOCOL": "grpc",
+            "OTLP_SAMPLER_RATIO": "0.25",
+            "OTLP_SERVICE_NAME": "preloop-gateway",
+            "OTLP_SERVICE_NAMESPACE": "example"
+          },
+          "result": {
+            "deployment_environment": "staging",
+            "enabled": true,
+            "endpoint": "https://otel.example.com:4318",
+            "headers": "x-team=gateway",
+            "protocol": "grpc",
+            "sampler_ratio": 0.25,
+            "service_name": "preloop-gateway",
+            "service_namespace": "example"
+          }
+        },
+        {
+          "env": {
+            "OTEL_EXPORTER_OTLP_ENDPOINT": "https://fallback.example.com",
+            "OTEL_EXPORTER_OTLP_HEADERS": "x-fallback=1",
+            "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+            "OTEL_SERVICE_NAME": "fallback-service"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "https://fallback.example.com",
+            "headers": "x-fallback=1",
+            "protocol": "grpc",
+            "sampler_ratio": 1.0,
+            "service_name": "fallback-service",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTEL_EXPORTER_OTLP_ENDPOINT": "https://fallback.example.com",
+            "OTLP_ENDPOINT": "https://primary.example.com"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "https://primary.example.com",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 1.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_ENABLED": "1"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": true,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 1.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_ENABLED": "yes"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": true,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 1.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_SAMPLER_RATIO": "2"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 2.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_SAMPLER_RATIO": "-0.5"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": -0.5,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        },
+        {
+          "env": {
+            "OTLP_SAMPLER_RATIO": "half"
+          },
+          "result": {
+            "deployment_environment": "",
+            "enabled": false,
+            "endpoint": "",
+            "headers": "",
+            "protocol": "http/protobuf",
+            "sampler_ratio": 1.0,
+            "service_name": "preloop",
+            "service_namespace": ""
+          }
+        }
+      ]
+    },
+    {
+      "env": [
+        "SENTRY_PROFILES_SAMPLE_RATE"
+      ],
+      "reader": "call:preloop.models.sentry:_profiles_sample_rate",
+      "cases": [
+        {
+          "env": {},
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": "0.1"
+          },
+          "result": 0.1
+        },
+        {
+          "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": "0"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": "-1"
+          },
+          "result": 0.0,
+          "warnings": [
+            "Invalid SENTRY_PROFILES_SAMPLE_RATE; profiling disabled"
+          ]
+        },
+        {
+          "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": "many"
+          },
+          "result": 0.0,
+          "warnings": [
+            "Invalid SENTRY_PROFILES_SAMPLE_RATE; profiling disabled"
+          ]
+        },
+        {
+          "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": ""
+          },
+          "result": 0.0,
+          "warnings": [
+            "Invalid SENTRY_PROFILES_SAMPLE_RATE; profiling disabled"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS"
+      ],
+      "reader": "call:preloop.services.gateway_error_alerts:_alert_interval_seconds",
+      "cases": [
+        {
+          "env": {},
+          "result": 300.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "120"
+          },
+          "result": 120.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "0"
+          },
+          "result": 300.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "-1"
+          },
+          "result": 300.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "many"
+          },
+          "result": 300.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": ""
+          },
+          "result": 300.0
+        }
+      ]
+    }
+  ],
+  "static": [
+    {
+      "env": [
+        "SENTRY_DSN"
+      ],
+      "source": "preloop.models.sentry:init_sentry",
+      "semantics": "Sentry is initialised only when SENTRY_DSN is non-empty; PRELOOP_URL becomes its environment tag."
+    }
+  ]
+}

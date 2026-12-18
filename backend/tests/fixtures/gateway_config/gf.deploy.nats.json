@@ -1,0 +1,35 @@
+{
+  "id": "gf.deploy.nats",
+  "kind": "config",
+  "matrix_rows": [
+    "C2"
+  ],
+  "description": "The NATS address every non-testing role connects to at startup.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "NATS_URL"
+      ],
+      "reader": "settings:nats_url",
+      "cases": [
+        {
+          "env": {},
+          "result": "nats://localhost:4222"
+        },
+        {
+          "env": {
+            "NATS_URL": "nats://nats.example.com:4222"
+          },
+          "result": "nats://nats.example.com:4222"
+        },
+        {
+          "env": {
+            "NATS_URL": ""
+          },
+          "result": ""
+        }
+      ]
+    }
+  ]
+}

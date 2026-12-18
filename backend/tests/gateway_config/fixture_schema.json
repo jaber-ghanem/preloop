@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://preloop.ai/schemas/gateway-config-fixture.json",
+  "title": "Gateway config contract fixture",
+  "description": "One recorded config or deployment contract (tests/fixtures/gateway_config/<id>.json). Sections appear only when the case has them; at least one does.",
+  "type": "object",
+  "required": ["id", "kind", "matrix_rows", "description", "recorded_at_revision"],
+  "additionalProperties": false,
+  "anyOf": [
+    {"required": ["readers"]},
+    {"required": ["static"]},
+    {"required": ["role"]},
+    {"required": ["manifests"]},
+    {"required": ["drain"]}
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^gf\\.(deploy|stream)\\.[a-z0-9_]+$"},
+    "kind": {"const": "config"},
+    "matrix_rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "pattern": "^[A-Z][0-9]+$"}
+    },
+    "description": {"type": "string", "minLength": 1},
+    "recorded_at_revision": {"type": "string"},
+    "readers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reader"}},
+    "static": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/static"}},
+    "role": {"type": "object", "minProperties": 1},
+    "manifests": {"type": "object", "minProperties": 1},
+    "drain": {"type": "object", "minProperties": 1}
+  },
+  "$defs": {
+    "envName": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+    "reader": {
+      "description": "One code path that reads one or more variables, evaluated in a clean interpreter for each case.",
+      "type": "object",
+      "required": ["env", "reader", "cases"],
+      "additionalProperties": false,
+      "properties": {
+        "env": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/envName"}},
+        "reader": {
+          "type": "string",
+          "pattern": "^(settings:[a-z0-9_.]+|call:[A-Za-z0-9_.]+:[A-Za-z0-9_.]+|const:[A-Za-z0-9_.]+:[A-Za-z0-9_]+|probe:[a-z0-9_]+)$"
+        },
+        "args": {"type": "array"},
+        "common_env": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
+        "redacted": {"const": true},
+        "note": {"type": "string"},
+        "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+      }
+    },
+    "case": {
+      "description": "Environment in, parsed value or exception class out. A null env value means the variable is unset.",
+      "type": "object",
+      "required": ["env"],
+      "additionalProperties": false,
+      "oneOf": [{"required": ["result"]}, {"required": ["error"]}],
+      "properties": {
+        "env": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
+        "result": {},
+        "error": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "static": {
+      "description": "Variables read outside a callable reader (an entry point or a third-party library), documented from source.",
+      "type": "object",
+      "required": ["env", "source", "semantics"],
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "description": "Names, or a family as a prefix ending in '*' (AWS_*) for variables a library reads by pattern.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*\\*?$"}
+        },
+        "source": {"type": "string", "minLength": 1},
+        "semantics": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

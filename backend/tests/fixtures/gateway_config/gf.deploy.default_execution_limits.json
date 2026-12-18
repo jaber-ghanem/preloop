@@ -1,0 +1,227 @@
+{
+  "id": "gf.deploy.default_execution_limits",
+  "kind": "config",
+  "matrix_rows": [
+    "C6"
+  ],
+  "description": "Instance-wide default ceilings for flow executions that set none: the value and the source the limits report.",
+  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "readers": [
+    {
+      "env": [
+        "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS"
+      ],
+      "reader": "call:preloop.services.flow_execution_limits:_env_default",
+      "args": [
+        "max_total_tokens"
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": "200000"
+          },
+          "result": [
+            200000,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": "0"
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": "-5"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_TOTAL_TOKENS='-5': not a positive ceiling"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": "1e6"
+          },
+          "result": [
+            1000000,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": "lots"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_TOTAL_TOKENS='lots': not a number"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TOTAL_TOKENS": ""
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_DEFAULT_MAX_TURNS"
+      ],
+      "reader": "call:preloop.services.flow_execution_limits:_env_default",
+      "args": [
+        "max_turns"
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TURNS": "40"
+          },
+          "result": [
+            40,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TURNS": "0"
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TURNS": "-1"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_TURNS='-1': not a positive ceiling"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TURNS": "x"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_TURNS='x': not a number"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_TURNS": ""
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_DEFAULT_MAX_USD"
+      ],
+      "reader": "call:preloop.services.flow_execution_limits:_env_default",
+      "args": [
+        "max_usd"
+      ],
+      "cases": [
+        {
+          "env": {},
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_USD": "2.5"
+          },
+          "result": [
+            2.5,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_USD": "0"
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_USD": "-1"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_USD='-1': not a positive ceiling"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_USD": "x"
+          },
+          "result": [
+            null,
+            "environment"
+          ],
+          "warnings": [
+            "Ignoring PRELOOP_DEFAULT_MAX_USD='x': not a number"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_DEFAULT_MAX_USD": ""
+          },
+          "result": [
+            null,
+            "environment"
+          ]
+        }
+      ]
+    }
+  ]
+}

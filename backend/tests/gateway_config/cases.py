@@ -318,6 +318,10 @@ CASES: tuple[ConfigCase, ...] = (
                         "ENVIRONMENT": "staging",
                     },
                     {"ENVIRONMENT": "production"},
+                    {"SECRET_KEY": None, "ENVIRONMENT": "Production"},
+                    {"SECRET_KEY": "Change-This_Secret", "ENVIRONMENT": " PRODUCTION "},
+                    {"SECRET_KEY": "Replace_Me", "ENVIRONMENT": "development"},
+                    {"SECRET_KEY": "x-changethis-x", "ENVIRONMENT": "production"},
                 ),
                 note=(
                     "Production refuses to start without a key or with a "
@@ -530,7 +534,9 @@ CASES: tuple[ConfigCase, ...] = (
                     {"MODEL_ENDPOINT_ALLOWED_CIDRS": " , "},
                     {"MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.5.1/16"},
                     {"MODEL_ENDPOINT_ALLOWED_CIDRS": "fd00:1234::1/16, ::1"},
-                    {"MODEL_ENDPOINT_ALLOWED_CIDRS": "0.0.0.0/0,10.0.0.0/33,10.0.0.0/x"},
+                    {
+                        "MODEL_ENDPOINT_ALLOWED_CIDRS": "0.0.0.0/0,10.0.0.0/33,10.0.0.0/x"
+                    },
                     {"MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/8 , , 192.168.1.7/24"},
                 ),
             ),

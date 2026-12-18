@@ -5,7 +5,7 @@
     "C3"
   ],
   "description": "Signing and encryption material: the placeholder-key gate per ENVIRONMENT, the encryption key, JWT algorithm and lifetimes, and the optional vault-compatible secret backend.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "2c3f4343f903a6a3c79e27e7153b5dda3db372d9",
   "readers": [
     {
       "env": [
@@ -59,6 +59,40 @@
             "ENVIRONMENT": "production"
           },
           "result": "<set>"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "Production",
+            "SECRET_KEY": null
+          },
+          "error": "ValueError",
+          "warnings": [
+            "SECRET_KEY not set, using default development key"
+          ]
+        },
+        {
+          "env": {
+            "ENVIRONMENT": " PRODUCTION ",
+            "SECRET_KEY": "Change-This_Secret"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "development",
+            "SECRET_KEY": "Replace_Me"
+          },
+          "result": "<set>",
+          "warnings": [
+            "============================================================\nINSECURE JWT CONFIGURATION: the configured signing key is a published placeholder. Anyone who can read the Helm chart or this repository can forge access tokens. Set a unique value with `openssl rand -hex 32` and pass it as environment.jwtSecret.\n============================================================"
+          ]
+        },
+        {
+          "env": {
+            "ENVIRONMENT": "production",
+            "SECRET_KEY": "x-changethis-x"
+          },
+          "error": "ValueError"
         }
       ]
     },

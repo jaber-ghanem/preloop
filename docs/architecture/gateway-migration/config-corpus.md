@@ -1,7 +1,8 @@
 # Gateway config contract corpus and settings inventory (T2.2, Python half)
 
-Status: recorded 2026-12-18. The Rust half of T2.2 (parse the same
-variables, then diff against these fixtures) waits for T2.1.
+Status: recorded 2026-12-18. The Rust half of T2.2 has started: `gateway-core::config`
+replays the `settings:` readers (see `rust/crates/gateway-core/tests/config_corpus.rs`);
+the other reader kinds are still to port.
 Scope authority: [Gateway Rust Migration §4](index.md#4-drop-in-compatibility-contract-release-gate).
 Companion to: [the golden wire corpus](corpus.md).
 

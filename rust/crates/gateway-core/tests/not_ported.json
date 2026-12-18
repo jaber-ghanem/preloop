@@ -1,0 +1,14 @@
+[
+  "settings:api_key_scope_enforcement",
+  "settings:codex_upstream_websocket",
+  "settings:database.url",
+  "settings:model_price_refresh_allowed_models",
+  "settings:otlp",
+  "settings:plugin_status_operator_token",
+  "settings:security.encryption_key",
+  "settings:security.secret_key",
+  "settings:server.allowed_origins",
+  "settings:session_embedding_api_key",
+  "settings:session_embedding_batch_size",
+  "settings:session_embedding_timeout_seconds"
+]

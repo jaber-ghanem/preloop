@@ -37,7 +37,8 @@
       "cli/**"
     ],
     "rust": [
-      "rust/**"
+      "rust/**",
+      "backend/tests/fixtures/gateway_config/**"
     ],
     "egress": [
       "environments/egress-proxy/**"

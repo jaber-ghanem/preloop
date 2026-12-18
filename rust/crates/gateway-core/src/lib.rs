@@ -9,6 +9,8 @@
 //! the Rust binary to answer `--version` with the same three facts: what it
 //! is, which release it was cut from, and which commit it was built at.
 
+pub mod config;
+
 use std::fmt;
 
 /// Stand-in recorded when a build does not pass its commit through.

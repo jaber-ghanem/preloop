@@ -1,0 +1,2125 @@
+{
+  "id": "errors",
+  "description": "Body, headers and origin fields of a gateway error in each provider's envelope.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "name": "plain.openai.400",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 400,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "invalid_request_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.401",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 401,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "authentication_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "authentication_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.402",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 402,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.403",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 403,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "permission_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "permission_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.404",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 404,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "not_found_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "not_found_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.418",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 418,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.429",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.500",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.503",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 503,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.openai.529",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 529,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.400",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 400,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.401",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 401,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "authentication_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "authentication_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.402",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 402,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.403",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 403,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "permission_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "permission_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.404",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 404,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "not_found_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "not_found_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.418",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 418,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.429",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 429,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "rate_limit_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.500",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.503",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 503,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.anthropic.529",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 529,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "overloaded_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "overloaded_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.400",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 400,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "INVALID_ARGUMENT",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 400,
+            "message": "m",
+            "status": "INVALID_ARGUMENT"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.401",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 401,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "UNAUTHENTICATED",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 401,
+            "message": "m",
+            "status": "UNAUTHENTICATED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.402",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 402,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "UNKNOWN",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 402,
+            "message": "m",
+            "status": "UNKNOWN"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.403",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 403,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "PERMISSION_DENIED",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 403,
+            "message": "m",
+            "status": "PERMISSION_DENIED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.404",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 404,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "NOT_FOUND",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 404,
+            "message": "m",
+            "status": "NOT_FOUND"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.418",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 418,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "UNKNOWN",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 418,
+            "message": "m",
+            "status": "UNKNOWN"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.429",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 429,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "RESOURCE_EXHAUSTED",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "m",
+            "status": "RESOURCE_EXHAUSTED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.500",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.503",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 503,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 503,
+            "message": "m",
+            "status": "INTERNAL"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "plain.gemini.529",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 529,
+        "message": "m"
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 529,
+            "message": "m",
+            "status": "INTERNAL"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "error_type.explicit",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 400,
+        "message": "m",
+        "error_type": "custom"
+      },
+      "expect": {
+        "error_type": "custom",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "custom",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "error_type.empty_is_default",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m",
+        "error_type": ""
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "openai.param_code",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 400,
+        "message": "m",
+        "param": "model",
+        "code": "model_not_found"
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "invalid_request_error",
+            "param": "model",
+            "code": "model_not_found"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "openai.provider_detail",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 502,
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: a, b)"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "provider_detail": "openrouter (requested_providers: a, b)"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "openai.empty_provider_detail",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 502,
+        "message": "m",
+        "provider_detail": ""
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "anthropic.ignores_param_code",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 400,
+        "message": "m",
+        "param": "p",
+        "code": "c",
+        "provider_detail": "d"
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "gemini.ignores_param",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 400,
+        "message": "m",
+        "param": "p",
+        "provider_detail": "d"
+      },
+      "expect": {
+        "error_type": "INVALID_ARGUMENT",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 400,
+            "message": "m",
+            "status": "INVALID_ARGUMENT"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.upstream.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "Upstream provider openai returned HTTP 429.",
+        "origin": "upstream",
+        "upstream_provider": "openai",
+        "error_class": "upstream_quota_exhausted",
+        "upstream_status": 429,
+        "request_id": "req-1"
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {
+          "origin": "upstream",
+          "provider": "openai",
+          "category": "upstream_quota_exhausted",
+          "upstream_status": 429,
+          "request_id": "req-1"
+        },
+        "payload": {
+          "error": {
+            "message": "Upstream provider openai returned HTTP 429.",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null,
+            "origin": "upstream",
+            "provider": "openai",
+            "category": "upstream_quota_exhausted",
+            "upstream_status": 429,
+            "request_id": "req-1"
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_quota_exhausted"
+        }
+      }
+    },
+    {
+      "name": "origin.gateway_minimal.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.gateway_code.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "code": "some_code"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": "some_code",
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_strings.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_provider": "",
+        "error_class": "",
+        "request_id": ""
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "upstream"
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "origin": "upstream"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.status_zero.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_status": 0
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "upstream",
+          "upstream_status": 0
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "origin": "upstream",
+            "upstream_status": 0
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.cause.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {
+          "status": 503,
+          "message": "résumé 日本 😀",
+          "nested": {
+            "b": 1,
+            "a": [
+              1,
+              "x",
+              null,
+              true
+            ]
+          },
+          "flag": false,
+          "none": null
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway",
+          "cause": {
+            "status": 503,
+            "message": "résumé 日本 😀",
+            "nested": {
+              "b": 1,
+              "a": [
+                1,
+                "x",
+                null,
+                true
+              ]
+            },
+            "flag": false,
+            "none": null
+          }
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "origin": "gateway",
+            "cause": {
+              "status": 503,
+              "message": "résumé 日本 😀",
+              "nested": {
+                "b": 1,
+                "a": [
+                  1,
+                  "x",
+                  null,
+                  true
+                ]
+              },
+              "flag": false,
+              "none": null
+            }
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_cause.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {}
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null,
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "no_origin_ignores_fields.openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "upstream_provider": "openai",
+        "request_id": "r",
+        "upstream_status": 500
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.upstream.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 429,
+        "message": "Upstream provider openai returned HTTP 429.",
+        "origin": "upstream",
+        "upstream_provider": "openai",
+        "error_class": "upstream_quota_exhausted",
+        "upstream_status": 429,
+        "request_id": "req-1"
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {
+          "origin": "upstream",
+          "provider": "openai",
+          "category": "upstream_quota_exhausted",
+          "upstream_status": 429,
+          "request_id": "req-1"
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "rate_limit_error",
+            "message": "Upstream provider openai returned HTTP 429.",
+            "origin": "upstream",
+            "provider": "openai",
+            "category": "upstream_quota_exhausted",
+            "upstream_status": 429,
+            "request_id": "req-1"
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_quota_exhausted"
+        }
+      }
+    },
+    {
+      "name": "origin.gateway_minimal.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.gateway_code.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "code": "some_code"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_strings.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_provider": "",
+        "error_class": "",
+        "request_id": ""
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "upstream"
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "upstream"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.status_zero.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_status": 0
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "upstream",
+          "upstream_status": 0
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "upstream",
+            "upstream_status": 0
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.cause.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {
+          "status": 503,
+          "message": "résumé 日本 😀",
+          "nested": {
+            "b": 1,
+            "a": [
+              1,
+              "x",
+              null,
+              true
+            ]
+          },
+          "flag": false,
+          "none": null
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway",
+          "cause": {
+            "status": 503,
+            "message": "résumé 日本 😀",
+            "nested": {
+              "b": 1,
+              "a": [
+                1,
+                "x",
+                null,
+                true
+              ]
+            },
+            "flag": false,
+            "none": null
+          }
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "gateway",
+            "cause": {
+              "status": 503,
+              "message": "résumé 日本 😀",
+              "nested": {
+                "b": 1,
+                "a": [
+                  1,
+                  "x",
+                  null,
+                  true
+                ]
+              },
+              "flag": false,
+              "none": null
+            }
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_cause.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {}
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m",
+            "origin": "gateway"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "no_origin_ignores_fields.anthropic",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 500,
+        "message": "m",
+        "upstream_provider": "openai",
+        "request_id": "r",
+        "upstream_status": 500
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.upstream.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 429,
+        "message": "Upstream provider openai returned HTTP 429.",
+        "origin": "upstream",
+        "upstream_provider": "openai",
+        "error_class": "upstream_quota_exhausted",
+        "upstream_status": 429,
+        "request_id": "req-1"
+      },
+      "expect": {
+        "error_type": "RESOURCE_EXHAUSTED",
+        "origin_fields": {
+          "origin": "upstream",
+          "provider": "openai",
+          "category": "upstream_quota_exhausted",
+          "upstream_status": 429,
+          "request_id": "req-1"
+        },
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Upstream provider openai returned HTTP 429.",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "UPSTREAM_QUOTA_EXHAUSTED",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "upstream",
+                  "provider": "openai",
+                  "category": "upstream_quota_exhausted",
+                  "upstream_status": "429",
+                  "request_id": "req-1"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_quota_exhausted"
+        }
+      }
+    },
+    {
+      "name": "origin.gateway_minimal.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway"
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "INTERNAL",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.gateway_code.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "code": "some_code"
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "SOME_CODE",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_strings.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_provider": "",
+        "error_class": "",
+        "request_id": ""
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "upstream"
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "INTERNAL",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "upstream"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.status_zero.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "upstream",
+        "upstream_status": 0
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "upstream",
+          "upstream_status": 0
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "INTERNAL",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "upstream",
+                  "upstream_status": "0"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.cause.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {
+          "status": 503,
+          "message": "résumé 日本 😀",
+          "nested": {
+            "b": 1,
+            "a": [
+              1,
+              "x",
+              null,
+              true
+            ]
+          },
+          "flag": false,
+          "none": null
+        }
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "gateway",
+          "cause": {
+            "status": 503,
+            "message": "résumé 日本 😀",
+            "nested": {
+              "b": 1,
+              "a": [
+                1,
+                "x",
+                null,
+                true
+              ]
+            },
+            "flag": false,
+            "none": null
+          }
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "INTERNAL",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway",
+                  "cause": "{\"flag\": false, \"message\": \"r\\u00e9sum\\u00e9 \\u65e5\\u672c \\ud83d\\ude00\", \"nested\": {\"a\": [1, \"x\", null, true], \"b\": 1}, \"none\": null, \"status\": 503}"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "origin.empty_cause.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "origin": "gateway",
+        "cause": {}
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "INTERNAL",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "no_origin_ignores_fields.gemini",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 500,
+        "message": "m",
+        "upstream_provider": "openai",
+        "request_id": "r",
+        "upstream_status": 500
+      },
+      "expect": {
+        "error_type": "INTERNAL",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "m",
+            "status": "INTERNAL"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "gemini.reason_from_code",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 400,
+        "message": "m",
+        "origin": "gateway",
+        "code": "my_code"
+      },
+      "expect": {
+        "error_type": "INVALID_ARGUMENT",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "code": 400,
+            "message": "m",
+            "status": "INVALID_ARGUMENT",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "MY_CODE",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "gemini.reason_from_error_type",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 400,
+        "message": "m",
+        "origin": "gateway",
+        "error_type": "WEIRD"
+      },
+      "expect": {
+        "error_type": "WEIRD",
+        "origin_fields": {
+          "origin": "gateway"
+        },
+        "payload": {
+          "error": {
+            "code": 400,
+            "message": "m",
+            "status": "WEIRD",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "WEIRD",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "gemini.reason_category_wins",
+      "descriptor": {
+        "provider": "gemini",
+        "status_code": 400,
+        "message": "m",
+        "origin": "gateway",
+        "code": "my_code",
+        "error_class": "cat"
+      },
+      "expect": {
+        "error_type": "INVALID_ARGUMENT",
+        "origin_fields": {
+          "origin": "gateway",
+          "category": "cat"
+        },
+        "payload": {
+          "error": {
+            "code": 400,
+            "message": "m",
+            "status": "INVALID_ARGUMENT",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "CAT",
+                "domain": "preloop.ai",
+                "metadata": {
+                  "origin": "gateway",
+                  "category": "cat"
+                }
+              }
+            ]
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "cat"
+        }
+      }
+    },
+    {
+      "name": "headers.retry_after",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m",
+        "retry_after_seconds": 30
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "Retry-After": "30"
+        }
+      }
+    },
+    {
+      "name": "headers.retry_after_zero",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m",
+        "retry_after_seconds": 0
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "Retry-After": "0"
+        }
+      }
+    },
+    {
+      "name": "headers.error_class",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "error_class": "upstream_overloaded"
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_overloaded"
+        }
+      }
+    },
+    {
+      "name": "headers.terminal",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m",
+        "terminal": true,
+        "error_class": "upstream_quota_exhausted",
+        "retry_after_seconds": 3600
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "Retry-After": "3600",
+          "X-Preloop-Error-Class": "upstream_quota_exhausted",
+          "X-Preloop-Retry-Terminal": "true",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.terminal_no_class",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 402,
+        "message": "m",
+        "terminal": true
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "X-Preloop-Retry-Terminal": "true",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.policy_refusal",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 400,
+        "message": "m",
+        "error_class": "upstream_policy_refusal"
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "invalid_request_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_policy_refusal",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.reconnect",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 401,
+        "message": "m",
+        "error_class": "claude_subscription_reconnect_required"
+      },
+      "expect": {
+        "error_type": "authentication_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "authentication_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "claude_subscription_reconnect_required",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.extra_merge",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 401,
+        "message": "m",
+        "extra_response_headers": {
+          "WWW-Authenticate": "Bearer",
+          "Retry-After": "5"
+        },
+        "retry_after_seconds": 30
+      },
+      "expect": {
+        "error_type": "authentication_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "authentication_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "Retry-After": "5",
+          "WWW-Authenticate": "Bearer"
+        }
+      }
+    },
+    {
+      "name": "headers.extra_should_retry_kept",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "x-should-retry": "true"
+        }
+      }
+    },
+    {
+      "name": "headers.extra_should_retry_replaced_when_terminal",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 429,
+        "message": "m",
+        "terminal": true,
+        "extra_response_headers": {
+          "X-Should-Retry": "true",
+          "x-other": "1"
+        }
+      },
+      "expect": {
+        "error_type": "rate_limit_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {
+          "X-Preloop-Retry-Terminal": "true",
+          "x-other": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.extra_should_retry_policy",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 400,
+        "message": "m",
+        "error_class": "upstream_policy_refusal",
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "invalid_request_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "X-Preloop-Error-Class": "upstream_policy_refusal",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.missing_refresh_token",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 503,
+        "message": "m",
+        "code": "missing_refresh_token",
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "name": "headers.missing_refresh_token_terminal",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 503,
+        "message": "m",
+        "code": "missing_refresh_token",
+        "terminal": true,
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "X-Preloop-Retry-Terminal": "true",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "name": "headers.missing_refresh_token_openai",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 503,
+        "message": "m",
+        "code": "missing_refresh_token",
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": "missing_refresh_token"
+          }
+        },
+        "headers": {
+          "x-should-retry": "true"
+        }
+      }
+    },
+    {
+      "name": "headers.missing_refresh_token_wrong_status",
+      "descriptor": {
+        "provider": "anthropic",
+        "status_code": 502,
+        "message": "m",
+        "code": "missing_refresh_token",
+        "extra_response_headers": {
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "x-should-retry": "true"
+        }
+      }
+    },
+    {
+      "name": "headers.empty_extra",
+      "descriptor": {
+        "provider": "openai",
+        "status_code": 500,
+        "message": "m",
+        "extra_response_headers": {}
+      },
+      "expect": {
+        "error_type": "api_error",
+        "origin_fields": {},
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "api_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    }
+  ]
+}

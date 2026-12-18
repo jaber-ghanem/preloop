@@ -1,0 +1,533 @@
+{
+  "id": "scrub",
+  "description": "Secret redaction of free text, with the rule counts.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "text": null,
+      "expect": {
+        "text": null,
+        "counts": {}
+      }
+    },
+    {
+      "text": "",
+      "expect": {
+        "text": "",
+        "counts": {}
+      }
+    },
+    {
+      "text": "nothing to hide",
+      "expect": {
+        "text": "nothing to hide",
+        "counts": {}
+      }
+    },
+    {
+      "text": "github_pat_A1b2C3d4E5f6G7h8I9j0K1",
+      "expect": {
+        "text": "github_pat_[REDACTED]",
+        "counts": {
+          "github_fine_grained_pat": 1
+        }
+      }
+    },
+    {
+      "text": "ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "ghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "gho_A1b2C3d4E5f6G7h8I9j0K1l2 and ghs_Z9y8X7w6V5u4T3s2R1q0P9o8",
+      "expect": {
+        "text": "ghp_[REDACTED] and ghp_[REDACTED]",
+        "counts": {
+          "github_token": 2
+        }
+      }
+    },
+    {
+      "text": "ghp_short",
+      "expect": {
+        "text": "ghp_short",
+        "counts": {}
+      }
+    },
+    {
+      "text": "glpat-abcdefgh12345678xyz",
+      "expect": {
+        "text": "glpat-[REDACTED]",
+        "counts": {
+          "gitlab_pat": 1
+        }
+      }
+    },
+    {
+      "text": "glrt-abcdefgh12345678xyz",
+      "expect": {
+        "text": "gl-token-[REDACTED]",
+        "counts": {
+          "gitlab_token": 1
+        }
+      }
+    },
+    {
+      "text": "glagent-abcdefgh12345678xyz",
+      "expect": {
+        "text": "gl-token-[REDACTED]",
+        "counts": {
+          "gitlab_token": 1
+        }
+      }
+    },
+    {
+      "text": "glpat-short",
+      "expect": {
+        "text": "glpat-short",
+        "counts": {}
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+        "counts": {}
+      }
+    },
+    {
+      "text": "xAIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+      "expect": {
+        "text": "xAIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+        "counts": {}
+      }
+    },
+    {
+      "text": "sk-ant-api03-abcdefgh12345678",
+      "expect": {
+        "text": "sk-ant-[REDACTED]",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "sk-a1B2c3D4e5F6g7H8i9J0k1",
+      "expect": {
+        "text": "sk-[REDACTED]",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "sk-short",
+      "expect": {
+        "text": "sk-short",
+        "counts": {}
+      }
+    },
+    {
+      "text": "preloop_abcdefgh12345678xyz",
+      "expect": {
+        "text": "preloop_[REDACTED]",
+        "counts": {
+          "preloop_key": 1
+        }
+      }
+    },
+    {
+      "text": "preloop_short",
+      "expect": {
+        "text": "preloop_short",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://user:hunter2@example.com/path",
+      "expect": {
+        "text": "https://user:[REDACTED]@example.com/path",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://user:hunter2@example.com",
+      "expect": {
+        "text": "https://user:[REDACTED]@example.com",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://tok_1234567890@example.com/path",
+      "expect": {
+        "text": "https://[REDACTED]@example.com/path",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://git@example.com/repo.git",
+      "expect": {
+        "text": "https://git@example.com/repo.git",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://x-access-token:abc123@example.com/r",
+      "expect": {
+        "text": "https://x-access-token:[REDACTED]@example.com/r",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://x-access-token:${TOKEN}@example.com/r",
+      "expect": {
+        "text": "https://x-access-token:${TOKEN}@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://user:{token}@example.com/r",
+      "expect": {
+        "text": "https://user:{token}@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://user:%s@example.com/r",
+      "expect": {
+        "text": "https://user:%s@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://${TOKEN}@example.com/r",
+      "expect": {
+        "text": "https://${TOKEN}@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://oauth2:[REDACTED]@example.com/r",
+      "expect": {
+        "text": "https://oauth2:[REDACTED]@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://[REDACTED]@example.com/r",
+      "expect": {
+        "text": "https://[REDACTED]@example.com/r",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://user:pw@",
+      "expect": {
+        "text": "https://user:pw@",
+        "counts": {}
+      }
+    },
+    {
+      "text": "mail me at jane@example.com about it",
+      "expect": {
+        "text": "mail me at jane@example.com about it",
+        "counts": {}
+      }
+    },
+    {
+      "text": "ssh+git://deploy:s3cret@example.com:2222/x and http://a:b@h",
+      "expect": {
+        "text": "ssh+git://deploy:[REDACTED]@example.com:2222/x and http://a:[REDACTED]@h",
+        "counts": {
+          "url_userinfo": 2
+        }
+      }
+    },
+    {
+      "text": "ftp://u:p1@h1/x https://u2:p2@h2/y",
+      "expect": {
+        "text": "ftp://u:[REDACTED]@h1/x https://u2:[REDACTED]@h2/y",
+        "counts": {
+          "url_userinfo": 2
+        }
+      }
+    },
+    {
+      "text": "https://a:b@c@example.com/x",
+      "expect": {
+        "text": "https://a:[REDACTED]@c@example.com/x",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?key=AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+      "expect": {
+        "text": "https://example.com/api?key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?foo=1&api_key=abc123&bar=2",
+      "expect": {
+        "text": "https://example.com/api?foo=1&api_key=[REDACTED]&bar=2",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?ACCESS_TOKEN=abc123",
+      "expect": {
+        "text": "https://example.com/api?ACCESS_TOKEN=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?sort_key=abc",
+      "expect": {
+        "text": "https://example.com/api?sort_key=abc",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?key=${KEY}",
+      "expect": {
+        "text": "https://example.com/api?key=${KEY}",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?key=[REDACTED]",
+      "expect": {
+        "text": "https://example.com/api?key=[REDACTED]",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?key=",
+      "expect": {
+        "text": "https://example.com/api?key=",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?key=a&key=b",
+      "expect": {
+        "text": "https://example.com/api?key=[REDACTED]&key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 2
+        }
+      }
+    },
+    {
+      "text": "Authorization: Bearer abc.def.ghi",
+      "expect": {
+        "text": "Authorization: Bearer [REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "authorization: token abc123",
+      "expect": {
+        "text": "authorization: token [REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization: Basic dXNlcjpwYXNz",
+      "expect": {
+        "text": "Authorization: Basic [REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization:   Bearer\tspaced",
+      "expect": {
+        "text": "Authorization:   Bearer\t[REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization: Bearer [REDACTED]",
+      "expect": {
+        "text": "Authorization: Bearer [REDACTED]",
+        "counts": {}
+      }
+    },
+    {
+      "text": "Authorization: Bearer ***REDACTED***",
+      "expect": {
+        "text": "Authorization: Bearer ***REDACTED***",
+        "counts": {}
+      }
+    },
+    {
+      "text": "PRIVATE-TOKEN: glpat-notreally",
+      "expect": {
+        "text": "PRIVATE-TOKEN: [REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "PRIVATE-TOKEN:abc",
+      "expect": {
+        "text": "PRIVATE-TOKEN:[REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "X-Gitlab-Token: abc123",
+      "expect": {
+        "text": "X-Gitlab-Token: [REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "x-gitlab-token: abc123",
+      "expect": {
+        "text": "x-gitlab-token: [REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "curl -H \"Authorization: Bearer abc123\" https://example.com",
+      "expect": {
+        "text": "curl -H \"Authorization: Bearer [REDACTED]\" https://example.com",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "header Authorization: Bearer sk-abcdefghijklmnopqrstuv",
+      "expect": {
+        "text": "header Authorization: Bearer [REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "two: sk-a1B2c3D4e5F6g7H8i9J0k1 and sk-ant-abcdefghijklmnop12",
+      "expect": {
+        "text": "two: sk-[REDACTED] and sk-ant-[REDACTED]",
+        "counts": {
+          "sk_key": 2
+        }
+      }
+    },
+    {
+      "text": "multi\nline\nAuthorization: Bearer xyz\nend",
+      "expect": {
+        "text": "multi\nline\nAuthorization: Bearer [REDACTED]\nend",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "unicode ключ sk-a1B2c3D4e5F6g7H8i9J0k1 日本語",
+      "expect": {
+        "text": "unicode ключ sk-[REDACTED] 日本語",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "(sk-a1B2c3D4e5F6g7H8i9J0k1)",
+      "expect": {
+        "text": "(sk-[REDACTED])",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "_sk-a1B2c3D4e5F6g7H8i9J0k1",
+      "expect": {
+        "text": "_sk-a1B2c3D4e5F6g7H8i9J0k1",
+        "counts": {}
+      }
+    },
+    {
+      "text": "sk-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": {
+        "text": "sk-[REDACTED]",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa://u:p@h",
+      "expect": {
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa://u:[REDACTED]@h",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa://u:p@h",
+      "expect": {
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa://u:[REDACTED]@h",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "1http://u:p@h",
+      "expect": {
+        "text": "1http://u:[REDACTED]@h",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "h+t.t-p://u:p@h",
+      "expect": {
+        "text": "h+t.t-p://u:[REDACTED]@h",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    }
+  ]
+}

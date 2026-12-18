@@ -455,6 +455,7 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
     - Still to port: the 12 listed `settings:` readers (redacted secrets, normalising or list/dict-valued settings, the production secret-key rule, the DB URL default), and every `call:`, `const:` and `probe:` reader, plus the `static`, `role`, `manifests` and `drain` sections.
 - [ ] **T2.3 HTTP ingress + limits + errors** (M)
   - Body size limits, decompression, timeouts, request IDs, CORS, header sanitation (`_sanitize_header_value` parity), ASGI-equivalent status codes, OpenAI/Anthropic/Gemini error body shapes.
+  - Python half delivered 2026-12-18: [gateway HTTP corpus](http-corpus.md), 8 groups under `backend/tests/fixtures/gateway_http/` (about 730 cases) recorded from the real error builders, budget denials, header sanitizer, secret scrubber and CORS middleware.
 - [ ] **T2.4 Streaming relay core** (L)
   - SSE parser/encoder with bounded buffers, backpressure, cancellation/client disconnect, terminal-frame-before-bookkeeping ordering, drop-drain semantics, keepalive handling, metrics (TTFB/TTLB/EOS gap).
   - Exit: parity against Python streaming accuracy tests/fixtures; load test memory bound per stream.

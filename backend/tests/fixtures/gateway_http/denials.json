@@ -1,0 +1,6257 @@
+{
+  "id": "denials",
+  "description": "Budget denials: construction, detection and re-rendering per provider.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: x"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "1s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "30s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "7200s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "1s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "30s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "7200s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "1s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "30s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "7200s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "1s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "30s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "OTHER_CODE",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "7200s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "qwen",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openrouter",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": null,
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "budget_limit_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "execution_budget_exceeded",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": null
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 0
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": -5
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 3600,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 1
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 1,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 30
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 30,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "30",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "",
+        "reason": "other_code",
+        "message": "Model gateway budget exceeded: x",
+        "reset_seconds": 7200
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "other_code",
+        "budget_reset_seconds": 7200,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "other_code"
+          }
+        },
+        "headers": {
+          "retry-after": "7200",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "openai",
+        "reason": null,
+        "message": "m",
+        "reset_seconds": 10,
+        "extra_response_headers": {
+          "X-Hosted": "1",
+          "x-should-retry": "true"
+        }
+      },
+      "expect": {
+        "provider": "openai",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 10,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "message": "m",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "10",
+          "X-Hosted": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "gemini",
+        "reason": "execution_budget_exceeded",
+        "message": "m",
+        "reset_seconds": 10,
+        "extra_response_headers": {
+          "retry-after": "1"
+        }
+      },
+      "expect": {
+        "provider": "gemini",
+        "preloop_code": "execution_budget_exceeded",
+        "budget_reset_seconds": 10,
+        "is_budget_denial": true,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "m",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "10s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "1",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "build",
+      "input": {
+        "provider": "anthropic",
+        "reason": "",
+        "message": "m",
+        "reset_seconds": 12.7
+      },
+      "expect": {
+        "provider": "anthropic",
+        "preloop_code": "budget_limit_exceeded",
+        "budget_reset_seconds": 12,
+        "is_budget_denial": true,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "m"
+          }
+        },
+        "headers": {
+          "retry-after": "12",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "Model gateway budget exceeded: user"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: user",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "Model gateway budget exceeded: user"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Model gateway budget exceeded: user"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "Model gateway budget exceeded: user"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Model gateway budget exceeded: user",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "Model gateway budget exceeded: user"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Model gateway budget exceeded: user",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "BUDGET HARD LIMIT EXCEEDED for key"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "BUDGET HARD LIMIT EXCEEDED for key",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "BUDGET HARD LIMIT EXCEEDED for key"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "BUDGET HARD LIMIT EXCEEDED for key"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "BUDGET HARD LIMIT EXCEEDED for key"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "BUDGET HARD LIMIT EXCEEDED for key",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "BUDGET HARD LIMIT EXCEEDED for key"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "BUDGET HARD LIMIT EXCEEDED for key",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "Limit for hosted model reached"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Limit for hosted model reached",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "Limit for hosted model reached"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Limit for hosted model reached"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "Limit for hosted model reached"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Limit for hosted model reached",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "Limit for hosted model reached"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Limit for hosted model reached",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "Limit for hosted models reached today"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Limit for hosted models reached today",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "Limit for hosted models reached today"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Limit for hosted models reached today"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "Limit for hosted models reached today"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Limit for hosted models reached today",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "Limit for hosted models reached today"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Limit for hosted models reached today",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "Budget enforcement requires pricing information"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Budget enforcement requires pricing information",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "Budget enforcement requires pricing information"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "Budget enforcement requires pricing information"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "Budget enforcement requires pricing information"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "Budget enforcement requires pricing information",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "Budget enforcement requires pricing information"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "Budget enforcement requires pricing information",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "permission denied"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "openai",
+        "status_code": 403,
+        "payload": {
+          "error": {
+            "message": "permission denied",
+            "type": "permission_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "permission denied"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "anthropic",
+        "status_code": 403,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "permission_error",
+            "message": "permission denied"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "permission denied"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "gemini",
+        "status_code": 403,
+        "payload": {
+          "error": {
+            "code": 403,
+            "message": "permission denied",
+            "status": "PERMISSION_DENIED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "permission denied"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "qwen",
+        "status_code": 403,
+        "payload": {
+          "error": {
+            "message": "permission denied",
+            "type": "permission_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "budget exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "budget exceeded",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 429,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 429,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "rate_limit_error",
+            "message": "budget exceeded"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 429,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "budget exceeded",
+            "status": "RESOURCE_EXHAUSTED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 429,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "qwen",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 429,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 429,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 429,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 429,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 429,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 429,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "billing_error",
+            "message": "x"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 429,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "x",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "EXECUTION_BUDGET_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 429,
+          "message": "x",
+          "code": "execution_budget_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "execution_budget_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 429,
+          "message": "x",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": "other"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 429,
+          "message": "x",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "anthropic",
+        "status_code": 429,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "rate_limit_error",
+            "message": "x"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 429,
+          "message": "x",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "x",
+            "status": "RESOURCE_EXHAUSTED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 429,
+          "message": "x",
+          "code": "other"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "qwen",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "rate_limit_error",
+            "param": null,
+            "code": "other"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 500,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "openai",
+        "status_code": 500,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "api_error",
+            "param": null,
+            "code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 500,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "anthropic",
+        "status_code": 500,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "x"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 500,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "gemini",
+        "status_code": 500,
+        "payload": {
+          "error": {
+            "code": 500,
+            "message": "x",
+            "status": "INTERNAL"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 500,
+          "message": "x",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "qwen",
+        "status_code": 500,
+        "payload": {
+          "error": {
+            "message": "x",
+            "type": "api_error",
+            "param": null,
+            "code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 401,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "openai",
+        "status_code": 401,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "authentication_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "anthropic",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 401,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "anthropic",
+        "status_code": 401,
+        "payload": {
+          "type": "error",
+          "error": {
+            "type": "authentication_error",
+            "message": "budget exceeded"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "gemini",
+          "status_code": 401,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "gemini",
+        "status_code": 401,
+        "payload": {
+          "error": {
+            "code": 401,
+            "message": "budget exceeded",
+            "status": "UNAUTHENTICATED"
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "qwen",
+        "error": {
+          "provider": "qwen",
+          "status_code": 401,
+          "message": "budget exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": false,
+        "rewritten": false,
+        "provider": "qwen",
+        "status_code": 401,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "authentication_error",
+            "param": null,
+            "code": null
+          }
+        },
+        "headers": {}
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "anthropic",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "retry_after_seconds": 90
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "budget exceeded",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "90",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "budget exceeded",
+          "retry_after_seconds": 90
+        },
+        "budget_reset_seconds": 45
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "budget exceeded",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "45s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "45",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "gemini",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "budget exceeded"
+        },
+        "budget_reset_seconds": 0
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "gemini",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "code": 429,
+            "message": "budget exceeded",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+              {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "BUDGET_LIMIT_EXCEEDED",
+                "domain": "preloop.ai"
+              },
+              {
+                "@type": "type.googleapis.com/google.rpc.RetryInfo",
+                "retryDelay": "3600s"
+              }
+            ]
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    },
+    {
+      "kind": "reraise",
+      "input": {
+        "provider": "openai",
+        "error": {
+          "provider": "openai",
+          "status_code": 403,
+          "message": "",
+          "code": "budget_limit_exceeded"
+        }
+      },
+      "expect": {
+        "is_budget_denial": true,
+        "rewritten": true,
+        "provider": "openai",
+        "status_code": 429,
+        "payload": {
+          "error": {
+            "message": "",
+            "type": "insufficient_quota",
+            "param": null,
+            "code": "insufficient_quota",
+            "preloop_code": "budget_limit_exceeded"
+          }
+        },
+        "headers": {
+          "retry-after": "3600",
+          "x-should-retry": "false"
+        }
+      }
+    }
+  ]
+}

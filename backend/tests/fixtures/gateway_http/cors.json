@@ -1,0 +1,1233 @@
+{
+  "id": "cors",
+  "description": "The gateway's CORS middleware answering preflight and simple requests.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://localhost:5173",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://localhost:5173",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://localhost:5173",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "http://localhost:5173"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://localhost:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://localhost:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://localhost:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://127.0.0.1:5173",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://127.0.0.1:5173",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://127.0.0.1:5173",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "http://127.0.0.1:5173"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://127.0.0.1:5173",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://127.0.0.1:5173",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://127.0.0.1:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "https://example.com"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "HTTP://LOCALHOST:5173",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173/",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173/",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173/",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "http://localhost:5173/"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173/",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173/",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "Disallowed CORS origin"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "null"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "https://example.com",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "https://example.com",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "https://example.com",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "https://example.com"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "https://example.com",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "https://example.com",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "https://example.com",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "https://example.com",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "authorization,content-type"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "null",
+          "access-control-allow-headers": "authorization,content-type",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "null",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "access-control-request-method": "DELETE",
+          "access-control-request-headers": "Authorization, X-Foo ,x-bar"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "null",
+          "access-control-allow-headers": "Authorization, X-Foo ,x-bar",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {
+          "origin": "null"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "null",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "cookie": "session=1"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "null",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "POST",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "null",
+          "authorization": "Bearer x"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "null",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {}
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "GET",
+        "path": "/openai/v1/models",
+        "headers": {}
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "access-control-allow-origin": "http://localhost:5173",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "all",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "access-control-allow-origin": "http://localhost:5173",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "X-Preloop-Runtime-Session-Id",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "access-control-request-method": "POST"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "x-preloop-runtime-session-id": "s",
+          "content-type": "application/json",
+          "vary": "Origin"
+        },
+        "body": "{\"ok\":true}"
+      }
+    },
+    {
+      "input": {
+        "mode": "default",
+        "method": "OPTIONS",
+        "path": "/openai/v1/chat/completions",
+        "headers": {
+          "origin": "http://localhost:5173",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "bad header!"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network",
+          "access-control-allow-methods": "DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY",
+          "access-control-max-age": "600",
+          "access-control-allow-credentials": "true",
+          "access-control-allow-origin": "http://localhost:5173",
+          "access-control-allow-headers": "bad header!",
+          "content-type": "text/plain; charset=utf-8"
+        },
+        "body": "OK"
+      }
+    }
+  ]
+}

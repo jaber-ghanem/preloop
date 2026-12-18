@@ -1,0 +1,1789 @@
+{
+  "id": "origin_message",
+  "description": "The origin-labelled client message, its inverse, and the label parser.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 400,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Invalid key. This is not a rejection of your Preloop credentials.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Already a sentence. This is not a rejection of your Preloop credentials.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Question? This is not a rejection of your Preloop credentials.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Exclaimed! This is not a rejection of your Preloop credentials.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: spaced. This is not a rejection of your Preloop credentials.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 401,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: multi\nline. This is not a rejection of your Preloop credentials.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 402,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 403,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 404,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": null,
+      "status_code": 500,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 400,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 400 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Invalid key. This is not a rejection of your Preloop credentials.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Already a sentence. This is not a rejection of your Preloop credentials.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Question? This is not a rejection of your Preloop credentials.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: Exclaimed! This is not a rejection of your Preloop credentials.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: spaced. This is not a rejection of your Preloop credentials.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 401,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider rejected the provider credential configured for this model (HTTP 401). Provider message: multi\nline. This is not a rejection of your Preloop credentials.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 402,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 402 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 403,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 403 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 404,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 404 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "Invalid key",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "Question?",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "   ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "",
+      "status_code": 500,
+      "message": "multi\nline",
+      "expect": {
+        "message": "The upstream provider returned HTTP 500 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 400,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 400 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: Invalid key. This is not a rejection of your Preloop credentials.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: Already a sentence. This is not a rejection of your Preloop credentials.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: Question? This is not a rejection of your Preloop credentials.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: Exclaimed! This is not a rejection of your Preloop credentials.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: spaced. This is not a rejection of your Preloop credentials.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 401,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter rejected the provider credential configured for this model (HTTP 401). Provider message: multi\nline. This is not a rejection of your Preloop credentials.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 402,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 402 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 403,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 403 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 404,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 404 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "openrouter",
+      "status_code": 500,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider openrouter returned HTTP 500 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 400,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 400 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: Invalid key. This is not a rejection of your Preloop credentials.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: Already a sentence. This is not a rejection of your Preloop credentials.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: Question? This is not a rejection of your Preloop credentials.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: Exclaimed! This is not a rejection of your Preloop credentials.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: (none) This is not a rejection of your Preloop credentials.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: spaced. This is not a rejection of your Preloop credentials.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 401,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure rejected the provider credential configured for this model (HTTP 401). Provider message: multi\nline. This is not a rejection of your Preloop credentials.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 402,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 402 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 403,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 403 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 404,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 404 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "Invalid key",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: Invalid key. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Invalid key."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "Already a sentence.",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: Already a sentence. This error came from the upstream provider, not from Preloop.",
+        "inverse": "Already a sentence."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "Question?",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: Question? This error came from the upstream provider, not from Preloop.",
+        "inverse": "Question?"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "Exclaimed!",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: Exclaimed! This error came from the upstream provider, not from Preloop.",
+        "inverse": "Exclaimed!"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "   ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: (none) This error came from the upstream provider, not from Preloop.",
+        "inverse": "(none)"
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "  spaced  ",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: spaced. This error came from the upstream provider, not from Preloop.",
+        "inverse": "spaced."
+      }
+    },
+    {
+      "provider_name": "azure",
+      "status_code": 500,
+      "message": "multi\nline",
+      "expect": {
+        "message": "Upstream provider azure returned HTTP 500 for this request. Provider message: multi\nline. This error came from the upstream provider, not from Preloop.",
+        "inverse": "multi\nline."
+      }
+    },
+    {
+      "label_text": null,
+      "expect": {
+        "message": null
+      }
+    },
+    {
+      "label_text": "",
+      "expect": {
+        "message": ""
+      }
+    },
+    {
+      "label_text": "plain text",
+      "expect": {
+        "message": "plain text"
+      }
+    },
+    {
+      "label_text": "Upstream provider x rejected the provider credential configured for this model (HTTP 401). Provider message: Bad. This is not a rejection of your Preloop credentials.",
+      "expect": {
+        "message": "Bad."
+      }
+    },
+    {
+      "label_text": "The upstream provider returned HTTP 500 for this request. Provider message: line one\nline two. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "line one\nline two."
+      }
+    },
+    {
+      "label_text": "  The upstream provider returned HTTP 404 for this request. Provider message: Gone. This error came from the upstream provider, not from Preloop.  ",
+      "expect": {
+        "message": "Gone."
+      }
+    },
+    {
+      "label_text": "The upstream provider returned HTTP 99 for this request. Provider message: x.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 99 for this request. Provider message: x."
+      }
+    },
+    {
+      "label_text": "Upstream provider two words returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "Upstream provider two words returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop."
+      }
+    },
+    {
+      "label_text": "Upstream provider p returned HTTP 500 for this request. Provider message: a. This error came from the upstream provider, not from Preloop. extra",
+      "expect": {
+        "message": "Upstream provider p returned HTTP 500 for this request. Provider message: a. This error came from the upstream provider, not from Preloop. extra"
+      }
+    }
+  ]
+}

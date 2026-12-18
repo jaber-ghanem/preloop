@@ -1,0 +1,607 @@
+{
+  "id": "detail_extraction",
+  "description": "Lifting the provider's own message out of a litellm-wrapped error text.",
+  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "cases": [
+    {
+      "raw": "",
+      "expect": {
+        "message": "Gateway upstream error",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "   ",
+      "expect": {
+        "message": "Gateway upstream error",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "plain text failure",
+      "expect": {
+        "message": "plain text failure",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "  padded  ",
+      "expect": {
+        "message": "padded",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.NotFoundError: model not found",
+      "expect": {
+        "message": "model not found",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.NotFoundError: litellm.NotFoundError: doubled prefix",
+      "expect": {
+        "message": "doubled prefix",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.APIError: litellm.RateLimitError: litellm.BadRequestError: tripled",
+      "expect": {
+        "message": "tripled",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.Timeout: not a matching prefix",
+      "expect": {
+        "message": "litellm.Timeout: not a matching prefix",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.APIConnectionError: OpenAIException - connection reset",
+      "expect": {
+        "message": "connection reset",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIException - invalid request",
+      "expect": {
+        "message": "invalid request",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"No endpoints found\", \"code\": 404}}",
+      "expect": {
+        "message": "No endpoints found",
+        "provider_detail": "openrouter",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIException-no space",
+      "expect": {
+        "message": "no space",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "Exception - bare marker word",
+      "expect": {
+        "message": "Exception - bare marker word",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.BadRequestError: AzureException - {\"error\": {\"message\": \"bad deployment\", \"type\": \"x\"}}",
+      "expect": {
+        "message": "bad deployment",
+        "provider_detail": "azure",
+        "provider_name": "azure",
+        "error_type": "x",
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"Quota exceeded\", \"type\": \"insufficient_quota\", \"code\": \"insufficient_quota\"}}",
+      "expect": {
+        "message": "Quota exceeded",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "insufficient_quota",
+        "code": "insufficient_quota"
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"Status instead of type\", \"status\": \"RESOURCE_EXHAUSTED\", \"code\": \"429\"}}",
+      "expect": {
+        "message": "Status instead of type",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "RESOURCE_EXHAUSTED",
+        "code": "429"
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"Type wins over status\", \"type\": \"a_type\", \"status\": \"a_status\"}}",
+      "expect": {
+        "message": "Type wins over status",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "a_type",
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"Numeric code\", \"code\": 429}}",
+      "expect": {
+        "message": "Numeric code",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"Null code\", \"code\": null, \"type\": null}}",
+      "expect": {
+        "message": "Null code",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"  \"}}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"  \"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"\"}}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"\"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": \"string error\"}",
+      "expect": {
+        "message": "string error",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": \"  \"}",
+      "expect": {
+        "message": "{\"error\": \"  \"}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": [\"not\", \"a\", \"dict\"]}",
+      "expect": {
+        "message": "{\"error\": [\"not\", \"a\", \"dict\"]}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"message\": \"top-level message\"}",
+      "expect": {
+        "message": "top-level message",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"message\": 12}",
+      "expect": {
+        "message": "{\"message\": 12}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"detail\": \"unrecognised shape\"}",
+      "expect": {
+        "message": "{\"detail\": \"unrecognised shape\"}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": 5}}",
+      "expect": {
+        "message": "{\"error\": {\"message\": 5}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "prefix text before the body {\"error\": {\"message\": \"lifted from after prefix\"}}",
+      "expect": {
+        "message": "lifted from after prefix",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "[1, 2] and then {\"error\": {\"message\": \"array before object\"}}",
+      "expect": {
+        "message": "array before object",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "[{\"error\": {\"message\": \"inside array\"}}]",
+      "expect": {
+        "message": "inside array",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{not json at all",
+      "expect": {
+        "message": "{not json at all",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{}",
+      "expect": {
+        "message": "{}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {}}",
+      "expect": {
+        "message": "{\"error\": {}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "ends with a brace {",
+      "expect": {
+        "message": "ends with a brace {",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [\"a\", \"b\", \"c\", \"d\"]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: a, b, c)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": [\"only\"]}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: only)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": []}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": \"nope\"}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": [\"not a dict\"]}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": [1, 2]}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: 1, 2)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expect": {
+        "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expect": {
+        "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expect": {
+        "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBtail",
+      "expect": {
+        "message": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "expect": {
+        "message": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "expect": {
+        "message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "expect": {
+        "message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC\"}}",
+      "expect": {
+        "message": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"typed\", \"type\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"code\": \"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK\"}}",
+      "expect": {
+        "message": "typed",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "code": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"typed\", \"type\": \"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT\", \"code\": \"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK\"}}",
+      "expect": {
+        "message": "typed",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "code": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"
+      }
+    },
+    {
+      "raw": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLException - body",
+      "expect": {
+        "message": "body",
+        "provider_detail": "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+        "provider_name": "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZException - {\"error\": {\"message\": \"long provider name\"}}",
+      "expect": {
+        "message": "long provider name",
+        "provider_detail": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "provider_name": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIException - bad key sk-a1B2c3D4e5F6g7H8i9J0k1 supplied",
+      "expect": {
+        "message": "bad key sk-[REDACTED] supplied",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"key sk-a1B2c3D4e5F6g7H8i9J0k1 rejected\", \"type\": \"auth\"}}",
+      "expect": {
+        "message": "key sk-[REDACTED] rejected",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": "auth",
+        "code": null
+      }
+    },
+    {
+      "raw": "GeminiException - https://example.com/v1?key=abc123def456 failed",
+      "expect": {
+        "message": "https://example.com/v1?key=[REDACTED] failed",
+        "provider_detail": "gemini",
+        "provider_name": "gemini",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIException - {\"error\": {\"message\": \"see https://user:hunter2@example.com/x\"}}",
+      "expect": {
+        "message": "see https://user:[REDACTED]@example.com/x",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"multi\\nline\\nmessage\"}}",
+      "expect": {
+        "message": "multi\nline\nmessage",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"unicode \\u2014 \\u201cquotes\\u201d and \\u65e5\\u672c\\u8a9e\"}}",
+      "expect": {
+        "message": "unicode — “quotes” and 日本語",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "line one\nline two",
+      "expect": {
+        "message": "line one\nline two",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    }
+  ]
+}

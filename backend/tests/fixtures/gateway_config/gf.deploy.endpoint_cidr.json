@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "The private-address allowlist for custom model endpoints, raw and as the parsed network list.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "1ae721db29131e4307c5df97b5eae3292b1c0482",
   "readers": [
     {
       "env": [
@@ -82,6 +82,44 @@
             "MODEL_ENDPOINT_ALLOWED_CIDRS": " , "
           },
           "result": []
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.20.5.1/16"
+          },
+          "result": [
+            "10.20.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fd00:1234::1/16, ::1"
+          },
+          "result": [
+            "fd00::/16",
+            "::1/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "0.0.0.0/0,10.0.0.0/33,10.0.0.0/x"
+          },
+          "result": [
+            "0.0.0.0/0"
+          ],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '10.0.0.0/33'",
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '10.0.0.0/x'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/8 , , 192.168.1.7/24"
+          },
+          "result": [
+            "10.0.0.0/8",
+            "192.168.1.0/24"
+          ]
         }
       ]
     }

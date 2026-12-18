@@ -4,7 +4,7 @@
     "R8"
   ],
   "description": "Synthetic. The listing is one Gemini descriptor per allowed alias, in `{models: [...]}` shape, with no usage row.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

@@ -5,7 +5,7 @@
     "S11"
   ],
   "description": "Synthetic. The session already has a summary, and the refresh fails upstream. Each summary attempt writes its own internal `session-summary` usage row with the failure. The session keeps its last good summary with failure reason `provider_error:…`, and the client's row is untouched.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

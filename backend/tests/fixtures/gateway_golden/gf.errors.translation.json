@@ -4,7 +4,7 @@
     "P14"
   ],
   "description": "Synthetic, injected fault. LiteLLM's parameter mapping raises a local `TypeError` before any network I/O, the class of bug `is_gateway_translation_error` exists for. The gateway answers 500 `gateway_translation_error`, terminal, makes no upstream request, retries nothing and alerts no admin about the provider.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

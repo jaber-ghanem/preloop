@@ -256,6 +256,7 @@ def seed_case(
     upstream_ca_path: str = "",
     request_specs: list[Any] | None = None,
     ws_upstream_url: str = "",
+    runner: Any = None,
 ) -> SeededCase:
     """Build the account state a fixture's ``seed`` block describes.
 
@@ -271,6 +272,8 @@ def seed_case(
             body naming ``<model:primary>`` or ``<runtime_session:pinned>``
             gets the seeded id.
         ws_upstream_url: The loopback WebSocket upstream's ``ws://`` root.
+        runner: The fake NATS hop (``gateway_golden.runner.GoldenRunner``)
+            a ``seed.runner`` case is served through.
 
     Returns:
         The values the recorder needs to send, mask and normalize.
@@ -316,6 +319,12 @@ def seed_case(
         "model_parameters": seed.model_parameters,
         "point_at_upstream": seed.point_at_upstream,
     }
+    flow_runner = None
+    if seed.runner is not None:
+        flow_runner = _seed_runner(db, account_id, seed.runner, runner, monkeypatch)
+        primary["credential"] = "runner"
+        primary["runner_id"] = flow_runner.id
+        literals[str(flow_runner.id)] = "<runner>"
     models: dict[str, Any] = {}
     # Inventory is ordered by (created_at, id). Rows created in one test
     # transaction share Postgres' transaction timestamp, which would leave the
@@ -418,6 +427,16 @@ def seed_case(
         execution=execution,
         runtime_session=runtime_session,
     )
+    for note in seed.notes:
+        _seed_note(db, user, note, agents=agents, runtime_session=runtime_session)
+    if flow_runner is not None and seed.runner.get("state") == "deleted":
+        from preloop.models.crud.flow_runner import crud_flow_runner
+
+        crud_flow_runner.delete_runner(
+            db, runner_id=flow_runner.id, account_id=account_id, commit=False
+        )
+        db.flush()
+        db.expire_all()
 
     seeded_usage_ids = _seed_governance(
         db,
@@ -569,8 +588,12 @@ def seed_case(
             "session_activity",
             "search_chunks",
             "session_summary",
+            "runner_timings",
         }:
             observe[name] = True
+        elif name == "operator_notes":
+            observe[name] = True
+            observe["note_agent_ids"] = [str(a.id) for a in agents.values()]
         elif name == "recorded_payload":
             observe[name] = _capture_recorded_payloads(monkeypatch)
         elif name == "flow_execution":
@@ -691,7 +714,9 @@ def _seed_governance(
         _run_as_hosted(monkeypatch)
     if seed.policy_unavailable:
         _fail_policy_load(monkeypatch)
-    if seed.fault == "codex_binding_revoked":
+    if seed.fault == "note_store_failure":
+        _fail_note_store(monkeypatch)
+    elif seed.fault == "codex_binding_revoked":
         _revoke_bindings_during_catalog_fetch(db, user, agents, monkeypatch)
     elif seed.fault is not None:
         _inject_fault(monkeypatch, seed.fault)
@@ -1361,6 +1386,23 @@ def _seed_model(
             },
             account_id=str(account_id),
         )
+    if credential == "runner":
+        # A local model behind a runner: no credential, and the endpoint is
+        # the runner's view of it. It is the loopback upstream's, so a
+        # request the gateway sent there itself would show up as captured.
+        return crud_ai_model.create_with_account(
+            db=db,
+            obj_in={
+                "name": f"Golden runner model {alias}",
+                "provider_name": "openai",
+                "model_identifier": spec.get("model_identifier", "gpt-4o-mini"),
+                "endpoint_type": "runner",
+                "runner_id": spec["runner_id"],
+                "api_endpoint": upstream_base_url,
+                "meta_data": meta,
+            },
+            account_id=str(account_id),
+        )
     if credential == "codex_oauth":
         return crud_ai_model.create_with_account(
             db=db,
@@ -1563,6 +1605,8 @@ def _seed_key(
         key_config["allowed_models"] = list(spec["allowed_models"])
     if spec.get("context_optimization") is not None:
         key_config["context_optimization"] = dict(spec["context_optimization"])
+    if spec.get("tool_enabled_overrides") is not None:
+        key_config["tool_enabled_overrides"] = dict(spec["tool_enabled_overrides"])
     if key_config:
         _set_governance(db, user, SUBJECT_TYPE_API_KEYS, str(api_key.id), key_config)
     if spec.get("flow_allowed_models") is not None:
@@ -1745,6 +1789,107 @@ def _point_anthropic_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> N
     )
     monkeypatch.setattr(
         claude_profile, "PROFILE_URL", f"{upstream_root}/api/oauth/profile"
+    )
+
+
+def _seed_runner(
+    db: Session, account_id: Any, spec: dict[str, Any], runner: Any, monkeypatch: Any
+) -> Any:
+    """Register a runner and route the runner proxy's NATS hop to the fake."""
+    from preloop.models.crud.flow_runner import crud_flow_runner
+    from preloop.services import runner_model_proxy
+
+    state = spec.get("state", "online")
+    if state not in {"online", "deleted"}:
+        raise ValueError(f"unknown runner state {state!r}")
+    assert runner is not None, "seed.runner needs the golden runner fixture"
+    monkeypatch.setattr(runner_model_proxy, "nats", runner.module())
+    return crud_flow_runner.create(
+        db,
+        obj_in={
+            "name": "Golden runner",
+            "account_id": account_id,
+            "token_hash": "golden-runner-token-hash",
+        },
+    )
+
+
+#: When every seeded note was written: fixed, so the delivered block and the
+#: hash of the request carrying it are the same every run.
+_NOTE_CREATED_AT = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
+
+
+def _seed_note(
+    db: Session,
+    user: Any,
+    spec: dict[str, Any],
+    *,
+    agents: dict[str, Any],
+    runtime_session: Any,
+) -> Any:
+    """Queue one pending operator note, as the notes API does."""
+    from preloop.models.crud import crud_agent_control_command
+    from preloop.services import operator_notes
+
+    target = spec.get("target", "agent:a")
+    agent = None
+    session = None
+    if target.startswith("agent:"):
+        agent = agents[target.split(":", 1)[1]]
+    elif target == "session":
+        assert runtime_session is not None, "a session note needs a session"
+        session = runtime_session
+    else:
+        raise ValueError(f"unknown note target {target!r}")
+    note_id = spec["note_id"]
+    body = spec["body"]
+    author = spec.get("author", "Jane Doe")
+    note = crud_agent_control_command.create_note(
+        db,
+        account_id=user.account_id,
+        managed_agent_id=agent.id if agent is not None else None,
+        runtime_session_id=session.id if session is not None else None,
+        note_id=note_id,
+        body=body,
+        envelope=operator_notes.build_note_envelope(
+            note_id=note_id,
+            body=body,
+            runtime_session_id=str(session.id) if session is not None else None,
+            managed_agent_id=str(agent.id) if agent is not None else None,
+            author_user_id=None,
+            author_display=author,
+            author_auth_method="jwt",
+            created_at=_NOTE_CREATED_AT,
+            expires_at=None,
+        ),
+        author_display=author,
+        author_auth_method="jwt",
+        created_by_user_id=None,
+        expires_at=None,
+        commit=False,
+    )
+    # The rendered block carries the note's creation time, and the request
+    # fingerprint hashes the block: a per-run time would change the hash.
+    return crud_agent_control_command.update(
+        db, db_obj=note, obj_in={"created_at": _NOTE_CREATED_AT}
+    )
+
+
+def _fail_note_store(monkeypatch: Any) -> None:
+    """Make the note store unreachable when the gateway looks for notes."""
+    from sqlalchemy.exc import OperationalError
+
+    from preloop.services import operator_notes
+
+    def unreachable(*_args: Any, **_kwargs: Any) -> Any:
+        raise OperationalError(
+            "SELECT agent_control_command", {}, Exception("golden store down")
+        )
+
+    monkeypatch.setattr(
+        operator_notes.crud_agent_control_command,
+        "list_deliverable_notes",
+        unreachable,
     )
 
 

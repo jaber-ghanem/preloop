@@ -4,7 +4,7 @@
     "P9"
   ],
   "description": "Synthetic. As ws_incremental, but the backend answers the incremental frame with previous_response_not_found. The gateway drops that socket, opens a second one and resends the whole input once; the client gets the second answer with status 200 and the usage row records ws_mode full.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

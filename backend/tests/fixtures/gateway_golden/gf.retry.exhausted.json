@@ -6,7 +6,7 @@
     "S11"
   ],
   "description": "Synthetic. A 502 on every attempt. The gateway spends its retry budget, then answers with the final failure; the usage row counts the retries and one admin alert is enqueued.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

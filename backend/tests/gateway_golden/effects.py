@@ -315,6 +315,71 @@ def project_search_chunk(row: Any) -> dict[str, Any]:
     }
 
 
+def project_operator_notes(
+    db: Session, account_id: UUID, sessions: list[Any], agent_ids: list[str]
+) -> dict[str, Any]:
+    """Project every operator note and what delivering one wrote (matrix G6).
+
+    The note rows (state, channel, the turn they rode, whether a session was
+    bound), the session timeline's ``agent_control_message`` rows, the
+    ``agent.note*`` audit rows and each note's search chunks. Delivery
+    writes all of them in the request's own transaction.
+    """
+    from preloop.models.crud import crud_agent_control_command
+    from preloop.models.models.session_search_document import (
+        SOURCE_KIND_OPERATOR_NOTE,
+    )
+
+    notes = [
+        note
+        for agent_id in agent_ids
+        for note in crud_agent_control_command.list_notes(
+            db, account_id=account_id, managed_agent_id=agent_id, limit=_ROW_LIMIT
+        )
+    ]
+    notes.sort(key=lambda n: n.command_id)
+    entries = crud_audit_log.get_by_account(db, account_id=account_id, limit=_ROW_LIMIT)
+    return {
+        "notes": [
+            {
+                "note_id": note.command_id,
+                "status": note.status,
+                "delivery_channel": note.delivery_channel,
+                "delivered_turn_index": note.delivered_turn_index,
+                "delivered": note.delivered_at is not None,
+                "session_bound": note.runtime_session_id is not None,
+            }
+            for note in notes
+        ],
+        "timeline": [
+            project_activity(row)
+            for session in sessions
+            for row in sorted(
+                crud_runtime_session_activity.list_for_runtime_session(
+                    db,
+                    account_id=str(account_id),
+                    runtime_session_id=str(session.id),
+                    limit=_ROW_LIMIT,
+                ),
+                key=lambda r: (r.timestamp, r.activity_type),
+            )
+            if row.activity_type == "agent_control_message"
+        ],
+        "audit": [
+            project_gateway_audit(r)
+            for r in sorted(entries, key=lambda r: (r.timestamp, r.id))
+            if r.action.startswith("agent.note")
+        ],
+        "search_chunks": [
+            project_search_chunk(chunk)
+            for note in notes
+            for chunk in crud_session_search_document.list_for_source(
+                db, source_kind=SOURCE_KIND_OPERATOR_NOTE, source_id=str(note.id)
+            )
+        ],
+    }
+
+
 def project_span(span: Any) -> dict[str, Any]:
     """Project one finished OTLP span (matrix S10).
 
@@ -589,6 +654,15 @@ def collect(
                 "title_request_count": session.title_request_count,
             }
             for session in runtime_session_rows(db, account_id)
+        ]
+    if observe.get("operator_notes"):
+        effects["operator_notes"] = project_operator_notes(
+            db, account_id, sessions, observe.get("note_agent_ids") or []
+        )
+    if observe.get("runner_timings"):
+        effects["runner_timings"] = [
+            sorted(((r.meta_data or {}).get("runner_timings") or {}).keys())
+            for r in usage_rows
         ]
     if "plugin_calls" in observe:
         effects["plugin_calls"] = list(observe["plugin_calls"])

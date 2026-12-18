@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A response rule denies an upstream answer that contains an email address. The upstream is called and its tokens are spent, then the client gets the 403 `content_policy_denied`. The usage row is a 403 that keeps none of the withheld answer but bills the tokens it cost upstream.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

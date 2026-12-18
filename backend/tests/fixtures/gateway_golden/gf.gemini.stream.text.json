@@ -5,7 +5,7 @@
     "B11"
   ],
   "description": "Synthetic. Transcode stream: each text delta is a candidate frame, and the stream ends with an empty STOP candidate carrying usageMetadata and the gateway's `resp_` id. Frames are bare `data:` records with no `[DONE]`. `alt=sse` is accepted and ignored.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

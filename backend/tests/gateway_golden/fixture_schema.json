@@ -102,6 +102,27 @@
         "upstream_tls": { "enum": ["custom_ca"] },
         "opencode_zen": { "enum": ["loopback"] },
         "codex_hosts": { "enum": ["loopback"] },
+        "runner": {
+          "type": "object",
+          "description": "Makes the primary model runner-bound and serves it through the fake NATS hop (gateway_golden/runner.py). deleted removes the runner after seeding, clearing the model's runner_id.",
+          "properties": { "state": { "enum": ["online", "deleted"] } },
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "array",
+          "description": "Pending operator notes, created as the notes API creates them.",
+          "items": {
+            "type": "object",
+            "required": ["note_id", "body"],
+            "properties": {
+              "note_id": { "type": "string" },
+              "body": { "type": "string" },
+              "author": { "type": "string" },
+              "target": { "type": "string", "pattern": "^(agent:.+|session)$" }
+            },
+            "additionalProperties": false
+          }
+        },
         "halt": {
           "type": "object",
           "required": ["scopes"],
@@ -130,7 +151,8 @@
             "translation_error",
             "response_policy_timeout",
             "otlp_export_failure",
-            "codex_binding_revoked"
+            "codex_binding_revoked",
+            "note_store_failure"
           ]
         },
         "prompt_secrets": { "type": "array", "items": { "enum": ["prompt_token"] } },
@@ -167,7 +189,9 @@
               "session_summary",
               "otlp_spans",
               "plugin_calls",
-              "session_titles"
+              "session_titles",
+              "operator_notes",
+              "runner_timings"
             ]
           }
         },
@@ -288,6 +312,20 @@
             }
           }
         },
+        "runner": {
+          "type": "array",
+          "description": "Frames the gateway put on a runner-bound model's NATS subject, in order: request (answered by the scripted relay) or publish (the cancel on close). Written only when there was one.",
+          "items": {
+            "type": "object",
+            "required": ["subject", "op", "frame"],
+            "properties": {
+              "subject": { "type": "string" },
+              "op": { "enum": ["request", "publish"] },
+              "frame": {}
+            },
+            "additionalProperties": false
+          }
+        },
         "websocket": {
           "type": "array",
           "description": "Upgrades the gateway attempted on the loopback WebSocket upstream, in order. Written only when there was one.",
@@ -364,6 +402,16 @@
             "properties": { "call": { "type": "string" } }
           },
           "description": "Every call the gateway made into the stub plugin, in order: method, contract arguments and the stub's answer. Present only when seed.observe asks for it."
+        },
+        "operator_notes": {
+          "type": "object",
+          "required": ["notes", "timeline", "audit", "search_chunks"],
+          "description": "Every operator note's state and what delivering one wrote: agent_control_message timeline rows, agent.note* audit rows and operator_note search chunks. Present only when seed.observe asks for it."
+        },
+        "runner_timings": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } },
+          "description": "The runner_timings keys on each usage row (values are per-run durations). Present only when seed.observe asks for it."
         },
         "session_titles": {
           "type": "array",

@@ -4,7 +4,7 @@
     "S8"
   ],
   "description": "Synthetic. A successful call queues one gateway search document: bounded searchable text (header lines, then the request and response flattened) and its metadata.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

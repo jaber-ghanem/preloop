@@ -5,7 +5,7 @@
     "R10"
   ],
   "description": "Synthetic. The gateway key in the `key` query parameter, with no auth header at all, authenticates the same call. The replay leak check holds the app logs to never carrying it; uvicorn's access log and Sentry scrubbing are unit-tested, since TestClient bypasses both.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

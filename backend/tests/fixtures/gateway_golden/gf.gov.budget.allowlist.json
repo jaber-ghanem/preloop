@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The API key's governance allows only another model: a 403 `model_not_allowed` without `x-should-retry`, recorded as a 403 usage row. Preflight denials, unlike the budget enforcer's, are recorded.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

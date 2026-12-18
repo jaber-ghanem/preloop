@@ -4,7 +4,7 @@
     "A11"
   ],
   "description": "Synthetic. An unknown key fails closed with a Gemini-shaped 401 UNAUTHENTICATED whose ErrorInfo detail names the gateway as the origin. Nothing reaches the upstream and no usage row is written.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

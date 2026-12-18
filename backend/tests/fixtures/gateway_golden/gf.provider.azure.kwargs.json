@@ -4,7 +4,7 @@
     "P3"
   ],
   "description": "Synthetic. A key-authenticated Azure deployment with a dated api_version: the call goes to /openai/deployments/<deployment>/chat/completions?api-version=... under the endpoint, with the key in the api-key header.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/azure",

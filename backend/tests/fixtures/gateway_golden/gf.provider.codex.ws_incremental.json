@@ -4,7 +4,7 @@
     "P9"
   ],
   "description": "Synthetic. With the WebSocket on, a session's first request opens one socket (the subscription bearer, chatgpt-account-id, OpenAI-Beta responses_websockets and the session-id on the upgrade) and sends a full response.create frame. The second request's input is the first input, the first output and one new message, so the same socket carries only the new message after previous_response_id. Both usage rows record transport ws; ws_mode is full, then incremental. No HTTP request is made.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

@@ -24,6 +24,7 @@ from .corpus import (
     filter_headers,
 )
 from .normalize import Normalizer
+from .runner import GoldenRunner, RunnerScript
 from .sse import frames_to_json, parse_sse
 from .upstream import GoldenUpstream, GoldenWsUpstream, UpstreamScript, WsScript
 
@@ -164,6 +165,13 @@ class SeedSpec:
             HTTPS listener and trusts its CA through ``SSL_CERT_FILE``.
         opencode_zen: ``loopback`` makes the upstream base the OpenCode Zen
             endpoint the gateway forwards client identity headers to.
+        runner: ``{"state": "online" | "deleted"}`` makes the primary model
+            runner-bound (``endpoint_type: runner``, no credential), served
+            through the fake NATS hop in ``gateway_golden.runner``. ``deleted``
+            removes the runner afterwards, which clears the model's
+            ``runner_id`` as deleting a runner does.
+        notes: Pending operator notes, each ``{"note_id", "body", "author",
+            "target": "agent:NAME" | "session"}``.
         codex_hosts: ``loopback`` points the ChatGPT Codex backend (HTTP
             Responses, the Responses WebSocket, the model catalog, the token
             endpoint) at the loopback upstreams.
@@ -273,6 +281,8 @@ class SeedSpec:
     upstream_tls: str | None = None
     opencode_zen: str | None = None
     codex_hosts: str | None = None
+    runner: dict[str, Any] | None = None
+    notes: list[dict[str, Any]] = field(default_factory=list)
     halt: dict[str, Any] | None = None
     halt_ancestry: list[str] = field(default_factory=list)
     budget_policies: list[dict[str, Any]] = field(default_factory=list)
@@ -343,6 +353,8 @@ _OPTIONAL_SEED_FIELDS = (
     "upstream_tls",
     "opencode_zen",
     "codex_hosts",
+    "runner",
+    "notes",
     "halt",
     "halt_ancestry",
     "budget_policies",
@@ -412,6 +424,8 @@ class FixtureCase:
             retry, or a turn that depends on an earlier one, needs them.
         ws_script: Callback that declares the WebSocket upstream's
             handshake outcomes and per-frame events (the Codex socket).
+        runner_script: Callback that declares the relay's replies to a
+            runner-bound model's frames.
     """
 
     id: str
@@ -422,6 +436,7 @@ class FixtureCase:
     script: Callable[[UpstreamScript], None] = lambda _script: None
     prelude: list[RequestSpec] = field(default_factory=list)
     ws_script: Callable[[WsScript], None] = lambda _script: None
+    runner_script: Callable[[RunnerScript], None] = lambda _script: None
 
 
 def materialize_headers(
@@ -470,6 +485,7 @@ def record_case(
     observe: dict[str, Any] | None = None,
     literals: dict[str, str] | None = None,
     ws_upstream: GoldenWsUpstream | None = None,
+    runner: GoldenRunner | None = None,
 ) -> Fixture:
     """Issue the case's request and capture everything it touched.
 
@@ -559,6 +575,7 @@ def record_case(
             credentials=credentials or {},
             keep_user_agent=bool((observe or {}).get("upstream_user_agent")),
             ws_upstream=ws_upstream,
+            runner=runner,
         ),
         gateway_response=gateway_response,
         db_effects=normalizer.normalize(
@@ -678,6 +695,7 @@ def _capture_upstream(
     credentials: dict[str, str],
     keep_user_agent: bool = False,
     ws_upstream: GoldenWsUpstream | None = None,
+    runner: GoldenRunner | None = None,
 ) -> dict[str, Any]:
     """Return the normalized record of what the gateway forwarded.
 
@@ -694,6 +712,10 @@ def _capture_upstream(
     each attempt in order, with its allowlisted handshake headers, the
     status the upstream answered (``101`` accepted) and the frames sent on
     it.
+
+    ``runner`` is written only when the gateway reached a runner-bound
+    model: every frame it put on the runner subject, in order, with whether
+    it was a request (answered) or a publish (the cancel on close).
     """
     allowlist = REQUEST_HEADER_ALLOWLIST
     if keep_user_agent:
@@ -722,6 +744,13 @@ def _capture_upstream(
                     "frames": list(captured.frames),
                 }
                 for captured in ws_upstream.sockets
+            ]
+        )
+    if runner is not None and runner.frames:
+        exchange["runner"] = normalizer.normalize(
+            [
+                {"subject": item.subject, "op": item.op, "frame": item.frame}
+                for item in runner.frames
             ]
         )
     return exchange

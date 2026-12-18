@@ -5,7 +5,7 @@
     "B12"
   ],
   "description": "Synthetic. The chat upstream drops the connection after the first delta: the frames already sent stand, then a Responses error event and `[DONE]`. Unlike the native abort, the 502 usage row carries no token estimate.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

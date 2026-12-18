@@ -13,6 +13,7 @@ import fastapi
 import pytest
 from fastapi.testclient import TestClient
 
+from .runner import GoldenRunner
 from .upstream import GoldenUpstream, GoldenWsUpstream
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +33,12 @@ def golden_ws_upstream() -> Iterator[GoldenWsUpstream]:
         yield upstream
 
 
+@pytest.fixture(scope="module")
+def golden_runner() -> GoldenRunner:
+    """The fake NATS hop to runner-bound models, for the module."""
+    return GoldenRunner()
+
+
 @pytest.fixture(autouse=True)
 def _reset_golden_upstream(request: pytest.FixtureRequest) -> None:
     """Clear captured requests and scripted replies between cases."""
@@ -39,6 +46,8 @@ def _reset_golden_upstream(request: pytest.FixtureRequest) -> None:
         request.getfixturevalue("golden_upstream").reset()
     if "golden_ws_upstream" in request.fixturenames:
         request.getfixturevalue("golden_ws_upstream").reset()
+    if "golden_runner" in request.fixturenames:
+        request.getfixturevalue("golden_runner").reset()
 
 
 @pytest.fixture(autouse=True)

@@ -5,7 +5,7 @@
     "P8"
   ],
   "description": "Synthetic. A streaming /responses request on a Codex model: the upstream's text arrives as two deltas and a function call's arguments as two more. The gateway aggregates them (text joined, arguments joined) and streams a synthesized Responses event sequence. A custom (freeform) tool in the request reaches the backend unchanged: the Codex path does not rewrite tools.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

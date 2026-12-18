@@ -4,7 +4,7 @@
     "P5"
   ],
   "description": "Synthetic. An OpenRouter request carries usage.include on the wire and the app attribution headers (HTTP-Referer, X-Title). The serving provider and the gen- id are captured on the usage row.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openrouter",

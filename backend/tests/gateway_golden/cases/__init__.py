@@ -17,9 +17,11 @@ from .errors_streams import ERRORS_STREAMS_CASES
 from .gemini import GEMINI_CASES
 from .governance import GOVERNANCE_CASES
 from .models_auth import MODELS_AUTH_CASES
+from .notes_tools import NOTES_TOOLS_CASES
 from .openai import OPENAI_CASES
 from .plugins import PLUGIN_CASES
 from .responses import RESPONSES_CASES
+from .runner import RUNNER_CASES
 from .side_effects import SIDE_EFFECTS_CASES
 
 CASES: list[FixtureCase] = [
@@ -36,6 +38,8 @@ CASES: list[FixtureCase] = [
     *SIDE_EFFECTS_CASES,
     *PLUGIN_CASES,
     *CODEX_CASES,
+    *NOTES_TOOLS_CASES,
+    *RUNNER_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

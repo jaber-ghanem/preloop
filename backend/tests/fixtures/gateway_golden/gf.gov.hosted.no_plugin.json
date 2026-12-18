@@ -4,7 +4,7 @@
     "G8"
   ],
   "description": "Synthetic. A hosted instance and a deployment-provided hosted model, with no plugin registered: core has no meter to ask, so the call runs unmetered and is recorded as any other. The estimate stays under the free hosted cap, which core enforces on its own.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

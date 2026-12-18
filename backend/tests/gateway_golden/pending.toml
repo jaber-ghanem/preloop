@@ -189,62 +189,6 @@ follow_up = "T2.2"
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
 
-[pending."gf.gov.notes.anthropic"]
-reason = "Operator note delivery needs agent_control_command fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.notes.chat"]
-reason = "Operator note delivery needs agent_control_command fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.notes.none"]
-reason = "Operator note delivery needs agent_control_command fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.notes.responses"]
-reason = "Operator note delivery needs agent_control_command fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.notes.store_failure"]
-reason = "Operator note delivery needs agent_control_command fixtures."
-follow_up = "T4.4"
-
-[pending."gf.gov.tools.choice_sanitize"]
-reason = "Governance tool stripping not yet recorded."
-follow_up = "T4.4"
-
-[pending."gf.gov.tools.strip"]
-reason = "Governance tool stripping not yet recorded."
-follow_up = "T4.4"
-
-[pending."gf.gov.tools_meta.present"]
-reason = "Governance tool stripping not yet recorded."
-follow_up = "T4.4"
-
-[pending."gf.gov.tools_meta.stripped"]
-reason = "Governance tool stripping not yet recorded."
-follow_up = "T4.4"
-
-[pending."gf.models.runtime.runner"]
-reason = "Runner-bound local models need a runner transport fake."
-follow_up = "T3.10"
-
-[pending."gf.provider.runner.chat"]
-reason = "Runner-bound local models need a runner transport fake."
-follow_up = "T3.10"
-
-[pending."gf.provider.runner.offline"]
-reason = "Runner-bound local models need a runner transport fake."
-follow_up = "T3.10"
-
-[pending."gf.provider.runner.refused_protocol"]
-reason = "Runner-bound local models need a runner transport fake."
-follow_up = "T3.10"
-
-[pending."gf.provider.runner.responses_translate"]
-reason = "Runner-bound local models need a runner transport fake."
-follow_up = "T3.10"
-
 [pending."gf.stream.shutdown_drain"]
 reason = "Planned-shutdown drain is a process-level contract on a real uvicorn server (SIGTERM with an open stream), proved next to gf.deploy.sigterm_drain rather than by the in-process wire corpus."
 follow_up = "T2.2"

@@ -4,7 +4,7 @@
     "S5"
   ],
   "description": "Synthetic. A priced call's `model_gateway_request` audit row: resource_id is the requested model, status `success`, and the details carry endpoint, attribution, tokens and cost. Keys whose value is None are left out, not written as null.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

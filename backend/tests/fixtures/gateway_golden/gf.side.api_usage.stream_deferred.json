@@ -4,7 +4,7 @@
     "S1"
   ],
   "description": "Synthetic. A streamed chat writes one usage row, priced, with the totals the final chunk reported. LiteLLM rebuilds that usage and writes its own catalog estimate into usage.cost; the gateway takes that out, so usage_details holds no cost the upstream did not report.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

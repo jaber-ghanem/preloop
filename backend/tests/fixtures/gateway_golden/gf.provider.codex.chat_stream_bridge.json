@@ -4,7 +4,7 @@
     "B6"
   ],
   "description": "Synthetic. A streaming chat completion on a Codex model makes one upstream call that is aggregated in full first; the client then gets chat.completion.chunk frames synthesized from the aggregate, a usage chunk and [DONE].",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

@@ -148,7 +148,7 @@ that doesn't use it:
 | `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings. An agent is `owned` by the fixture user, or has `owner: other_user`, a second user who did not create the key |
 | `flow_execution`, `owner_flow_use` | One flow and execution (`limits` becomes the flow's `agent_config.limits`); owner opt-in of a subscription into flows |
 | `runtime_session` | One runtime session, open or ended, optionally with a last-good `summary` and an `opening_prompt`: the harness transcript's first user message, written as a `transcript_message` activity. Gateway traffic carries no opening prompt of its own, so without one a session is never offered for a title. A request path or body may name the session as `<runtime_session:pinned>` and the primary model as `<model:primary>`; the recorder sends the seeded ids and writes the placeholders back |
-| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, the flow's `flow_allowed_models`, api-key `context_optimization`, and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
+| `key` | The request key's state: scopes, context, bound agent / flow / session, expiry, deactivation, cross-account rebinding, api-key `allowed_models`, the flow's `flow_allowed_models`, api-key `context_optimization`, api-key `tool_enabled_overrides` (`{tool: false}` disables a tool for the key), and `trusted_upstream` (the trusted scope, an optional stored secret sent as `<secret:upstream>`, a per-subject budget) |
 | `bearer`, `oauth_mcp`, `paired_chat` | What the bearer carries: the runtime key, an OAuth MCP token, a route-scoped paired-chat token, a Claude `seat` token or an `idp` JWT |
 | `claude_org` | A connected Claude organization and its binding key; the signed connection header is sent as `<header:claude_org>` |
 | `idp` | A customer IdP bound to the request key, and which JWT to present (`valid`, `wrong_audience`, `foreign_key`), optionally with the issuer unreachable. Discovery and JWKS come from the suite's in-process stub |
@@ -163,6 +163,8 @@ that doesn't use it:
 | `upstream_tls` | `custom_ca` points the models at the upstream's HTTPS listener and trusts its throwaway CA through `SSL_CERT_FILE` |
 | `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
 | `codex_hosts` | `loopback` points the fixed ChatGPT Codex URLs at the loopback upstreams: the HTTP Responses backend and the catalog under `<upstream-root>/backend-api/codex/`, the Responses WebSocket under `<ws-upstream>/backend-api/codex/`, and the subscription token endpoint (see below) |
+| `runner` | Makes the primary model runner-bound (`endpoint_type: runner`, no credential, the loopback URL as its local endpoint) and serves it through the fake NATS hop (see below). `{"state": "deleted"}` deletes the runner after seeding, which clears the model's `runner_id` |
+| `notes` | Pending operator notes, each `{note_id, body, author, target}` with `target` `agent:NAME` or `session`, created as the notes API creates them. Every note is written at the same fixed time, because the delivered block carries it and the request fingerprint hashes the block |
 | `halt`, `halt_ancestry` | The account's active `gateway` halt with its reason; or scopes a registered H6 `HaltAncestry` reports for an account with no halt of its own (core reads no hierarchy) |
 | `budget_policies` | `BudgetPolicy` rows (`account`, `user`, `api_key`, or `agent_owner:NAME` for a `user` policy on that agent's owner; period, hard limit) and the spend already booked in their bucket. `all_time` has no period end, so `retry-after` is the fixed 3600 |
 | `prior_usage` | Usage rows the flow execution already has (status, error class, tokens, fingerprint): the input of the ceilings and the failure breaker. The side-effect projection leaves them out, because they are inputs |
@@ -174,11 +176,11 @@ that doesn't use it:
 | `principal_sessions` | Runtime sessions the key's principal already has, each with a fixed `last_activity_at`. A session idle past `runtime_session_idle_timeout_minutes` is closed by the next signal-less request; the new generation is named from the closed row's last activity, so the timestamp must be fixed |
 | `account_meta` | Keys merged into `Account.meta_data`: `model_io_rules` and `sensitive_data`, the only inputs content policy reads |
 | `policy_unavailable` | Loading the account's policy rules times out, as a database fault does |
-| `fault` | A failure the loopback upstream cannot cause, injected by name: `db_pool_timeout`, `translation_error`, `response_policy_timeout`, `otlp_export_failure` or `codex_binding_revoked` (the managed agents' model bindings are revoked after the Codex catalog fetch returns and before the gateway re-reads them; see [Known fidelity limits](#known-fidelity-limits)) |
+| `fault` | A failure the loopback upstream cannot cause, injected by name: `db_pool_timeout`, `translation_error`, `response_policy_timeout`, `otlp_export_failure`, `codex_binding_revoked` (the managed agents' model bindings are revoked after the Codex catalog fetch returns and before the gateway re-reads them) or `note_store_failure` (reading pending notes raises SQLAlchemy's `OperationalError`); see [Known fidelity limits](#known-fidelity-limits) |
 | `prompt_secrets` | Names of synthetic secrets sent inside the request body as `<secret:NAME>`. The live value is masked back to the placeholder wherever it is recorded, so a fixture shows it in clear exactly where the gateway did not redact it, and the corpus never holds the credential-shaped text |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
-| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload. `accounting_meta` adds the usage row's `purpose`, `request_fingerprint`, `retry_of_api_usage_id`, `pricing_override_id`, `pricing_snapshot`, `billing_path`, `subscription_use`, `usage_warnings` and `usage_details` meta keys (global contract would rewrite every fixture); `budget_spend` adds the spend buckets the usage write rolled the cost into. Five more capture what a background writer is *handed*, because they run off the request on their own sessions or engines: `quota_readings` (the subscription quota reading: provider, windows, and the seat or stored credential it belongs to), `credential_effects` (the first-rejection notice, plus `credential_verdict`, the secret's standing rejection read back), `unpriced_alert` (the price lookup scheduled and the admin alert sent) `session_events` (the `session.ended` the idle closer emits) and `gateway_alerts` (the admin alert a gateway 5xx enqueues: subject, message and incident key; the quiet-window reservation stays real, so a suppressed repeat is the absence of a second entry). The side-effect slice adds eight. Four read back what commits inside the request: `gateway_audit` (the `model_gateway_request` audit rows with their full details; `audit_log` keeps its narrow projection), `session_activity` (the session's `model_gateway_call` activity rows), `execution_logs` (the execution's `model_gateway_call` log rows, then its tool evidence, parsed from its chunks, with whether the stored hash is the chunks' hash) and `search_chunks` / `session_summary` (session search chunks per usage row; each session's summary, failure reason and `session_summary` chunk). Three capture a hand-off: `realtime_events` (everything handed to `RealtimePublisher.submit`, the one call every account and execution event goes through, after waiting for the request-started worker), `index_documents` (each document handed to the gateway search queue) and `otlp_spans` (spans from an in-memory exporter installed for the case: name, kind, status, attributes, link count). The plugin slice adds two: `plugin_calls` (every call the gateway made into the stub plugin, in order, with the arguments that make up the contract, such as the model's alias or the keys of the LiteLLM kwargs, and the stub's answer) and `session_titles` (each session's `title` and `title_request_count`, read back after title admission commits) |
+| `observe` | Extra projections: `ai_model`, `model_binding`, `gateway_subject`, `audit_log` (action, status, error type), `model_secret` (version, status, rotation; never the value), `usage_details` (adds the usage row's `usage_details` and `upstream_provider` meta keys: provider-reported cost, Model Studio cache mode, serving provider) and `upstream_user_agent` (keeps the forwarded `user-agent` header). Every usage row carries `usage_details` and every upstream request a `user-agent`, so neither is global contract. `flow_execution` adds the execution's status, failure category, truncation evidence and milestone names; `governance_meta` adds the usage row's `budget`, `context_truncated_suspected` and `usage_warnings` meta keys; `policy_effects` adds what content policy handed to its audit, policy-hit and notice writers (those run on worker threads with sessions of their own, so a database projection cannot see them; the harness captures what each is *handed*, which is the contract, and nothing runs for real). `recorded_payload` adds `db_effects.recorded_payload`: the response payload the gateway hands to usage recording, events and indexing, which is not stored on the `ApiUsage` row (for embeddings, the summary that replaces the vectors). The Python seam is `OpenAIGatewayService._record_gateway_request`; the Rust gateway must hand its recording pipeline the same payload. `accounting_meta` adds the usage row's `purpose`, `request_fingerprint`, `retry_of_api_usage_id`, `pricing_override_id`, `pricing_snapshot`, `billing_path`, `subscription_use`, `usage_warnings` and `usage_details` meta keys (global contract would rewrite every fixture); `budget_spend` adds the spend buckets the usage write rolled the cost into. Five more capture what a background writer is *handed*, because they run off the request on their own sessions or engines: `quota_readings` (the subscription quota reading: provider, windows, and the seat or stored credential it belongs to), `credential_effects` (the first-rejection notice, plus `credential_verdict`, the secret's standing rejection read back), `unpriced_alert` (the price lookup scheduled and the admin alert sent) `session_events` (the `session.ended` the idle closer emits) and `gateway_alerts` (the admin alert a gateway 5xx enqueues: subject, message and incident key; the quiet-window reservation stays real, so a suppressed repeat is the absence of a second entry). The side-effect slice adds eight. Four read back what commits inside the request: `gateway_audit` (the `model_gateway_request` audit rows with their full details; `audit_log` keeps its narrow projection), `session_activity` (the session's `model_gateway_call` activity rows), `execution_logs` (the execution's `model_gateway_call` log rows, then its tool evidence, parsed from its chunks, with whether the stored hash is the chunks' hash) and `search_chunks` / `session_summary` (session search chunks per usage row; each session's summary, failure reason and `session_summary` chunk). Three capture a hand-off: `realtime_events` (everything handed to `RealtimePublisher.submit`, the one call every account and execution event goes through, after waiting for the request-started worker), `index_documents` (each document handed to the gateway search queue) and `otlp_spans` (spans from an in-memory exporter installed for the case: name, kind, status, attributes, link count). The plugin slice adds two: `plugin_calls` (every call the gateway made into the stub plugin, in order, with the arguments that make up the contract, such as the model's alias or the keys of the LiteLLM kwargs, and the stub's answer) and `session_titles` (each session's `title` and `title_request_count`, read back after title admission commits). Slice 12 adds two: `operator_notes` (each note's state, delivery channel, turn index and whether a session was bound, plus what delivery wrote: the `agent_control_message` timeline rows, the `agent.note*` audit rows and the `operator_note` search chunks; the existing `session_activity` and `search_chunks` keep their narrower filters so older fixtures do not change) and `runner_timings` (the keys of each usage row's `runner_timings`; the values are per-run durations) |
 
 Placeholders are substituted in the request path as well as the headers and
 body, so a Gemini case can send its key as `?key=<token:api_key>` and the
@@ -246,6 +248,19 @@ path, allowlisted handshake headers, the status the fake answered (`101`
 accepted) and every frame sent on it. The registry of warm sockets is
 process-wide, so it is cleared on either side of every case.
 
+A runner-bound model has no HTTP upstream at all. The gateway sends its call
+as NATS request/reply frames on `preloop.runner_models.<account>.<runner>`,
+and the API pod holding the runner's WebSocket relays them. The fake,
+`GoldenRunner` (`gateway_golden/runner.py`), replaces the `nats` module that
+`runner_model_proxy` imported, and nothing else, so every frame the gateway
+builds and every reply it parses is real. A case scripts the relay's replies
+in Python (`FixtureCase.runner_script`): one frame or a `frames` batch per
+request, the last repeating. `upstream_exchange.runner` records every frame
+in order, each a `request` (start, next) or a `publish` (the cancel on
+close). The start frame's `timeouts.total_seconds` is what remains of the
+deadline when the frame is built, a fraction under the setting and different
+every run, so it is recorded as `<remaining-seconds>`.
+
 Header allowlist entries ending in `*` are prefixes. The response list keeps
 `anthropic-ratelimit-unified-*`. The upstream request list keeps every
 `anthropic-*` header, because forwarding unknown client `anthropic-*` headers
@@ -291,8 +306,8 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **354** `gf.*` ids. **293** are recorded: the OpenAI
-vertical slice from T0.3a (12), and eleven T0.3b slices. Slice 1 is model
+The matrix reserves **355** `gf.*` ids. **308** are recorded: the OpenAI
+vertical slice from T0.3a (12), and twelve T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
@@ -316,14 +331,20 @@ request guards and the gateway plugin lifecycle (32). Slice 11 is the ChatGPT
 Codex backend: the HTTP transport, the chat and Responses bridge, tools and
 turn state, the upstream WebSocket with its incremental resend, fallback and
 the three switches that choose it, the Codex model catalog and family
-autoregistration (20). The other 61 are deferred.
+autoregistration (20). Slice 12 is operator-note delivery on all three
+protocols and its fail-open, governance tool stripping and tool attribution,
+and runner-bound local models over the NATS hop (15). The other 47 are
+deferred.
 
 The reserved count went from 345 to 352 because slice 1 replaced two
 wildcard reservations with the concrete ids they stood for:
 `gf.auth.key_rejected.*` became eight ids, one per rejection reason in
 matrix row `A7`, and `gf.auth.oauth_mcp.*` became `gf.auth.oauth_mcp.expired`.
 Slice 8 took it to 354 the same way: `gf.stream.eos.*` became
-`gf.stream.eos.chat`, `.responses` and `.anthropic`.
+`gf.stream.eos.chat`, `.responses` and `.anthropic`. Slice 12 added
+`gf.provider.runner.gemini_translate` to row `P12` (355): the row said Gemini
+was refused for runner models, and recording showed it is served through the
+chat translation (see below).
 
 `test_corpus_coverage.py` enforces the accounting:
 
@@ -332,15 +353,13 @@ Slice 8 took it to 354 the same way: `gf.stream.eos.*` became
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "354 reserved, 293 recorded" decays into a
+Rule 3 is the point. Without it "355 reserved, 308 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
 | Follow-up | Deferred ids | Blocker |
 |---|---:|---|
 | T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus; and the SIGTERM stream drain, which needs a real uvicorn |
-| T4.4 | 9 | Tool stripping and operator notes |
-| T3.10 | 5 | Runner transport fake |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
 them. Three called fixed Anthropic URLs: `oauth_refresh`, `seat_filtered` and
@@ -354,7 +373,7 @@ adapters.
 Slice 2 left three Anthropic-route ids with their own tasks, because the
 behavior they pin belongs there: `gf.gov.kill_switch.anthropic` (T4.3),
 `gf.gov.notes.anthropic` (T4.4) and `gf.http.errors.anthropic` (T2.3). Slice 6
-recorded the first and slice 8 the third; the notes id is still pending.
+recorded the first, slice 8 the third and slice 12 the second.
 
 Slice 8 moved `gf.stream.shutdown_drain` from T2.4 to T2.2. A planned
 shutdown with a stream open is a property of the server process (SIGTERM,
@@ -373,6 +392,13 @@ Slice 11 recorded `gf.flag.account.codex_ws`, which the inventory had left
 with T2.2's flag matrix. It is matrix row `F9`, the account-level switch for
 the Codex WebSocket, and the precedence it takes part in (`F4`) was being
 recorded in the same slice.
+
+Slice 12 corrected matrix row `P12`. It listed Gemini with Anthropic and
+embeddings as refused for runner-bound models; a Gemini `generateContent`
+request is in fact translated to the same chat body every runner call
+carries and served, which is harmless because the runner only ever sees
+OpenAI chat. The row now says so, and `gf.provider.runner.gemini_translate`
+records it beside `refused_protocol` (Anthropic messages, 400).
 
 ## Known fidelity limits
 
@@ -427,7 +453,9 @@ same as a proven cutover.
   did in production; `response_policy_timeout` lets the request-side rules
   load and times out every later load (the response gate);
   `otlp_export_failure` makes mapping a usage row onto span attributes
-  raise inside the OTLP exporter.
+  raise inside the OTLP exporter; `note_store_failure` makes the read of
+  pending operator notes raise SQLAlchemy's `OperationalError`, the failure
+  delivery must swallow.
 - **Side effects are captured where they leave the request.** No NATS broker
   runs, so realtime events are captured at `RealtimePublisher.submit`, before
   the publisher would drop them for want of a connection. The gateway search
@@ -479,6 +507,13 @@ same as a proven cutover.
 - **The Codex token is never refreshed.** The seeded subscription token
   never nears expiry, so the refresh path (a network POST through
   `urllib`) is covered by the unit suites, not the corpus.
+- **The runner hop stops at the gateway's NATS client.** The fake replaces
+  the `nats` module `runner_model_proxy` uses and answers from a script, so
+  the relay pod (`RunnerModelRelay`), the runner's WebSocket and the runner
+  process itself are not exercised, nor is a broker. A request that fails on
+  a live subject, a relay timeout and client-close cancellation mid-stream
+  are left to `test_runner_model_proxy.py` and
+  `test_openai_gateway_runner_responses.py`.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

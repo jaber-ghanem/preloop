@@ -4,7 +4,7 @@
     "S11"
   ],
   "description": "Synthetic. An upstream whose reported total is below input plus output: the stored total is the sum, the provider's own figure stays in usage_details, and the row carries a warning.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -1,0 +1,181 @@
+{
+  "id": "gf.provider.runner.responses_translate",
+  "matrix_rows": [
+    "P12"
+  ],
+  "description": "Synthetic. A non-streaming /responses request on a runner-bound model is never sent as Responses: the runner gets a chat completion body built from the input, and the client gets a Responses object with the usage mapped to input and output tokens.",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/local",
+    "provider_name": "openai",
+    "model_identifier": "golden-local-model",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "runner": {
+      "state": "online"
+    },
+    "observe": [
+      "runner_timings"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/responses",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "golden/local",
+      "input": "Say hello.",
+      "instructions": "Be brief."
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [],
+    "runner": [
+      {
+        "subject": "preloop.runner_models.<uuid:2>.<runner>",
+        "op": "request",
+        "frame": {
+          "type": "model_request",
+          "operation": "start",
+          "request_id": "<request:1>",
+          "model_id": "<uuid:3>",
+          "base_url": "<upstream>",
+          "body": {
+            "model": "golden-local-model",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Be brief."
+              },
+              {
+                "role": "user",
+                "content": "Say hello."
+              }
+            ],
+            "stream": false
+          },
+          "timeouts": {
+            "idle_seconds": 60.0,
+            "silent_seconds": 600.0,
+            "total_seconds": "<remaining-seconds>"
+          }
+        }
+      },
+      {
+        "subject": "preloop.runner_models.<uuid:2>.<runner>",
+        "op": "publish",
+        "frame": {
+          "type": "model_request",
+          "operation": "cancel",
+          "request_id": "<request:1>"
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-usage-id": "<uuid:1>"
+    },
+    "body": {
+      "id": "<id:1>",
+      "object": "response",
+      "created_at": "<ts>",
+      "model": "golden/local",
+      "status": "completed",
+      "output": [
+        {
+          "id": "<id:1>",
+          "type": "message",
+          "status": "completed",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "Hello there."
+            }
+          ]
+        }
+      ],
+      "output_text": "Hello there.",
+      "usage": {
+        "input_tokens": 11,
+        "output_tokens": 3,
+        "total_tokens": 14,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/responses",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "golden/local",
+        "provider_name": "openai",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 11,
+        "completion_tokens": 3,
+        "total_tokens": 14,
+        "cache_read_tokens": null,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": null,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "model_config",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": null,
+        "runtime_principal_id": null,
+        "runtime_principal_name": null,
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:3>",
+        "api_key_id": "<uuid:4>",
+        "runtime_session_id": null,
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": null,
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": [],
+    "runner_timings": [
+      [
+        "first_reply_ms",
+        "frames",
+        "gateway_dispatch_ms",
+        "nats_connected_ms",
+        "round_trips",
+        "transport_total_ms"
+      ]
+    ]
+  }
+}

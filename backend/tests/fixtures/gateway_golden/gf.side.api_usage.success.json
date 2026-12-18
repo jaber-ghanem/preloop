@@ -4,7 +4,7 @@
     "S1"
   ],
   "description": "Synthetic. A priced non-stream chat whose upstream usage carries cached-input and reasoning token details: every token column, the cost, its source and the usage source land on one row.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

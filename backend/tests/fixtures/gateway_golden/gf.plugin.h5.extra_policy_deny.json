@@ -4,7 +4,7 @@
     "E3"
   ],
   "description": "Synthetic. The H5 budget extension adds a $0.001 monthly policy on the request's own account, which has no policy of its own. The estimate passes it, so the gateway refuses with its budget 429 and writes no usage row.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

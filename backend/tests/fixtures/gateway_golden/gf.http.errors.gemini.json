@@ -6,7 +6,7 @@
     "R10"
   ],
   "description": "Synthetic. The same upstream quota error on Gemini generateContent. The header contract is the same; the body is the Google error envelope.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

@@ -5,7 +5,7 @@
     "R11"
   ],
   "description": "Synthetic. Native stream that fails after one delta: `response.failed` becomes a Gemini error frame (code 502, INTERNAL, no details since the event names no origin), no STOP frame follows, and the HTTP status stays 200. The usage row records the failed stream as a 200 with no error class.",
-  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

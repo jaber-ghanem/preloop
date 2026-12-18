@@ -7,7 +7,7 @@
     "R13"
   ],
   "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "3dc9f868112de0041bbb1c1da7c015bfedb92277",
   "readers": [
     {
       "env": [
@@ -240,6 +240,227 @@
             "HSTS_MAX_AGE": "soon"
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "HSTS_MAX_AGE": "-1"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "HSTS_MAX_AGE": "  "
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "HSTS_ENABLED": " OFF ",
+            "HSTS_MAX_AGE": " 300 "
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": false,
+                "include_subdomains": false,
+                "max_age": 300,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "HSTS_INCLUDE_SUBDOMAINS": " On ",
+            "HSTS_MAX_AGE": "31536000",
+            "HSTS_PRELOAD": "TRUE"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": true,
+                "max_age": 31536000,
+                "preload": true
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "HSTS_INCLUDE_SUBDOMAINS": "true",
+            "HSTS_MAX_AGE": "31535999",
+            "HSTS_PRELOAD": "true"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DEV_MODE": " true "
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "http://localhost:5173",
+                  "http://127.0.0.1:5173"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
+        },
+        {
+          "env": {
+            "ALLOW_ALL_ORIGINS": "TRUE"
+          },
+          "result": [
+            {
+              "class": "HSTSMiddleware",
+              "options": {
+                "enabled": true,
+                "include_subdomains": false,
+                "max_age": 31536000,
+                "preload": false
+              }
+            },
+            {
+              "class": "RestrictedCiAuthMiddleware"
+            },
+            {
+              "class": "CORSMiddleware",
+              "options": {
+                "allow_credentials": true,
+                "allow_headers": [
+                  "*"
+                ],
+                "allow_methods": [
+                  "*"
+                ],
+                "allow_origins": [
+                  "*"
+                ],
+                "expose_headers": [
+                  "X-Preloop-Runtime-Session-Id"
+                ]
+              }
+            },
+            {
+              "class": "CliCheckinReleaseMiddleware"
+            }
+          ]
         },
         {
           "env": {

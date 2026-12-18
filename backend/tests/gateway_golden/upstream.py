@@ -392,3 +392,158 @@ def _sse_chunks(body: str) -> Iterator[str]:
     for record in body.split("\n\n"):
         if record.strip():
             yield f"{record}\n\n"
+
+
+class WsScript:
+    """What the loopback WebSocket upstream does, in order.
+
+    ``handshakes`` decides each upgrade: ``None`` accepts it, a status
+    refuses it with that HTTP status. ``frames`` answers each received frame
+    with a list of events. Both queues repeat their last entry once drained;
+    an empty handshake queue accepts and an empty frame queue answers with
+    nothing.
+    """
+
+    def __init__(self) -> None:
+        """Initialize an empty script."""
+        self._handshakes: list[int | None] = []
+        self._frames: list[list[dict[str, Any]]] = []
+        self._last_handshake: int | None = None
+        self._last_frame: list[dict[str, Any]] = []
+        self._lock = threading.Lock()
+
+    def refuse(self, *statuses: int | None) -> WsScript:
+        """Queue handshake outcomes and return self for chaining."""
+        with self._lock:
+            self._handshakes.extend(statuses)
+        return self
+
+    def answer(self, *replies: list[dict[str, Any]]) -> WsScript:
+        """Queue one event list per expected frame and return self."""
+        with self._lock:
+            self._frames.extend(replies)
+        return self
+
+    def next_handshake(self) -> int | None:
+        """Return the next handshake outcome, repeating the last one."""
+        with self._lock:
+            if self._handshakes:
+                self._last_handshake = self._handshakes.pop(0)
+            return self._last_handshake
+
+    def next_frame(self) -> list[dict[str, Any]]:
+        """Return the events answering the next frame, repeating the last."""
+        with self._lock:
+            if self._frames:
+                self._last_frame = self._frames.pop(0)
+            return list(self._last_frame)
+
+
+@dataclass
+class CapturedSocket:
+    """One upgrade the gateway attempted, and every frame it sent on it."""
+
+    path: str
+    headers: dict[str, str]
+    status: int
+    frames: list[Any] = field(default_factory=list)
+
+
+class GoldenWsUpstream:
+    """A loopback WebSocket upstream (the Codex Responses socket).
+
+    A synchronous ``websockets`` server in a daemon thread, plain ``ws://``
+    on an ephemeral port. Connections stay open until the client closes
+    them, so a gateway's warm socket carries a second request the way the
+    real upstream's does. Captures are in arrival order: every upgrade is
+    recorded before it is answered and every frame before its events are
+    sent, and the gateway waits for both, so the order is deterministic.
+    """
+
+    def __init__(self) -> None:
+        """Start nothing yet; ``__enter__`` binds the socket."""
+        self.script = WsScript()
+        self.sockets: list[CapturedSocket] = []
+        self._server: Any = None
+        self._thread: threading.Thread | None = None
+        self._url = ""
+        self._lock = threading.Lock()
+
+    @property
+    def url(self) -> str:
+        """Return the ``ws://`` root of the listener."""
+        return self._url
+
+    def reset(self) -> None:
+        """Forget captured sockets and the script."""
+        with self._lock:
+            self.sockets = []
+        self.script = WsScript()
+
+    def __enter__(self) -> GoldenWsUpstream:
+        """Bind an ephemeral port and serve it in a daemon thread."""
+        import logging
+
+        from websockets.sync.server import serve
+
+        # The fake's own protocol log would print the gateway's bearer from
+        # the upgrade headers; the leak check reads every log line.
+        quiet = logging.getLogger("gateway_golden.ws_upstream")
+        quiet.disabled = True
+        self._server = serve(
+            self._handle,
+            "127.0.0.1",
+            0,
+            process_request=self._process_request,
+            compression=None,
+            ping_interval=None,
+            max_size=None,
+            logger=quiet,
+        )
+        port = self._server.socket.getsockname()[1]
+        self._url = f"ws://127.0.0.1:{port}"
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+        return self
+
+    def _process_request(self, connection: Any, request: Any) -> Any:
+        status = self.script.next_handshake()
+        captured = CapturedSocket(
+            path=request.path,
+            headers={k.lower(): v for k, v in request.headers.raw_items()},
+            status=status if status is not None else 101,
+        )
+        with self._lock:
+            self.sockets.append(captured)
+        connection.golden_capture = captured
+        if status is not None:
+            return connection.respond(status, "upgrade refused by the script\n")
+        return None
+
+    def _handle(self, connection: Any) -> None:
+        captured: CapturedSocket = connection.golden_capture
+        try:
+            for message in connection:
+                try:
+                    frame: Any = json.loads(message)
+                except (TypeError, ValueError):
+                    frame = message
+                captured.frames.append(frame)
+                for event in self.script.next_frame():
+                    connection.send(json.dumps(event))
+        except Exception:  # noqa: BLE001 - a client hang-up ends the handler
+            return
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        """Stop serving and release the port."""
+        if self._server is not None:
+            self._server.shutdown()
+            self._server = None
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+            self._thread = None

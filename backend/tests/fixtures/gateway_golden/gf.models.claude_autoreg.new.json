@@ -5,7 +5,7 @@
     "R5"
   ],
   "description": "Synthetic. An agent with a Claude subscription asks for an unknown claude-* model: the gateway creates a sibling AIModel (alias anthropic/<id>, same secret, managed_by marker) plus an autoregister binding, then serves the request through the subscription passthrough.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

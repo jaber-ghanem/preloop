@@ -1,0 +1,92 @@
+{
+  "id": "gf.openai.models.codex_catalog",
+  "matrix_rows": [
+    "R1",
+    "M1"
+  ],
+  "description": "Synthetic. GET /openai/v1/models?client_version=X.Y.Z from a managed Codex agent bound to a subscription loads the backend's catalog for that version (codex_cli_rs originator and user agent, the subscription's bearer and account) and answers the OpenAI list with the Codex catalog entries as models; data stays the gateway's own list.",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "openai/gpt-golden",
+    "provider_name": "openai-codex",
+    "model_identifier": "gpt-golden",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "credential": "codex_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "codex"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "openai/gpt-golden"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    },
+    "codex_hosts": "loopback",
+    "observe": [
+      "upstream_user_agent"
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models?client_version=0.99.0",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/backend-api/codex/models?client_version=0.99.0",
+        "headers": {
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "chatgpt-account-id": "<credential:codex_account_id>",
+          "originator": "codex_cli_rs",
+          "user-agent": "codex_cli_rs/0.99.0"
+        },
+        "body": null
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "openai/gpt-golden",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ],
+      "models": [
+        {
+          "slug": "gpt-golden",
+          "display_name": "gpt-golden",
+          "default_reasoning_level": "medium",
+          "visibility": "list"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

@@ -5,7 +5,7 @@
     "G9"
   ],
   "description": "Synthetic. The subscription upstream answers 429 rate_limit_error. 429 is not in the passthrough's transient set, so it is not retried; status, error type and message are kept, and the rate-limit headers are relayed on the error.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

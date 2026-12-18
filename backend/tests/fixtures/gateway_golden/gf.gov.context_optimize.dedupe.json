@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The API key's governance turns on `dedupe_tool_results`. A tool result that repeats an earlier one (240 characters or more) is replaced upstream by a pointer to the first, and the usage row records what was saved. Only the litellm transcode path does this.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

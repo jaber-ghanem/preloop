@@ -5,7 +5,7 @@
     "B12"
   ],
   "description": "Synthetic. A streamed chat whose first attempt answers 200 and drops the connection before the first record. The gateway prefetches the first chunk before it answers the client, so the failure is retried unseen: the client gets one clean 200 stream and the row counts one retry.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

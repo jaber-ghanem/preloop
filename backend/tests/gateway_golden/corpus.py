@@ -78,6 +78,14 @@ REQUEST_HEADER_ALLOWLIST = frozenset(
         "thread-id",
         "x-session-id",
         "x-client-request-id",
+        # The ChatGPT Codex backend (matrix P8, P9): the subscription's
+        # account, the beta and originator the gateway names itself with,
+        # and the Codex routing headers it relays from the client.
+        "chatgpt-account-id",
+        "openai-beta",
+        "originator",
+        "x-codex-*",
+        "x-openai-subagent",
     }
 )
 

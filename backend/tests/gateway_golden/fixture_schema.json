@@ -47,6 +47,7 @@
             "api_key",
             "claude_oauth",
             "claude_oauth_expired",
+            "codex_oauth",
             "json_secret",
             "none"
           ]
@@ -100,6 +101,7 @@
         "endpoint_cidrs": { "type": "string" },
         "upstream_tls": { "enum": ["custom_ca"] },
         "opencode_zen": { "enum": ["loopback"] },
+        "codex_hosts": { "enum": ["loopback"] },
         "halt": {
           "type": "object",
           "required": ["scopes"],
@@ -127,7 +129,8 @@
             "db_pool_timeout",
             "translation_error",
             "response_policy_timeout",
-            "otlp_export_failure"
+            "otlp_export_failure",
+            "codex_binding_revoked"
           ]
         },
         "prompt_secrets": { "type": "array", "items": { "enum": ["prompt_token"] } },
@@ -282,6 +285,26 @@
                 "additionalProperties": { "type": "string" }
               },
               "body": {}
+            }
+          }
+        },
+        "websocket": {
+          "type": "array",
+          "description": "Upgrades the gateway attempted on the loopback WebSocket upstream, in order. Written only when there was one.",
+          "items": {
+            "type": "object",
+            "required": ["path", "headers", "status", "frames"],
+            "properties": {
+              "path": { "type": "string" },
+              "headers": {
+                "type": "object",
+                "additionalProperties": { "type": "string" }
+              },
+              "status": {
+                "type": "integer",
+                "description": "101 when the upgrade was accepted, else the status that refused it."
+              },
+              "frames": { "type": "array" }
             }
           }
         }

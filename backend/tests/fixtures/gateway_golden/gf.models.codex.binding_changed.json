@@ -1,0 +1,78 @@
+{
+  "id": "gf.models.codex.binding_changed",
+  "matrix_rows": [
+    "M1",
+    "R1"
+  ],
+  "description": "Synthetic. The agent's bindings are revoked while the catalog loads (seed fault codex_binding_revoked: the fetch runs, then the bindings go). The gateway re-reads them after the fetch, finds no subscription, and answers 403 codex_catalog_binding_changed rather than a catalog for a credential the agent no longer holds.",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "openai/gpt-golden",
+    "provider_name": "openai-codex",
+    "model_identifier": "gpt-golden",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "credential": "codex_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "codex"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "openai/gpt-golden"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    },
+    "codex_hosts": "loopback",
+    "fault": "codex_binding_revoked"
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models?client_version=0.99.0",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/backend-api/codex/models?client_version=0.99.0",
+        "headers": {
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "chatgpt-account-id": "<credential:codex_account_id>",
+          "originator": "codex_cli_rs"
+        },
+        "body": null
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "The Codex subscription binding changed",
+        "type": "permission_error",
+        "param": null,
+        "code": "codex_catalog_binding_changed"
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

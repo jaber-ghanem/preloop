@@ -13,7 +13,7 @@ import fastapi
 import pytest
 from fastapi.testclient import TestClient
 
-from .upstream import GoldenUpstream
+from .upstream import GoldenUpstream, GoldenWsUpstream
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -25,11 +25,36 @@ def golden_upstream() -> Iterator[GoldenUpstream]:
         yield upstream
 
 
+@pytest.fixture(scope="module")
+def golden_ws_upstream() -> Iterator[GoldenWsUpstream]:
+    """Run one loopback WebSocket upstream (Codex) for the module."""
+    with GoldenWsUpstream() as upstream:
+        yield upstream
+
+
 @pytest.fixture(autouse=True)
 def _reset_golden_upstream(request: pytest.FixtureRequest) -> None:
     """Clear captured requests and scripted replies between cases."""
     if "golden_upstream" in request.fixturenames:
         request.getfixturevalue("golden_upstream").reset()
+    if "golden_ws_upstream" in request.fixturenames:
+        request.getfixturevalue("golden_ws_upstream").reset()
+
+
+@pytest.fixture(autouse=True)
+def _reset_codex_sockets() -> Iterator[None]:
+    """Close warm Codex upstream sockets and forget HTTP-only marks.
+
+    The registry is process-wide and keyed by account and session id; a
+    case must open its own socket, never inherit one.
+    """
+    from preloop.services import codex_upstream_ws
+
+    codex_upstream_ws.REGISTRY.clear()
+    codex_upstream_ws.reset_metrics()
+    yield
+    codex_upstream_ws.REGISTRY.clear()
+    codex_upstream_ws.reset_metrics()
 
 
 @pytest.fixture(autouse=True)

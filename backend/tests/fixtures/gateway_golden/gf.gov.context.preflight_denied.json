@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. The final outbound input (about 2k estimated tokens) exceeds the model's registered 1024-token window. The refusal is a terminal 400 `context_truncated_suspected`, recorded as a 400 usage row carrying the signal, and fails the execution. Nothing is dispatched.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

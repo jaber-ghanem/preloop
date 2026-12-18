@@ -4,7 +4,7 @@
     "E5"
   ],
   "description": "Synthetic. The same account and request with no resolver: the account's own trial applies, its cap holds the estimate, and the call runs.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

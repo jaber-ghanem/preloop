@@ -5,7 +5,7 @@
     "A9"
   ],
   "description": "Synthetic. A Bedrock model with no stored credential uses the process's ambient chain (here AWS_BEARER_TOKEN_BEDROCK); the usage row records the ambient credential type.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/bedrock",

@@ -1,0 +1,196 @@
+{
+  "id": "gf.provider.codex.http_chat_bridge",
+  "matrix_rows": [
+    "P8",
+    "B6"
+  ],
+  "description": "Synthetic. A non-streaming chat completion on a Codex model is rebuilt as a Codex Responses payload: the system message becomes instructions, the messages become input items, reasoning_effort becomes reasoning.effort, and max_tokens is dropped. The aggregated answer is mapped back to a chat.completion with usage.",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "openai/gpt-golden",
+    "provider_name": "openai-codex",
+    "model_identifier": "gpt-golden",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "credential": "codex_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "codex"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "openai/gpt-golden"
+      }
+    ],
+    "key": {
+      "agent": "a"
+    },
+    "codex_hosts": "loopback"
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "openai/gpt-golden",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are terse."
+        },
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ],
+      "reasoning_effort": "low",
+      "max_tokens": 64
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/backend-api/codex/responses",
+        "headers": {
+          "authorization": "Bearer <credential:model_oauth_access>",
+          "chatgpt-account-id": "<credential:codex_account_id>",
+          "content-type": "application/json",
+          "openai-beta": "responses=experimental",
+          "originator": "preloop"
+        },
+        "body": {
+          "model": "gpt-golden",
+          "input": [
+            {
+              "type": "message",
+              "role": "user",
+              "content": [
+                {
+                  "type": "input_text",
+                  "text": "Say hello."
+                }
+              ]
+            }
+          ],
+          "instructions": "You are terse.",
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          },
+          "stream": true
+        }
+      }
+    ]
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-preloop-runtime-session-id": "<uuid:1>",
+      "x-preloop-usage-id": "<uuid:2>"
+    },
+    "body": {
+      "id": "<id:1>",
+      "object": "chat.completion",
+      "created": "<ts>",
+      "model": "openai/gpt-golden",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello there."
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 21,
+        "completion_tokens": 7,
+        "total_tokens": 28,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [
+      {
+        "endpoint": "/openai/v1/chat/completions",
+        "method": "POST",
+        "status_code": 200,
+        "duration": "<ms>",
+        "action_type": "model_gateway",
+        "auth_subject_type": "api_key",
+        "model_alias": "openai/gpt-golden",
+        "provider_name": "openai-codex",
+        "upstream_request_id": "<id:1>",
+        "prompt_tokens": 21,
+        "completion_tokens": 7,
+        "total_tokens": 28,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": null,
+        "reasoning_tokens": 0,
+        "estimated_cost": 0.0,
+        "currency": "USD",
+        "cost_source": "subscription",
+        "cost_basis": null,
+        "usage_source": "provider",
+        "is_retry": false,
+        "error_class": null,
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "message_count": null,
+        "tool_call_count": null,
+        "ai_model_id": "<uuid:3>",
+        "api_key_id": "<uuid:4>",
+        "runtime_session_id": "<uuid:1>",
+        "flow_id": null,
+        "flow_execution_id": null,
+        "meta_data": {
+          "upstream_credential_type": "oauth",
+          "api_equivalent_cost": null,
+          "usage_estimated": null,
+          "context_optimization": null,
+          "tools_meta": null,
+          "rate_limit": null,
+          "transport": "http",
+          "ws_override_source": "global",
+          "upstream_retries": 0,
+          "gateway_attempt": 1,
+          "gateway_provider": "preloop"
+        }
+      }
+    ],
+    "runtime_session": [
+      {
+        "session_source_type": "custom",
+        "session_source_id": "<agent:a>",
+        "session_reference": null,
+        "parent_session_id": null,
+        "root_session_id": null,
+        "runtime_principal_type": "custom",
+        "runtime_principal_id": "<agent:a>",
+        "runtime_principal_name": "Golden agent a",
+        "alias": null,
+        "subagent_role": null,
+        "ended_at": null
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A hosted built-in model on a trialing subscription whose estimated cost passes the trial's hosted-model cap. Core enforces this with no billing plugin registered: a 429 `insufficient_quota` that says the trial limit was reached, recorded as a `budget_exceeded` usage row.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

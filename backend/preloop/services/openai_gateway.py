@@ -358,6 +358,9 @@ def _client_usage_purpose(request_payload: Optional[Dict[str, Any]]) -> Optional
 # Anthropic-protocol traffic is forwarded verbatim instead (see
 # ``_anthropic_oauth_passthrough_token``).
 ANTHROPIC_OAUTH_PASSTHROUGH_BASE_URL = "https://api.anthropic.com"
+#: The ChatGPT Codex Responses backend for subscription-OAuth Codex models.
+#: A module constant, read at call time, like the Anthropic base above.
+CODEX_RESPONSES_URL = "https://chatgpt.com/backend-api/codex/responses"
 ANTHROPIC_OAUTH_BETA_FLAG = "oauth-2025-04-20"
 ANTHROPIC_DEFAULT_API_VERSION = "2023-06-01"
 _ANTHROPIC_PASSTHROUGH_TIMEOUT_SECONDS = 600
@@ -6382,7 +6385,7 @@ class OpenAIGatewayService:
             if ws_response is not None:
                 return ws_response
         req = urllib_request.Request(
-            "https://chatgpt.com/backend-api/codex/responses",
+            CODEX_RESPONSES_URL,
             data=json.dumps(upstream_payload).encode("utf-8"),
             headers=headers,
             method="POST",

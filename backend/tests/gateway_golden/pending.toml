@@ -129,22 +129,6 @@ follow_up = "T2.2"
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
 
-[pending."gf.flag.account.codex_ws"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.codex_ws.account"]
-reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
-follow_up = "T3.9"
-
-[pending."gf.flag.codex_ws.global"]
-reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
-follow_up = "T3.9"
-
-[pending."gf.flag.codex_ws.model"]
-reason = "Codex WebSocket override precedence needs a WebSocket upstream fake."
-follow_up = "T3.9"
-
 [pending."gf.flag.governance.allowlist"]
 reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
@@ -241,73 +225,9 @@ follow_up = "T4.4"
 reason = "Governance tool stripping not yet recorded."
 follow_up = "T4.4"
 
-[pending."gf.models.codex.autoreg_disabled"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
-[pending."gf.models.codex.binding_changed"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
-[pending."gf.models.codex.catalog"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
-[pending."gf.models.codex_autoreg.denied"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
-[pending."gf.models.codex_autoreg.new"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
 [pending."gf.models.runtime.runner"]
 reason = "Runner-bound local models need a runner transport fake."
 follow_up = "T3.10"
-
-[pending."gf.openai.models.codex_catalog"]
-reason = "Needs ChatGPT OAuth credentials and the Codex catalog endpoint."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.chat_stream_bridge"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.http_chat_bridge"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.http_responses"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.responses_aggregate"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.tools"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.turn_state"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.turn_state_header"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.ws_full_resend"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.ws_http_fallback"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
-
-[pending."gf.provider.codex.ws_incremental"]
-reason = "Needs ChatGPT OAuth credentials and a Codex-shaped upstream; the WebSocket transport needs a WS fake."
-follow_up = "T3.8"
 
 [pending."gf.provider.runner.chat"]
 reason = "Runner-bound local models need a runner transport fake."

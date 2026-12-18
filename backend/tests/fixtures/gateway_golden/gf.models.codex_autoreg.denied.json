@@ -1,0 +1,96 @@
+{
+  "id": "gf.models.codex_autoreg.denied",
+  "matrix_rows": [
+    "M8"
+  ],
+  "description": "Synthetic. The same request with a key bound to no agent: a subscription is never autoregistered for a plain user key, so the model is not found and nothing is created.",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "openai/gpt-golden",
+    "provider_name": "openai-codex",
+    "model_identifier": "gpt-golden",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "credential": "codex_oauth",
+    "agents": [
+      {
+        "name": "a",
+        "agent_kind": "codex"
+      }
+    ],
+    "bindings": [
+      {
+        "agent": "a",
+        "alias": "openai/gpt-golden"
+      }
+    ],
+    "codex_hosts": "loopback",
+    "observe": [
+      "ai_model",
+      "model_binding"
+    ]
+  },
+  "client_request": {
+    "method": "POST",
+    "path": "/openai/v1/chat/completions",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "gpt-golden-mini",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Say hello."
+        }
+      ]
+    },
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "Requested model not found",
+        "type": "not_found_error",
+        "param": null,
+        "code": null
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "ai_model": [
+      {
+        "model_alias": "openai/gpt-golden",
+        "provider_name": "openai-codex",
+        "model_identifier": "gpt-golden",
+        "gateway_enabled": true,
+        "credentials_secret_id": "<uuid:1>",
+        "managed_by": null,
+        "upstream_verification": null
+      }
+    ],
+    "model_binding": [
+      {
+        "managed_agent_id": "<uuid:2>",
+        "ai_model_id": "<uuid:3>",
+        "config_key": "primary",
+        "gateway_alias": "openai/gpt-golden",
+        "binding_type": "configured",
+        "is_primary": true,
+        "status": "gateway_ready"
+      }
+    ]
+  }
+}

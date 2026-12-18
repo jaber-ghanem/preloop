@@ -5,7 +5,7 @@
     "G4"
   ],
   "description": "Synthetic, injected fault. A streamed chat whose request-side content-policy rules load, but whose fresh response-side gate times out as the stream opens. The headers are already sent, so the client gets HTTP 200 with the protocol's error event and no model output, and the row is a 503 `content_policy_unavailable`.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -25,7 +25,7 @@ from .corpus import Fixture, dump_fixture, fixture_path, load_fixture
 from .diff import describe
 from .recorder import FixtureCase, record_case, recording_enabled
 from .seeding import seed_case
-from .upstream import GoldenUpstream
+from .upstream import GoldenUpstream, GoldenWsUpstream
 
 pytestmark = pytest.mark.usefixtures("isolate_system_ai_models")
 
@@ -37,6 +37,7 @@ def test_fixture_matches_recorded_behavior(
     db_session: Session,
     test_user: User,
     golden_upstream: GoldenUpstream,
+    golden_ws_upstream: GoldenWsUpstream,
     revision: str,
     asgi_spec_version: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
@@ -51,10 +52,12 @@ def test_fixture_matches_recorded_behavior(
         monkeypatch=monkeypatch,
         upstream_tls_base_url=golden_upstream.tls_base_url,
         upstream_ca_path=golden_upstream.ca_path,
+        ws_upstream_url=golden_ws_upstream.url,
         request_specs=[spec.to_json() for spec in (*case.prelude, case.request)],
     )
 
     case.script(golden_upstream.script)
+    case.ws_script(golden_ws_upstream.script)
 
     with caplog.at_level(logging.DEBUG):
         recorded = record_case(
@@ -69,6 +72,7 @@ def test_fixture_matches_recorded_behavior(
             credentials=seeded.credentials,
             observe=seeded.observe,
             literals=seeded.literals,
+            ws_upstream=golden_ws_upstream,
         )
     _assert_no_secret_reaches_client_or_logs(recorded, caplog.text, seeded.secrets)
 

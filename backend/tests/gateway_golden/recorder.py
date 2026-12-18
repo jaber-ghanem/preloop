@@ -25,7 +25,7 @@ from .corpus import (
 )
 from .normalize import Normalizer
 from .sse import frames_to_json, parse_sse
-from .upstream import GoldenUpstream, UpstreamScript
+from .upstream import GoldenUpstream, GoldenWsUpstream, UpstreamScript, WsScript
 
 #: Opt-in switch. Absent, the suite replays and asserts.
 RECORD_ENV_VAR = "PRELOOP_RECORD_GATEWAY_GOLDEN"
@@ -86,6 +86,8 @@ class SeedSpec:
             (default), ``claude_oauth`` (principal-bound subscription),
             ``claude_oauth_expired`` (the same, with an expired access token
             and a refresh token, so the first call refreshes it),
+            ``codex_oauth`` (a ChatGPT subscription for ``openai-codex``
+            models, principal-bound, with a ChatGPT account id),
             ``json_secret`` (``credential_json`` stored as the key, as an
             imported AWS credential is) or ``none`` (no stored secret, for
             ambient and Entra ID credentials).
@@ -162,6 +164,9 @@ class SeedSpec:
             HTTPS listener and trusts its CA through ``SSL_CERT_FILE``.
         opencode_zen: ``loopback`` makes the upstream base the OpenCode Zen
             endpoint the gateway forwards client identity headers to.
+        codex_hosts: ``loopback`` points the ChatGPT Codex backend (HTTP
+            Responses, the Responses WebSocket, the model catalog, the token
+            endpoint) at the loopback upstreams.
         halt: ``{"scopes": [...], "reason": str}``: the account's active
             ``account_halt`` rows (matrix G1).
         halt_ancestry: Scopes a registered H6 ``HaltAncestry`` reports as
@@ -267,6 +272,7 @@ class SeedSpec:
     endpoint_cidrs: str | None = None
     upstream_tls: str | None = None
     opencode_zen: str | None = None
+    codex_hosts: str | None = None
     halt: dict[str, Any] | None = None
     halt_ancestry: list[str] = field(default_factory=list)
     budget_policies: list[dict[str, Any]] = field(default_factory=list)
@@ -336,6 +342,7 @@ _OPTIONAL_SEED_FIELDS = (
     "endpoint_cidrs",
     "upstream_tls",
     "opencode_zen",
+    "codex_hosts",
     "halt",
     "halt_ancestry",
     "budget_policies",
@@ -403,6 +410,8 @@ class FixtureCase:
         script: Callback that declares the upstream's scripted replies.
         prelude: Requests sent first, in order, with the same credentials. A
             retry, or a turn that depends on an earlier one, needs them.
+        ws_script: Callback that declares the WebSocket upstream's
+            handshake outcomes and per-frame events (the Codex socket).
     """
 
     id: str
@@ -412,6 +421,7 @@ class FixtureCase:
     request: RequestSpec
     script: Callable[[UpstreamScript], None] = lambda _script: None
     prelude: list[RequestSpec] = field(default_factory=list)
+    ws_script: Callable[[WsScript], None] = lambda _script: None
 
 
 def materialize_headers(
@@ -459,6 +469,7 @@ def record_case(
     credentials: dict[str, str] | None = None,
     observe: dict[str, Any] | None = None,
     literals: dict[str, str] | None = None,
+    ws_upstream: GoldenWsUpstream | None = None,
 ) -> Fixture:
     """Issue the case's request and capture everything it touched.
 
@@ -476,6 +487,9 @@ def record_case(
         observe: Extra side-effect projections, passed to
             ``effects.collect``.
         literals: Seed-minted value -> placeholder, for the normalizer.
+        ws_upstream: The running loopback WebSocket upstream, if the case
+            can reach one; its upgrades and frames are recorded when any
+            happened.
 
     Returns:
         The recorded fixture, fully normalized.
@@ -544,6 +558,7 @@ def record_case(
             normalizer,
             credentials=credentials or {},
             keep_user_agent=bool((observe or {}).get("upstream_user_agent")),
+            ws_upstream=ws_upstream,
         ),
         gateway_response=gateway_response,
         db_effects=normalizer.normalize(
@@ -662,6 +677,7 @@ def _capture_upstream(
     *,
     credentials: dict[str, str],
     keep_user_agent: bool = False,
+    ws_upstream: GoldenWsUpstream | None = None,
 ) -> dict[str, Any]:
     """Return the normalized record of what the gateway forwarded.
 
@@ -673,6 +689,11 @@ def _capture_upstream(
     ``user-agent`` is kept only when a case asks (``keep_user_agent``): every
     upstream request carries Preloop's own, and only the client-identity
     relay makes it a per-case contract.
+
+    ``websocket`` is written only when the gateway attempted an upgrade:
+    each attempt in order, with its allowlisted handshake headers, the
+    status the upstream answered (``101`` accepted) and the frames sent on
+    it.
     """
     allowlist = REQUEST_HEADER_ALLOWLIST
     if keep_user_agent:
@@ -688,7 +709,22 @@ def _capture_upstream(
         }
         for captured in upstream.requests
     ]
-    return {"requests": normalizer.normalize(forwarded)}
+    exchange: dict[str, Any] = {"requests": normalizer.normalize(forwarded)}
+    if ws_upstream is not None and ws_upstream.sockets:
+        exchange["websocket"] = normalizer.normalize(
+            [
+                {
+                    "path": captured.path,
+                    "headers": _mask_credentials(
+                        filter_headers(captured.headers, allowlist), credentials
+                    ),
+                    "status": captured.status,
+                    "frames": list(captured.frames),
+                }
+                for captured in ws_upstream.sockets
+            ]
+        )
+    return exchange
 
 
 def _mask_credentials(

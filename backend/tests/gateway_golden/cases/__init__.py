@@ -11,6 +11,7 @@ from ..recorder import FixtureCase
 from .accounting import ACCOUNTING_CASES
 from .adapters import ADAPTER_CASES
 from .anthropic import ANTHROPIC_CASES
+from .codex import CODEX_CASES
 from .embeddings import EMBEDDING_CASES
 from .errors_streams import ERRORS_STREAMS_CASES
 from .gemini import GEMINI_CASES
@@ -34,6 +35,7 @@ CASES: list[FixtureCase] = [
     *ERRORS_STREAMS_CASES,
     *SIDE_EFFECTS_CASES,
     *PLUGIN_CASES,
+    *CODEX_CASES,
 ]
 
 CASES_BY_ID = {case.id: case for case in CASES}

@@ -4,7 +4,7 @@
     "S7"
   ],
   "description": "Synthetic. A call in a runtime session and no flow execution logs one `model_gateway_call` activity row on the session, with the slimmed call payload as its metadata. The summary call that follows is internal and logs none.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

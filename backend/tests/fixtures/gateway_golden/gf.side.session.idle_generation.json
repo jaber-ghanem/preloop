@@ -4,7 +4,7 @@
     "S3"
   ],
   "description": "Synthetic. A principal with no session signal whose last session went idle: the old session is closed at its last activity, a new generation opens, and the end is announced.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

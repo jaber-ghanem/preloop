@@ -34,7 +34,10 @@ from preloop.models.crud import (
     crud_runtime_session,
     crud_runtime_session_activity,
 )
-from preloop.services.secret_service import ANTHROPIC_CLAUDE_CODE_OAUTH_CREDENTIAL_TYPE
+from preloop.services.secret_service import (
+    ANTHROPIC_CLAUDE_CODE_OAUTH_CREDENTIAL_TYPE,
+    OPENAI_CODEX_OAUTH_CREDENTIAL_TYPE,
+)
 
 from .recorder import (
     BEARER_PLACEHOLDER,
@@ -164,6 +167,10 @@ MODEL_API_KEY = "golden-upstream-key"
 MODEL_OAUTH_ACCESS = "golden-oauth-access"
 _MODEL_OAUTH_EXPIRES_MS = 4102444800000
 
+#: The ChatGPT account id a ``codex_oauth`` credential names. The gateway
+#: forwards it as ``chatgpt-account-id``; the fixture shows a placeholder.
+CODEX_ACCOUNT_ID = "golden-chatgpt-account"
+
 #: Bearer value of the OAuth MCP access token cases. No ``.`` so JWT decoding
 #: fails fast and resolution falls through to the OAuth token lookup.
 OAUTH_MCP_TOKEN = "golden-oauth-mcp-token"
@@ -248,6 +255,7 @@ def seed_case(
     upstream_tls_base_url: str = "",
     upstream_ca_path: str = "",
     request_specs: list[Any] | None = None,
+    ws_upstream_url: str = "",
 ) -> SeededCase:
     """Build the account state a fixture's ``seed`` block describes.
 
@@ -262,6 +270,7 @@ def seed_case(
         request_specs: The case's requests, as fixture documents. A path or
             body naming ``<model:primary>`` or ``<runtime_session:pinned>``
             gets the seeded id.
+        ws_upstream_url: The loopback WebSocket upstream's ``ws://`` root.
 
     Returns:
         The values the recorder needs to send, mask and normalize.
@@ -290,6 +299,11 @@ def seed_case(
         _admit_qwen_hosts(seed.qwen_hosts, monkeypatch)
     if seed.opencode_zen is not None:
         _point_opencode_zen(seed.opencode_zen, upstream_base_url, monkeypatch)
+    if seed.codex_hosts is not None:
+        _point_codex_hosts(
+            seed.codex_hosts, upstream_root, ws_upstream_url, monkeypatch
+        )
+        literals[ws_upstream_url] = "<ws-upstream>"
 
     primary = {
         "alias": seed.alias,
@@ -462,6 +476,12 @@ def seed_case(
         MODEL_OAUTH_ACCESS: "<credential:model_oauth_access>",
         bearer: "<credential:gateway_bearer>",
     }
+    if seed.credential == "codex_oauth" or any(
+        spec.get("credential") == "codex_oauth" for spec in seed.models
+    ):
+        # An identifier, not a secret, but per-subscription: written as a
+        # placeholder wherever it is forwarded.
+        credentials[CODEX_ACCOUNT_ID] = "<credential:codex_account_id>"
     secrets.append(bearer)
     if seed.credential == "claude_oauth_expired" or any(
         spec.get("credential") == "claude_oauth_expired" for spec in seed.models
@@ -671,7 +691,9 @@ def _seed_governance(
         _run_as_hosted(monkeypatch)
     if seed.policy_unavailable:
         _fail_policy_load(monkeypatch)
-    if seed.fault is not None:
+    if seed.fault == "codex_binding_revoked":
+        _revoke_bindings_during_catalog_fetch(db, user, agents, monkeypatch)
+    elif seed.fault is not None:
         _inject_fault(monkeypatch, seed.fault)
     if seed.public_endpoint:
         from preloop.services import local_model_pricing
@@ -1339,6 +1361,23 @@ def _seed_model(
             },
             account_id=str(account_id),
         )
+    if credential == "codex_oauth":
+        return crud_ai_model.create_with_account(
+            db=db,
+            obj_in={
+                "name": f"Golden Codex subscription model {alias}",
+                "provider_name": spec.get("provider_name", "openai-codex"),
+                "model_identifier": spec["model_identifier"],
+                "credential_type": OPENAI_CODEX_OAUTH_CREDENTIAL_TYPE,
+                "credential_payload": {
+                    "access": MODEL_OAUTH_ACCESS,
+                    "account_id": CODEX_ACCOUNT_ID,
+                    "expires": _MODEL_OAUTH_EXPIRES_MS,
+                },
+                "meta_data": meta,
+            },
+            account_id=str(account_id),
+        )
     raise ValueError(f"unknown model credential kind {credential!r}")
 
 
@@ -1707,6 +1746,71 @@ def _point_anthropic_hosts(mode: str, upstream_root: str, monkeypatch: Any) -> N
     monkeypatch.setattr(
         claude_profile, "PROFILE_URL", f"{upstream_root}/api/oauth/profile"
     )
+
+
+def _point_codex_hosts(
+    mode: str, upstream_root: str, ws_root: str, monkeypatch: Any
+) -> None:
+    """Point every fixed ChatGPT Codex URL the gateway calls at the loopback.
+
+    Module constants read at call time: the Responses backend (HTTP), its
+    WebSocket, the model catalog and the subscription's token endpoint. A
+    refresh is never expected (the seeded token does not expire); pointing
+    it here makes one an unscripted loopback request instead of a call to
+    the real host.
+    """
+    if mode != "loopback":
+        raise ValueError(f"unknown codex_hosts mode {mode!r}")
+    from preloop.services import (
+        codex_discovery,
+        codex_upstream_ws,
+        openai_gateway,
+        secret_service,
+    )
+
+    assert ws_root, "codex_hosts needs the WebSocket upstream"
+    path = "/backend-api/codex"
+    monkeypatch.setattr(
+        openai_gateway, "CODEX_RESPONSES_URL", f"{upstream_root}{path}/responses"
+    )
+    monkeypatch.setattr(codex_upstream_ws, "CODEX_WS_URL", f"{ws_root}{path}/responses")
+    monkeypatch.setattr(
+        codex_discovery, "_CODEX_MODELS_URL", f"{upstream_root}{path}/models"
+    )
+    monkeypatch.setattr(
+        secret_service, "OPENAI_CODEX_TOKEN_URL", f"{upstream_root}/oauth/token"
+    )
+
+
+def _revoke_bindings_during_catalog_fetch(
+    db: Session, user: Any, agents: dict[str, Any], monkeypatch: Any
+) -> None:
+    """Revoke every agent's model bindings while the Codex catalog loads.
+
+    The gateway reads the subscription binding, releases the database for
+    the catalog fetch and reads it again afterwards; an operator's change
+    in between is what ``codex_catalog_binding_changed`` guards. The fetch
+    runs for real against the loopback, then the bindings go, before the
+    gateway's second read.
+    """
+    from preloop.services import codex_discovery
+
+    real_fetch = codex_discovery.fetch_codex_catalog
+
+    def fetch_then_revoke(*args: Any, **kwargs: Any) -> Any:
+        entries = real_fetch(*args, **kwargs)
+        for agent in agents.values():
+            crud_managed_agent_ai_model_binding.replace_for_agent(
+                db,
+                account_id=str(user.account_id),
+                agent_id=str(agent.id),
+                bindings=[],
+                commit=False,
+            )
+        db.flush()
+        return entries
+
+    monkeypatch.setattr(codex_discovery, "fetch_codex_catalog", fetch_then_revoke)
 
 
 def _seed_claude_org(db: Session, user: Any, spec: dict[str, Any]) -> tuple[str, str]:

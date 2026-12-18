@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A streamed OpenRouter answer whose final usage chunk reports cost and cost_details: the gateway reads them from the raw chunks before LiteLLM strips them, and records them with the serving provider and gen- id. The loopback is priced as local inference, so estimated_cost stays 0 (see corpus.md).",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openrouter",

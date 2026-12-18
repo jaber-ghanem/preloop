@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. A PII rule denies a request that contains an email address: 403 `content_policy_denied` naming the rule, no dispatch. The usage row is a 403 with no `error_class`. The audit row and the policy hit are handed to background writers, captured here.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

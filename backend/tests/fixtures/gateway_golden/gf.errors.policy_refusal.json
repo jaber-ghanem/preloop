@@ -5,7 +5,7 @@
     "R14"
   ],
   "description": "Synthetic. The upstream refuses on content policy (a 400 whose message carries a provider refusal marker) and says `x-should-retry: true`. The gateway classifies it `upstream_policy_refusal`, marks it terminal and answers `x-should-retry: false`: a refusal never succeeds on retry.",
-  "recorded_at_revision": "622be2c2437f118c2091e87c1d23e695d48102c3",
+  "recorded_at_revision": "b96b5bb120b4cb4abc576107c6733c00006302e7",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

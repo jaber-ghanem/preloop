@@ -142,7 +142,7 @@ that doesn't use it:
 
 | Key | Builds |
 |---|---|
-| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. `json_secret` stores `credential_json` as the key, as an imported AWS credential is; `none` stores no secret (ambient and Entra ID credentials). Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
+| `models`, `extra_meta`, `credential` | Further models, and `claude_oauth` subscription models (principal-bound). `claude_oauth_expired` is the same with an expired access token and a gateway-owned refresh token. `codex_oauth` is a ChatGPT subscription for an `openai-codex` model, principal-bound too, with the subscription's ChatGPT account id (forwarded as `chatgpt-account-id`, written as `<credential:codex_account_id>`). `json_secret` stores `credential_json` as the key, as an imported AWS credential is; `none` stores no secret (ambient and Entra ID credentials). Every `anthropic` model, subscription or API key, points at the upstream root, because both the passthrough and litellm's Anthropic route append `/v1/messages` |
 | `credential_json` | The JSON credential `json_secret` stores. A value written `<secret:NAME>` names a synthetic secret in `seeding.SYNTHETIC_SECRETS`, so the fixture never carries the value; it is masked as `<credential:NAME>` wherever it is forwarded |
 | `model_parameters` | The primary model's `model_parameters` column: a saved OpenRouter routing policy, output caps |
 | `agents`, `bindings` | Managed agents (by seed-local name) and their model bindings. An agent is `owned` by the fixture user, or has `owner: other_user`, a second user who did not create the key |
@@ -162,6 +162,7 @@ that doesn't use it:
 | `endpoint_cidrs` | Replaces `MODEL_ENDPOINT_ALLOWED_CIDRS` after seeding, so a model saved under the test allowance is dispatched under this one |
 | `upstream_tls` | `custom_ca` points the models at the upstream's HTTPS listener and trusts its throwaway CA through `SSL_CERT_FILE` |
 | `opencode_zen` | `loopback` makes the upstream base the OpenCode Zen endpoint, the only one the gateway relays client identity headers to |
+| `codex_hosts` | `loopback` points the fixed ChatGPT Codex URLs at the loopback upstreams: the HTTP Responses backend and the catalog under `<upstream-root>/backend-api/codex/`, the Responses WebSocket under `<ws-upstream>/backend-api/codex/`, and the subscription token endpoint (see below) |
 | `halt`, `halt_ancestry` | The account's active `gateway` halt with its reason; or scopes a registered H6 `HaltAncestry` reports for an account with no halt of its own (core reads no hierarchy) |
 | `budget_policies` | `BudgetPolicy` rows (`account`, `user`, `api_key`, or `agent_owner:NAME` for a `user` policy on that agent's owner; period, hard limit) and the spend already booked in their bucket. `all_time` has no period end, so `retry-after` is the fixed 3600 |
 | `prior_usage` | Usage rows the flow execution already has (status, error class, tokens, fingerprint): the input of the ceilings and the failure breaker. The side-effect projection leaves them out, because they are inputs |
@@ -173,7 +174,7 @@ that doesn't use it:
 | `principal_sessions` | Runtime sessions the key's principal already has, each with a fixed `last_activity_at`. A session idle past `runtime_session_idle_timeout_minutes` is closed by the next signal-less request; the new generation is named from the closed row's last activity, so the timestamp must be fixed |
 | `account_meta` | Keys merged into `Account.meta_data`: `model_io_rules` and `sensitive_data`, the only inputs content policy reads |
 | `policy_unavailable` | Loading the account's policy rules times out, as a database fault does |
-| `fault` | A failure the loopback upstream cannot cause, injected by name: `db_pool_timeout`, `translation_error`, `response_policy_timeout` or `otlp_export_failure` (see [Known fidelity limits](#known-fidelity-limits)) |
+| `fault` | A failure the loopback upstream cannot cause, injected by name: `db_pool_timeout`, `translation_error`, `response_policy_timeout`, `otlp_export_failure` or `codex_binding_revoked` (the managed agents' model bindings are revoked after the Codex catalog fetch returns and before the gateway re-reads them; see [Known fidelity limits](#known-fidelity-limits)) |
 | `prompt_secrets` | Names of synthetic secrets sent inside the request body as `<secret:NAME>`. The live value is masked back to the placeholder wherever it is recorded, so a fixture shows it in clear exactly where the gateway did not redact it, and the corpus never holds the credential-shaped text |
 | `marker` | A `valid` or `forged` `X-Preloop-Execution` marker, sent as `<marker:execution>` |
 | `settings` | `settings` overrides for the one case |
@@ -202,7 +203,12 @@ as module constants at call time, so its harness monkeypatches them.
 (`openai_gateway._DEEPSEEK_EFFORT_HOSTS`, `_JSON_OBJECT_ONLY_HOSTS`), which
 must be configurable too (T3.4). `qwen_hosts` (the `*.aliyuncs.com` rule for
 `qwen` rows) and `opencode_zen` (`model_api_protocol.OPENCODE_ZEN_ENDPOINT`)
-are the same kind of statement for T3.3.
+are the same kind of statement for T3.3. `codex_hosts` is the same for T3.8
+and T3.9: `openai_gateway.CODEX_RESPONSES_URL`, `codex_upstream_ws.CODEX_WS_URL`,
+`codex_discovery._CODEX_MODELS_URL` and `secret_service.OPENAI_CODEX_TOKEN_URL`.
+The seeded token never nears expiry, so no case refreshes it; the token URL
+is pointed at the loopback only so that an unexpected refresh is an
+unscripted loopback request rather than a call to the real host.
 
 Ambient provider credentials and trust-store overrides (`AWS_*`, `AZURE_*`,
 `SSL_CERT_FILE` and its siblings, `PRELOOP_SSL_VERIFY`,
@@ -228,6 +234,18 @@ terminating chunk, which is the only way to produce a real mid-stream
 transport fault. A clean close without `message_stop` is recorded as a
 success.
 
+The ChatGPT Codex WebSocket has its own loopback, `GoldenWsUpstream`: a
+synchronous `websockets` server in a daemon thread, plain `ws://` on an
+ephemeral port. A case scripts it like the HTTP one, in Python
+(`FixtureCase.ws_script`): each upgrade is accepted or refused with a status,
+and each frame received is answered with a list of events. Connections stay
+open between requests, so a session's warm socket carries a prelude request
+and the recorded one, as the real backend's does. When the gateway attempted
+an upgrade, `upstream_exchange.websocket` records each attempt in order: its
+path, allowlisted handshake headers, the status the fake answered (`101`
+accepted) and every frame sent on it. The registry of warm sockets is
+process-wide, so it is cleared on either side of every case.
+
 Header allowlist entries ending in `*` are prefixes. The response list keeps
 `anthropic-ratelimit-unified-*`. The upstream request list keeps every
 `anthropic-*` header, because forwarding unknown client `anthropic-*` headers
@@ -235,7 +253,10 @@ verbatim is contract (matrix `A2`, `P10`). `accept` is not kept: litellm
 sends it on every chat call, so adding it would rewrite every older fixture
 for a header the native passthrough sets from `stream` alone. `api-key`
 (Azure), `http-referer` and `x-title` (OpenRouter attribution) and
-`x-opencode-*` are kept: only the providers that use them send them.
+`x-opencode-*` are kept: only the providers that use them send them. So are
+the ChatGPT Codex backend's `chatgpt-account-id`, `openai-beta`,
+`originator`, `x-codex-*` and `x-openai-subagent`, which only the Codex path
+sends.
 
 Governance cases depend on process-wide state, so the suite resets it on
 either side of every case (`conftest._reset_governance_state`): the kill
@@ -270,8 +291,8 @@ it like any prompt. The client only ever sees `<fernet:N>`.
 
 ## Coverage and the burn-down
 
-The matrix reserves **354** `gf.*` ids. **273** are recorded: the OpenAI
-vertical slice from T0.3a (12), and ten T0.3b slices. Slice 1 is model
+The matrix reserves **354** `gf.*` ids. **293** are recorded: the OpenAI
+vertical slice from T0.3a (12), and eleven T0.3b slices. Slice 1 is model
 resolution, authorization and credentials (39). Slice 2 is the Anthropic
 family and its auth chain (35). Slice 3 is the Responses route and DeepSeek
 reasoning (23). Slice 4 is the chat-completions provider adapters: the
@@ -291,8 +312,11 @@ events, search documents and session chunks, session summaries and OTLP spans
 (21). Slice 10 is the plugin extension boundary, recorded against a stub
 plugin: hosted metering, entitlement decisions, the account hooks H4 to H7,
 the title scheduler and analysis authorizer, dependency overrides,
-request guards and the gateway plugin lifecycle (32). The other 81 are
-deferred.
+request guards and the gateway plugin lifecycle (32). Slice 11 is the ChatGPT
+Codex backend: the HTTP transport, the chat and Responses bridge, tools and
+turn state, the upstream WebSocket with its incremental resend, fallback and
+the three switches that choose it, the Codex model catalog and family
+autoregistration (20). The other 61 are deferred.
 
 The reserved count went from 345 to 352 because slice 1 replaced two
 wildcard reservations with the concrete ids they stood for:
@@ -308,15 +332,14 @@ Slice 8 took it to 354 the same way: `gf.stream.eos.*` became
    and the follow-up task that will record it.
 3. Recording an id removes it from `pending.toml`; the list may not grow.
 
-Rule 3 is the point. Without it "354 reserved, 273 recorded" decays into a
+Rule 3 is the point. Without it "354 reserved, 293 recorded" decays into a
 number nobody tracks. With it, every new matrix row must arrive with its
 recording, and the backlog only moves one way. The deferrals group as:
 
 | Follow-up | Deferred ids | Blocker |
 |---|---:|---|
-| T2.2 | 48 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus; and the SIGTERM stream drain, which needs a real uvicorn |
+| T2.2 | 47 | Config, deployment and health contracts, proved by the config diff rather than the wire corpus; and the SIGTERM stream drain, which needs a real uvicorn |
 | T4.4 | 9 | Tool stripping and operator notes |
-| T3.8 / T3.9 | 19 | Codex ChatGPT OAuth, and a WebSocket upstream fake |
 | T3.10 | 5 | Runner transport fake |
 
 T0.3b's first slice moved five T4.1 ids to other tasks instead of recording
@@ -345,6 +368,11 @@ core does when no plugin provides titles. That is proved with
 `gf.plugin.title_scheduler.absent` and `.admit` under the stub-plugin harness.
 The session summary itself has no plugin seam and is recorded under
 `gf.side.summary.*`. Slice 10 recorded all three.
+
+Slice 11 recorded `gf.flag.account.codex_ws`, which the inventory had left
+with T2.2's flag matrix. It is matrix row `F9`, the account-level switch for
+the Codex WebSocket, and the precedence it takes part in (`F4`) was being
+recorded in the same slice.
 
 ## Known fidelity limits
 
@@ -439,6 +467,18 @@ same as a proven cutover.
   `http://localhost:5173` and `http://127.0.0.1:5173` unless `DEV_MODE` or
   `ALLOW_ALL_ORIGINS` widens it to `*`. `gf.http.cors` records that default.
   T2.2 should carry the effective knobs, not the dead setting.
+- **The Codex WebSocket is plain `ws://` against a synchronous fake.** The
+  fake upstream speaks no TLS and negotiates no compression, as the gateway
+  asks for none. It answers each frame with whole scripted events, so a
+  socket that dies mid-turn, a backend that stalls, and the age and idle
+  limits on warm sockets are left to `test_codex_upstream_ws.py`.
+- **The Codex binding change is injected at the fetch.** No wire event can
+  revoke a binding mid-request; `codex_binding_revoked` revokes it after the
+  catalog fetch returns and before the gateway re-reads it, which is the
+  window the check exists for.
+- **The Codex token is never refreshed.** The seeded subscription token
+  never nears expiry, so the refresh path (a network POST through
+  `urllib`) is covered by the unit suites, not the corpus.
 - **The capacity lab is not a recorder.** It is payload-free by policy, with a
   test enforcing that artifacts carry no headers or bodies. Recording bytes
   there would reverse a deliberate design invariant, which is why this corpus

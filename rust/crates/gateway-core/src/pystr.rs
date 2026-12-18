@@ -76,7 +76,7 @@ pub(crate) fn is_truthy(value: &Value) -> bool {
 }
 
 /// Python's `repr` of a string.
-fn py_repr_str(text: &str) -> String {
+pub(crate) fn py_repr_str(text: &str) -> String {
     let quote = if text.contains('\'') && !text.contains('"') {
         '"'
     } else {

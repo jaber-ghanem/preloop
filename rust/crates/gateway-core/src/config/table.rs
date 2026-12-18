@@ -14,6 +14,7 @@
     Field { reader: "settings:billing_trial_days", env: "BILLING_TRIAL_DAYS", kind: Num::int(14, Bad::Value, Limit::None) },
     Field { reader: "settings:billing_trial_hosted_model_hard_cap_usd", env: "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD", kind: Num::float(2.0, Bad::Value, Limit::None) },
     Field { reader: "settings:billing_trial_requires_payment_method", env: "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD", kind: Bool::truthy(true, &["true", "1", "yes"]) },
+    Field { reader: "settings:codex_upstream_websocket", env: "CODEX_UPSTREAM_WEBSOCKET", kind: Bool::pydantic(false) },
     Field { reader: "settings:codex_upstream_websocket_http_only_seconds", env: "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS", kind: Num::float(600.0, Bad::Validation, Limit::None) },
     Field { reader: "settings:codex_upstream_websocket_idle_seconds", env: "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS", kind: Num::float(600.0, Bad::Validation, Limit::None) },
     Field { reader: "settings:codex_upstream_websocket_max_sockets", env: "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS", kind: Num::int(256, Bad::Validation, Limit::None) },

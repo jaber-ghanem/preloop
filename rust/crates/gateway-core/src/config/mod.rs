@@ -12,6 +12,12 @@
 //! Python's integer and float parsers accept underscores (`1_000`); these
 //! parsers do not. No fixture records the difference.
 
+mod services;
+
+pub use services::{
+    FlagMode, FloatRule, Lookup, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
+};
+
 /// How a value that fails to parse is reported. The names are the Python
 /// exception classes the corpus records, because the class says *where* the
 /// failure happens: `Value` is an explicit `int()`/`float()` in `from_env`,
@@ -22,6 +28,8 @@ pub enum ConfigError {
     Value,
     /// `ValidationError`: pydantic rejected the value.
     Validation,
+    /// `SettingsError`: pydantic-settings could not decode a complex value.
+    Settings,
 }
 
 impl ConfigError {
@@ -31,6 +39,7 @@ impl ConfigError {
         match self {
             Self::Value => "ValueError",
             Self::Validation => "ValidationError",
+            Self::Settings => "SettingsError",
         }
     }
 }
@@ -48,6 +57,31 @@ pub enum Value {
     Float(f64),
     /// A string, verbatim.
     Str(String),
+    /// A list, in order.
+    List(Vec<Value>),
+    /// A mapping; key order is not significant.
+    Map(Vec<(String, Value)>),
+}
+
+/// What reading a setting produced: its value and the warnings Python logged
+/// while doing it, in order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Outcome {
+    /// The parsed value.
+    pub value: Value,
+    /// Warning messages the Python reader logs for this input.
+    pub warnings: Vec<String>,
+}
+
+impl Outcome {
+    /// A value with no warnings.
+    #[must_use]
+    pub const fn quiet(value: Value) -> Self {
+        Self {
+            value,
+            warnings: Vec::new(),
+        }
+    }
 }
 
 /// What happens to text that is not a number.
@@ -168,7 +202,13 @@ impl Field {
     /// [`ConfigError`] when the value is invalid and the field does not fall
     /// back to its default.
     pub fn parse(&self, lookup: &dyn Fn(&str) -> Option<String>) -> Result<Value, ConfigError> {
-        let raw = lookup(self.env);
+        // Pydantic matches implicit fields case-insensitively, so a
+        // lower-case spelling of the variable is honoured too.
+        let raw = lookup(self.env).or_else(|| {
+            matches!(self.kind, Kind::Pydantic { .. })
+                .then(|| lookup(&self.env.to_lowercase()))
+                .flatten()
+        });
         match self.kind {
             Kind::Truthy { default, spellings } => Ok(Value::Bool(match raw {
                 None => default,

@@ -1,14 +1,6 @@
-[
-  "settings:api_key_scope_enforcement",
-  "settings:codex_upstream_websocket",
-  "settings:database.url",
-  "settings:model_price_refresh_allowed_models",
-  "settings:otlp",
-  "settings:plugin_status_operator_token",
-  "settings:security.encryption_key",
-  "settings:security.secret_key",
-  "settings:server.allowed_origins",
-  "settings:session_embedding_api_key",
-  "settings:session_embedding_batch_size",
-  "settings:session_embedding_timeout_seconds"
-]
+{
+  "call:preloop.api.endpoints.version:_client_version_contracts": "The console's native-app update endpoint; not served by the gateway role's routes and validated against store host allowlists.",
+  "call:preloop.services.gateway_idp_auth:_tls_verify": "Loads the CA bundle file into a TLS context; the Rust gateway builds its own TLS configuration, so only the missing-file error is recorded.",
+  "call:preloop.services.gateway_usage_index_queue:_worker_enabled": "Reads a pydantic setting and the test-only TESTING gate; the usage index queue is T4.6 and not a startup setting of the Rust gateway.",
+  "call:preloop.services.upstream_identity:instance_id": "Falls back to reading or creating the instance record in the database when the variable is unset; the Rust gateway gets its instance id from the control plane (T1.x)."
+}

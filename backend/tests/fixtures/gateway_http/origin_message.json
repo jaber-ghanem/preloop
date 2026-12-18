@@ -1,7 +1,7 @@
 {
   "id": "origin_message",
   "description": "The origin-labelled client message, its inverse, and the label parser.",
-  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
   "cases": [
     {
       "provider_name": null,

@@ -1,7 +1,7 @@
 {
   "id": "scrub",
   "description": "Secret redaction of free text, with the rule counts.",
-  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
   "cases": [
     {
       "text": null,

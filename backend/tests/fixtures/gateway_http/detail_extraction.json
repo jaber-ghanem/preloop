@@ -1,7 +1,7 @@
 {
   "id": "detail_extraction",
   "description": "Lifting the provider's own message out of a litellm-wrapped error text.",
-  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
   "cases": [
     {
       "raw": "",
@@ -597,6 +597,96 @@
       "raw": "line one\nline two",
       "expect": {
         "message": "line one\nline two",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "\u001cfile separators\u001f",
+      "expect": {
+        "message": "file separators",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": " nbsp padded　",
+      "expect": {
+        "message": "nbsp padded",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": [1.5, 2.0, true, null, \"it's\"]}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: 1.5, 2.0, True)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": [[\"x\", 1], {\"b\": 2, \"a\": \"q\"}]}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: ['x', 1], {'b': 2, 'a': 'q'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"m\", \"metadata\": {\"requested_providers\": [\"a\\nb\\\\c\\u0085\"]}}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": "openrouter (requested_providers: a\nb\\c)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"raw\nnewline\"}}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"raw\nnewline\"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"trailing data\"}} and more {\"x\": 1}",
+      "expect": {
+        "message": "trailing data",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"dup\", \"message\": \"last wins\"}}",
+      "expect": {
+        "message": "last wins",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"big\", \"code\": 123456789012345678901234567890}}",
+      "expect": {
+        "message": "big",
         "provider_detail": null,
         "provider_name": null,
         "error_type": null,

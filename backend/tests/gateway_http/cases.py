@@ -95,6 +95,39 @@ DETAIL_MESSAGES: list[str] = [
     _blob("multi\nline\nmessage"),
     _blob("unicode — “quotes” and 日本語"),
     "line one\nline two",
+    "\x1cfile separators\x1f",
+    "\u00a0nbsp padded\u3000",
+    "OpenrouterException - "
+    + json.dumps(
+        {
+            "error": {
+                "message": "m",
+                "metadata": {"requested_providers": [1.5, 2.0, True, None, "it's"]},
+            }
+        }
+    ),
+    "OpenrouterException - "
+    + json.dumps(
+        {
+            "error": {
+                "message": "m",
+                "metadata": {"requested_providers": [["x", 1], {"b": 2, "a": "q"}]},
+            }
+        }
+    ),
+    "OpenrouterException - "
+    + json.dumps(
+        {
+            "error": {
+                "message": "m",
+                "metadata": {"requested_providers": ["a\nb\\c\u0085"]},
+            }
+        }
+    ),
+    '{"error": {"message": "raw\nnewline"}}',
+    '{"error": {"message": "trailing data"}} and more {"x": 1}',
+    '{"error": {"message": "dup", "message": "last wins"}}',
+    '{"error": {"message": "big", "code": 123456789012345678901234567890}}',
 ]
 
 ORIGIN_PROVIDERS = (None, "", "openrouter", "azure")
@@ -559,7 +592,7 @@ for _status, _code, _message in [
 ]:
     for _provider in ("openai", "anthropic", "gemini", "qwen"):
         error: dict[str, Any] = {
-            "provider": _provider,
+            "provider": _provider if _provider != "qwen" else "openai",
             "status_code": _status,
             "message": _message,
         }

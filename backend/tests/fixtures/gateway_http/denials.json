@@ -1,7 +1,7 @@
 {
   "id": "denials",
   "description": "Budget denials: construction, detection and re-rendering per provider.",
-  "recorded_at_revision": "9589e316dbe3b80e06c476f6a978f2afc118d765",
+  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
   "cases": [
     {
       "kind": "build",
@@ -4404,7 +4404,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "Model gateway budget exceeded: user"
         }
@@ -4531,7 +4531,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "BUDGET HARD LIMIT EXCEEDED for key"
         }
@@ -4658,7 +4658,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "Limit for hosted model reached"
         }
@@ -4785,7 +4785,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "Limit for hosted models reached today"
         }
@@ -4912,7 +4912,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "Budget enforcement requires pricing information"
         }
@@ -5018,7 +5018,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "permission denied"
         }
@@ -5026,7 +5026,7 @@
       "expect": {
         "is_budget_denial": false,
         "rewritten": false,
-        "provider": "qwen",
+        "provider": "openai",
         "status_code": 403,
         "payload": {
           "error": {
@@ -5144,7 +5144,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "x",
           "code": "budget_limit_exceeded"
@@ -5275,7 +5275,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "x",
           "code": "execution_budget_exceeded"
@@ -5406,7 +5406,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 403,
           "message": "budget exceeded",
           "code": "other"
@@ -5513,7 +5513,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 429,
           "message": "budget exceeded"
         }
@@ -5521,7 +5521,7 @@
       "expect": {
         "is_budget_denial": false,
         "rewritten": false,
-        "provider": "qwen",
+        "provider": "openai",
         "status_code": 429,
         "payload": {
           "error": {
@@ -5639,7 +5639,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 429,
           "message": "x",
           "code": "budget_limit_exceeded"
@@ -5770,7 +5770,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 429,
           "message": "x",
           "code": "execution_budget_exceeded"
@@ -5880,7 +5880,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 429,
           "message": "x",
           "code": "other"
@@ -5889,7 +5889,7 @@
       "expect": {
         "is_budget_denial": false,
         "rewritten": false,
-        "provider": "qwen",
+        "provider": "openai",
         "status_code": 429,
         "payload": {
           "error": {
@@ -5986,7 +5986,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 500,
           "message": "x",
           "code": "budget_limit_exceeded"
@@ -5995,7 +5995,7 @@
       "expect": {
         "is_budget_denial": false,
         "rewritten": false,
-        "provider": "qwen",
+        "provider": "openai",
         "status_code": 500,
         "payload": {
           "error": {
@@ -6089,7 +6089,7 @@
       "input": {
         "provider": "qwen",
         "error": {
-          "provider": "qwen",
+          "provider": "openai",
           "status_code": 401,
           "message": "budget exceeded"
         }
@@ -6097,7 +6097,7 @@
       "expect": {
         "is_budget_denial": false,
         "rewritten": false,
-        "provider": "qwen",
+        "provider": "openai",
         "status_code": 401,
         "payload": {
           "error": {

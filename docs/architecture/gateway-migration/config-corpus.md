@@ -4,8 +4,9 @@ Status: recorded 2026-12-18. The Rust half of T2.2 has ported every `settings:` 
 the 47 `call:` and `const:` readers: `gateway-core::config` (the settings table) and
 `gateway-core::config::services` (helpers, predicates and constants) are replayed, warnings
 included, by `rust/crates/gateway-core/tests/config_corpus.rs`. `tests/not_ported.json` maps the
-four readers left out to the reason. Still to port: the `probe:` readers and the `static`,
-`role`, `manifests` and `drain` sections.
+four service readers and four `probe:` readers left out to the reason. The `role` predicates and
+the `static` section are checked too (`tests/inert_env.json` names the static variables the port
+does not read). Still to port: the `manifests` and `drain` sections.
 Scope authority: [Gateway Rust Migration §4](index.md#4-drop-in-compatibility-contract-release-gate).
 Companion to: [the golden wire corpus](corpus.md).
 

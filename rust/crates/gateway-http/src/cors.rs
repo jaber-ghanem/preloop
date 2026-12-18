@@ -75,6 +75,12 @@ impl CorsPolicy {
         }
     }
 
+    /// The origin set this policy allows.
+    #[must_use]
+    pub const fn origins(&self) -> &Origins {
+        &self.origins
+    }
+
     fn is_allowed(&self, origin: &str) -> bool {
         match &self.origins {
             Origins::All => true,

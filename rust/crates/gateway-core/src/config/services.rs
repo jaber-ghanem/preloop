@@ -159,6 +159,10 @@ pub enum Service {
         /// The driver kind, `SYNC` or `ASYNC`.
         kind: &'static str,
     },
+    /// The credential and health engines `models.db.session` builds.
+    SideEngines,
+    /// The Vault KV v2 settings block (token redacted).
+    VaultSettings,
     /// `_permission_pool_kwargs`.
     PermissionPool {
         /// The driver kind, `SYNC` or `ASYNC`.
@@ -523,6 +527,8 @@ pub const SERVICE_READERS: &[ServiceReader] = &[
             rule: FloatRule::PositiveElseDefault,
         },
     ),
+    reader("probe:side_engines", Service::SideEngines),
+    reader("probe:vault_settings", Service::VaultSettings),
 ];
 
 /// The port of one corpus reader, if it has been ported.
@@ -721,6 +727,8 @@ impl Service {
             Self::SecretKey => secret_key(lookup),
             Self::RequestPool { kind } => Ok(Outcome::quiet(request_pool(lookup, kind))),
             Self::PermissionPool { kind } => Ok(Outcome::quiet(permission_pool(lookup, kind))),
+            Self::SideEngines => Ok(Outcome::quiet(side_engines(lookup))),
+            Self::VaultSettings => vault_settings(lookup),
         }
     }
 }
@@ -1085,4 +1093,83 @@ fn secret_key(lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
         value: Value::Str("<set>".to_owned()),
         warnings,
     })
+}
+
+fn engine(size: i64, max_overflow: i64, timeout: i64, recycle: i64) -> Value {
+    Value::Map(vec![
+        ("size".to_owned(), Value::Int(size)),
+        ("max_overflow".to_owned(), Value::Int(max_overflow)),
+        ("timeout".to_owned(), Value::Int(timeout)),
+        ("recycle".to_owned(), Value::Int(recycle)),
+        ("pre_ping".to_owned(), Value::Bool(true)),
+        ("pool".to_owned(), Value::Str("QueuePool".to_owned())),
+    ])
+}
+
+/// The auth engine has its own pool; the health engine is one connection.
+fn side_engines(lookup: &Lookup<'_>) -> Value {
+    let recycle = env_int(lookup, "DATABASE_POOL_RECYCLE", 1800);
+    Value::Map(vec![
+        (
+            "auth".to_owned(),
+            engine(
+                env_int(lookup, "DATABASE_AUTH_POOL_SIZE", 2),
+                env_int(lookup, "DATABASE_AUTH_MAX_OVERFLOW", 3),
+                env_int(lookup, "DATABASE_AUTH_POOL_TIMEOUT", 3),
+                recycle,
+            ),
+        ),
+        (
+            "health".to_owned(),
+            engine(
+                1,
+                0,
+                env_int(lookup, "DATABASE_HEALTH_POOL_TIMEOUT", 3),
+                recycle,
+            ),
+        ),
+    ])
+}
+
+/// A Vault flag: `.lower() in ("true", "1", "t", "yes")`, no strip.
+fn vault_flag(lookup: &Lookup<'_>, env: &str, default: &str) -> bool {
+    let raw = text(lookup, env).unwrap_or_else(|| default.to_owned());
+    ["true", "1", "t", "yes"].contains(&raw.to_lowercase().as_str())
+}
+
+fn vault_settings(lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
+    let string = |env: &str, default: &str| {
+        Value::Str(text(lookup, env).unwrap_or_else(|| default.to_owned()))
+    };
+    let timeout = match text(lookup, "VAULT_KV_V2_TIMEOUT_SECONDS") {
+        Some(raw) => parse_int(&raw).ok_or(ConfigError::Value)?,
+        None => 5,
+    };
+    let token = text(lookup, "VAULT_KV_V2_TOKEN").unwrap_or_default();
+    Ok(Outcome::quiet(Value::Map(vec![
+        (
+            "enabled".to_owned(),
+            Value::Bool(vault_flag(lookup, "VAULT_KV_V2_ENABLED", "false")),
+        ),
+        ("url".to_owned(), string("VAULT_KV_V2_URL", "")),
+        (
+            "token".to_owned(),
+            Value::Str(if token.is_empty() { "<empty>" } else { "<set>" }.to_owned()),
+        ),
+        ("namespace".to_owned(), string("VAULT_KV_V2_NAMESPACE", "")),
+        ("mount".to_owned(), string("VAULT_KV_V2_MOUNT", "secret")),
+        (
+            "path_prefix".to_owned(),
+            string("VAULT_KV_V2_PATH_PREFIX", ""),
+        ),
+        (
+            "verify_tls".to_owned(),
+            Value::Bool(vault_flag(lookup, "VAULT_KV_V2_VERIFY_TLS", "true")),
+        ),
+        (
+            "ca_cert_path".to_owned(),
+            string("VAULT_KV_V2_CA_CERT_PATH", ""),
+        ),
+        ("timeout_seconds".to_owned(), Value::Int(timeout)),
+    ])))
 }

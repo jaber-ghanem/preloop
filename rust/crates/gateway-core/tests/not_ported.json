@@ -2,5 +2,9 @@
   "call:preloop.api.endpoints.version:_client_version_contracts": "The console's native-app update endpoint; not served by the gateway role's routes and validated against store host allowlists.",
   "call:preloop.services.gateway_idp_auth:_tls_verify": "Loads the CA bundle file into a TLS context; the Rust gateway builds its own TLS configuration, so only the missing-file error is recorded.",
   "call:preloop.services.gateway_usage_index_queue:_worker_enabled": "Reads a pydantic setting and the test-only TESTING gate; the usage index queue is T4.6 and not a startup setting of the Rust gateway.",
-  "call:preloop.services.upstream_identity:instance_id": "Falls back to reading or creating the instance record in the database when the variable is unset; the Rust gateway gets its instance id from the control plane (T1.x)."
+  "call:preloop.services.upstream_identity:instance_id": "Falls back to reading or creating the instance record in the database when the variable is unset; the Rust gateway gets its instance id from the control plane (T1.x).",
+  "probe:anthropic_oauth_environment": "Sets and restores ANTHROPIC_* process variables around a LiteLLM call; the Rust gateway builds provider requests itself (T3.x), so there is no process environment to scope.",
+  "probe:client_identity_env": "LiteLLM process-env defaults (user agent, OR_APP_NAME=Preloop, OR_SITE_URL=https://preloop.ai); the Rust OpenRouter adapter sets its attribution headers directly (T3.x) and takes these defaults from this fixture.",
+  "probe:local_cost_map_env": "A LiteLLM switch that stops it fetching its cost map at import; Rust has no LiteLLM.",
+  "probe:pool_hold_diagnostics": "A SQLAlchemy checkout hook installed on the Python engines; the Rust DB pool is a separate decision (T4.x)."
 }

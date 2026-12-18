@@ -1,0 +1,12 @@
+{
+  "AWS_*": "Read by the provider SDK, not by gateway code; a Bedrock model with no stored key needs the ambient AWS credential chain (gf.provider.bedrock.ambient_key), which the Rust Bedrock adapter must honour (T3.x).",
+  "AZURE_*": "Read by the provider SDK, not by gateway code; the Azure adapter takes credentials from the stored key or the SDK's ambient chain (T3.x).",
+  "HOST": "Binds the Python uvicorn; the Rust listener address is a gateway-bin decision made with the server (T2.1 follow-up), not a settings reader.",
+  "INIT_DB": "Creates the schema at startup; schema ownership stays with the Python control plane.",
+  "INIT_TEST_DATA": "Seeds demo data on the API role only; the gateway role never does.",
+  "OPENAI_API_KEY": "Read by the provider SDK as an ambient fallback; the Rust OpenAI adapter uses the stored key only unless T3.x decides otherwise.",
+  "PORT": "Binds the Python uvicorn (int(PORT), default 8000); the Rust listener address is a gateway-bin decision made with the server.",
+  "PYTHONFAULTHANDLER": "Written, not read: the Python server sets it so a hung worker can dump stacks; no Rust counterpart.",
+  "SENTRY_DSN": "Enables Sentry in the Python process; Rust error reporting is an observability decision (T4.x).",
+  "SKIP_EXECUTION_RECOVERY": "Skips execution recovery, which only API-capable roles run; the gateway role never does."
+}

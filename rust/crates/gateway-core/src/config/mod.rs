@@ -12,8 +12,12 @@
 //! Python's integer and float parsers accept underscores (`1_000`); these
 //! parsers do not. No fixture records the difference.
 
+mod hsts;
+mod roles;
 mod services;
 
+pub use hsts::{HstsSettings, ONE_YEAR_SECONDS};
+pub use roles::RoleFacts;
 pub use services::{
     FlagMode, FloatRule, Lookup, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
 };

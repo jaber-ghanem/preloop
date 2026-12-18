@@ -4,7 +4,7 @@
     "A5"
   ],
   "description": "Synthetic. A trusted-upstream key with a stored secret, the matching x-preloop-upstream-secret and asserted identity headers: a gateway subject is upserted on the key (unlinked, the email is not a member) and the usage row is attributed to it with gateway_source claude_apps_gateway.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/claude-api",

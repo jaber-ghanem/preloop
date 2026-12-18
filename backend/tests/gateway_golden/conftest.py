@@ -191,20 +191,18 @@ def _golden_plugins(
     the harness runs ``startup_gateway`` and ``shutdown_gateway`` around the
     case. A gateway-role case leaves both to the app's own lifespan.
     """
-    callspec = getattr(request.node, "callspec", None)
-    case = callspec.params.get("case") if callspec is not None else None
-    spec = getattr(getattr(case, "seed", None), "plugin", None)
+    seed = getattr(_case_of(request), "seed", None)
+    spec = getattr(seed, "plugin", None)
     if spec is None:
+        if getattr(seed, "role", None) == "gateway":
+            _run_as_gateway_role(monkeypatch)
         yield
         return
     from . import plugins
 
     installation = plugins.install(spec, monkeypatch)
     if installation.gateway_role:
-        monkeypatch.setenv("PRELOOP_SERVICE_ROLE", "gateway")
-        monkeypatch.setenv("DB_MONITORING_ENABLED", "false")
-        monkeypatch.setattr("preloop.api.app.connect_nats", AsyncMock())
-        monkeypatch.setattr("preloop.api.app.close_nats", AsyncMock())
+        _run_as_gateway_role(monkeypatch)
     else:
         asyncio.run(installation.manager.startup_gateway())
     try:
@@ -213,6 +211,31 @@ def _golden_plugins(
         if not installation.gateway_role:
             asyncio.run(installation.manager.shutdown_gateway())
         plugins.uninstall()
+
+
+def _case_of(request: pytest.FixtureRequest) -> Any:
+    """The golden case a test is parametrized with, if any."""
+    callspec = getattr(request.node, "callspec", None)
+    return callspec.params.get("case") if callspec is not None else None
+
+
+def _gateway_role_case(request: pytest.FixtureRequest) -> bool:
+    """Whether the case runs on a gateway-role app (``seed.role`` or plugin)."""
+    from . import plugins
+
+    installation = plugins.active()
+    if installation is not None:
+        return installation.gateway_role
+    seed = getattr(_case_of(request), "seed", None)
+    return getattr(seed, "role", None) == "gateway"
+
+
+def _run_as_gateway_role(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Build the app as a dedicated gateway pod, with no NATS or DB monitor."""
+    monkeypatch.setenv("PRELOOP_SERVICE_ROLE", "gateway")
+    monkeypatch.setenv("DB_MONITORING_ENABLED", "false")
+    monkeypatch.setattr("preloop.api.app.connect_nats", AsyncMock())
+    monkeypatch.setattr("preloop.api.app.close_nats", AsyncMock())
 
 
 @pytest.fixture(scope="session")
@@ -265,10 +288,12 @@ def golden_client(
     app: fastapi.FastAPI,
     asgi_spec_version: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
 ) -> Iterator[TestClient]:
     """A client that reports which ASGI spec version the gateway served under.
 
-    On a gateway-role case the lifespan runs with ``TESTING`` off, so it
+    On a gateway-role case (a ``role: gateway`` plugin, or ``seed.role``)
+    the lifespan runs with ``TESTING`` off, so it
     starts and stops the plugins as a deployed gateway does, and ``TESTING``
     is back on before any request: the indexing queues and the live price
     lookup read it per call and must not start real workers. The client
@@ -277,11 +302,8 @@ def golden_client(
     startup failure is kept on ``golden_startup_error`` rather than raised:
     it is what such a case records.
     """
-    from . import plugins
-
-    installation = plugins.active()
     client = TestClient(_SpecVersionProbe(app, asgi_spec_version))
-    if installation is None or not installation.gateway_role:
+    if not _gateway_role_case(request):
         with client:
             yield client
         return

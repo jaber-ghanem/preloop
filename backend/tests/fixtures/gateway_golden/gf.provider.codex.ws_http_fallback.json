@@ -4,7 +4,7 @@
     "P9"
   ],
   "description": "Synthetic. The backend refuses the upgrade with 426. That request goes over HTTP instead, and the session is marked HTTP-only, so the next request of the same session makes no upgrade attempt at all. Both usage rows record transport http.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

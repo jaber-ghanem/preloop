@@ -4,7 +4,7 @@
     "F4"
   ],
   "description": "Synthetic. The account turns the WebSocket off, the openai-codex model's own meta_data.codex_upstream_websocket turns it on: the model wins, the call goes over the WebSocket and the usage row records ws_override_source model.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

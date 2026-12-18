@@ -1,0 +1,90 @@
+{
+  "id": "gf.deploy.version",
+  "matrix_rows": [
+    "R13"
+  ],
+  "description": "Synthetic. The version check-in on a gateway-role app, with a runtime key as the optional bearer and the client's version headers. The answer names the server version, the client version bounds, the newest stable CLI release (a beta is skipped without ?pre=true), a download link on PRELOOP_URL and the native-app contracts from the deploy environment. One check-in row names the client version and whether the bearer attributed it to the account.",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "observe": [
+      "client_version_log"
+    ],
+    "role": "gateway",
+    "probe": {
+      "cli_releases": [
+        [
+          "1.3.0-beta.1",
+          false
+        ],
+        [
+          "1.2.0",
+          true
+        ]
+      ],
+      "env": {
+        "PRELOOP_URL": "https://preloop.example.com",
+        "IOS_LATEST_VERSION": "2.3.0",
+        "IOS_MIN_VERSION": "2.0.0",
+        "IOS_APP_STORE_URL": "https://apps.apple.com/app/example/id1000000000"
+      }
+    }
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/api/v1/version",
+    "headers": {
+      "authorization": "<bearer:api_key>",
+      "x-client-organization": "golden-org",
+      "x-client-project": "golden-project",
+      "x-client-version": "1.1.0"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "server_version": "<server-version>",
+      "min_client_version": "1.0.0",
+      "max_client_version": "",
+      "latest_version": "1.2.0",
+      "min_version": "1.0.0",
+      "download_url": "https://preloop.example.com/install/cli",
+      "release_notes": "",
+      "update_available": false,
+      "clients": {
+        "ios": {
+          "min_version": "2.0.0",
+          "latest_version": "2.3.0",
+          "store_url": "https://apps.apple.com/app/example/id1000000000"
+        }
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": [],
+    "client_version_log": [
+      {
+        "client_version": "1.1.0",
+        "organization_identifier": "golden-org",
+        "project_identifier": "golden-project",
+        "ip_address": "testclient",
+        "attributed_to_account": true
+      }
+    ]
+  }
+}

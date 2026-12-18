@@ -1,0 +1,101 @@
+{
+  "id": "gf.deploy.health.plugins",
+  "matrix_rows": [
+    "R12"
+  ],
+  "description": "Synthetic. Fleet plugin status for the operator: the preludes show no credential and a wrong one both refused 401; the operator bearer reads the fresh process records from the fleet status bucket. With no operator credential configured at all the route answers 503 (unit tests pin it).",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "role": "gateway",
+    "probe": {
+      "plugin_status": {
+        "token": "golden-operator-token",
+        "workers": [
+          {
+            "worker_id": "gateway-golden-1",
+            "role": "gateway",
+            "proprietary_enabled": false,
+            "plugins": {
+              "golden-plugin": true
+            },
+            "skipped_tasks": {},
+            "last_runs": {},
+            "subjects": [],
+            "jobs": {}
+          }
+        ]
+      }
+    }
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/api/v1/health/plugins",
+    "headers": {
+      "authorization": "Bearer golden-operator-token"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "timestamp": "<ts>",
+      "workers": [
+        {
+          "worker_id": "gateway-golden-1",
+          "role": "gateway",
+          "proprietary_enabled": false,
+          "plugins": {
+            "golden-plugin": true
+          },
+          "skipped_tasks": {},
+          "last_runs": {},
+          "subjects": [],
+          "jobs": {},
+          "updated_at": "<ts>"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  },
+  "prelude_requests": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/health/plugins",
+        "headers": {},
+        "body": null,
+        "stream": false
+      },
+      "status": 401
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/health/plugins",
+        "headers": {
+          "authorization": "Bearer not-the-operator-token"
+        },
+        "body": null,
+        "stream": false
+      },
+      "status": 401
+    }
+  ]
+}

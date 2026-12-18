@@ -55,6 +55,13 @@ DURATION_KEYS = frozenset(
     }
 )
 
+#: Keys whose value is a connection-pool counter in the readiness probe's
+#: ``db_pool`` report. The pools are process singletons: their size is
+#: whatever configuration the first caller in the process built them with
+#: and their use is whatever is in flight, neither of which the request
+#: decides. Pool sizing is a configuration contract (``gf.deploy.db_pool``).
+POOL_COUNTER_KEYS = frozenset({"checked_out", "ceiling", "overflow_in_use"})
+
 #: ``Retry-After`` above this many seconds is a countdown to a budget period
 #: boundary (computed from the wall clock), not a provider or back-off hint;
 #: those are capped at a few seconds (matrix P13) and stay exact.
@@ -92,6 +99,11 @@ _ISO_RE = re.compile(
 #: ``<key>:gw:<subject>:<UTC date>`` (matrix A5). Only the date varies by
 #: run; the shape, including that the bucket is a calendar day, is contract.
 _SUBJECT_DAY_RE = re.compile(r"(:gw:[^:\s\"]+:)\d{4}-\d{2}-\d{2}\b")
+#: An AWS SigV4 ``Authorization`` header (Bedrock with IAM keys). The
+#: credential scope's region and service are contract; its date and the
+#: signature over the request and the clock are not.
+_SIGV4_DATE_RE = re.compile(r"(Credential=[^/\s]+/)\d{8}(/)")
+_SIGV4_SIGNATURE_RE = re.compile(r"\bSignature=[0-9a-f]{64}\b")
 #: Provider- and gateway-minted request ids. Each prefix is anchored so a
 #: model identifier such as ``gpt-4o`` is never mistaken for one.
 _GENERATED_ID_RE = re.compile(
@@ -161,6 +173,8 @@ class Normalizer:
             return "<ms>"
         if lowered in TIMESTAMP_KEYS and value is not None:
             return "<ts>"
+        if lowered in POOL_COUNTER_KEYS and isinstance(value, int):
+            return "<pool-count>"
         if (
             lowered == "retry-after"
             and isinstance(value, str)
@@ -191,6 +205,8 @@ class Normalizer:
                 text = text.replace(literal, placeholder)
         text = _FERNET_RE.sub(lambda m: self.placeholder("fernet", m.group(0)), text)
         text = _SUBJECT_DAY_RE.sub(r"\1<utc-date>", text)
+        text = _SIGV4_DATE_RE.sub(r"\1<utc-date>\2", text)
+        text = _SIGV4_SIGNATURE_RE.sub("Signature=<sigv4>", text)
         text = _ISO_RE.sub("<ts>", text)
         text = _UUID_RE.sub(lambda m: self.placeholder("uuid", m.group(0)), text)
         text = _GENERATED_ID_RE.sub(lambda m: self.placeholder("id", m.group(0)), text)

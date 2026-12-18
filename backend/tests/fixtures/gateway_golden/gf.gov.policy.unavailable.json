@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. Loading the account's rules times out. The gateway fails closed with a 503 `content_policy_unavailable` and does not dispatch. The usage row's `error_class` is `network`, because the message ('temporarily unavailable') matches the transport markers; only the stream wrapper records the policy class.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

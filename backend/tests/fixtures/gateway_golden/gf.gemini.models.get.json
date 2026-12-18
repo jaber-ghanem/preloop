@@ -4,7 +4,7 @@
     "R9"
   ],
   "description": "Synthetic. Looking up one alias returns the same descriptor the listing carries.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

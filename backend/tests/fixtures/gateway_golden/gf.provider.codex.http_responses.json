@@ -5,7 +5,7 @@
     "B6"
   ],
   "description": "Synthetic. A non-streaming /responses request on a ChatGPT subscription model goes to the Codex backend as stream:true, store:false, with only the parameters the backend accepts (max_output_tokens and temperature are dropped), model set to the upstream identifier, the subscription's bearer and chatgpt-account-id, OpenAI-Beta responses=experimental and originator preloop. prompt_cache_key becomes the session-id header when the client sends none. The SSE answer is aggregated into one Responses object; the usage row records transport http and the global override source.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

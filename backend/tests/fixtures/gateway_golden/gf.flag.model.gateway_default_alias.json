@@ -1,0 +1,77 @@
+{
+  "id": "gf.flag.model.gateway_default_alias",
+  "matrix_rows": [
+    "F1",
+    "M1"
+  ],
+  "description": "Synthetic. Two gateway models, one with no meta_data.gateway.model_alias: the inventory lists it under the derived provider/model_identifier ('openai/gpt-4o-mini') beside the explicit alias of the other. gf.models.runtime.gateway_alias records that a chat resolves the derived name.",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": true,
+    "models": [
+      {
+        "alias": "golden/explicit",
+        "model_identifier": "gpt-4o"
+      }
+    ]
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/openai/v1/models",
+    "headers": {
+      "authorization": "<bearer:api_key>"
+    },
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "openai/gpt-4o-mini",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        },
+        {
+          "id": "golden/explicit",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ],
+      "models": [
+        {
+          "id": "openai/gpt-4o-mini",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        },
+        {
+          "id": "golden/explicit",
+          "object": "model",
+          "created": "<ts>",
+          "owned_by": "preloop"
+        }
+      ]
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

@@ -559,6 +559,14 @@ def seed_case(
         credentials[marker] = "<credential:execution_marker>"
         secrets.append(marker)
 
+    if seed.probe is not None:
+        _seed_probe(seed.probe, monkeypatch)
+        from preloop.config import SERVER_VERSION
+
+        # The package's own version: it changes with every release, and the
+        # contract is that the route reports it, not which one it is.
+        literals[SERVER_VERSION] = "<server-version>"
+
     observe: dict[str, Any] = {}
     # Rules make content policy write audit rows and notices from worker
     # threads. Capture them whether or not the case projects them, so nothing
@@ -589,6 +597,7 @@ def seed_case(
             "search_chunks",
             "session_summary",
             "runner_timings",
+            "client_version_log",
         }:
             observe[name] = True
         elif name == "operator_notes":
@@ -703,6 +712,11 @@ def _seed_governance(
             db,
             db_obj=account,
             obj_in={"meta_data": {**(account.meta_data or {}), **seed.account_meta}},
+        )
+
+    for block in seed.governance:
+        _seed_scoped_governance(
+            db, user, block, agents=agents, api_key=api_key, flow=flow
         )
 
     for policy in seed.budget_policies:
@@ -1562,7 +1576,8 @@ def _seed_key(
             hash_upstream_secret,
         )
 
-        scopes = [*(scopes or []), TRUSTED_UPSTREAM_SCOPE]
+        if trusted.get("scope", True):
+            scopes = [*(scopes or []), TRUSTED_UPSTREAM_SCOPE]
         if trusted.get("secret"):
             context["trusted_upstream_secret_hash"] = hash_upstream_secret(
                 UPSTREAM_SECRET
@@ -1619,6 +1634,132 @@ def _seed_key(
             {"allowed_models": list(spec["flow_allowed_models"])},
         )
     return api_key, token
+
+
+def _seed_scoped_governance(
+    db: Session,
+    user: Any,
+    block: dict[str, Any],
+    *,
+    agents: dict[str, Any],
+    api_key: Any,
+    flow: Any,
+) -> None:
+    """Store one ``seed.governance`` block at the scope it names."""
+    from preloop.services.subject_governance import (
+        SUBJECT_TYPE_API_KEYS,
+        SUBJECT_TYPE_FLOWS,
+        SUBJECT_TYPE_MANAGED_AGENTS,
+    )
+
+    scope = block["scope"]
+    if scope == "key":
+        subject_type, subject_id = SUBJECT_TYPE_API_KEYS, str(api_key.id)
+    elif scope == "flow":
+        assert flow is not None, "flow governance needs seed.flow_execution"
+        subject_type, subject_id = SUBJECT_TYPE_FLOWS, str(flow.id)
+    elif scope.startswith("agent:"):
+        agent = agents[scope.split(":", 1)[1]]
+        subject_type, subject_id = SUBJECT_TYPE_MANAGED_AGENTS, str(agent.id)
+    else:
+        raise ValueError(f"unknown governance scope {scope!r}")
+    _set_governance(db, user, subject_type, subject_id, dict(block["config"]))
+
+
+#: Environment the ``/version`` route reads at request time: the public URL
+#: its download link is built on, and the native-app update contracts.
+_PROBE_ENV = (
+    "PRELOOP_URL",
+    "IOS_LATEST_VERSION",
+    "IOS_MIN_VERSION",
+    "IOS_APP_STORE_URL",
+    "ANDROID_LATEST_VERSION",
+    "ANDROID_MIN_VERSION",
+    "ANDROID_PLAY_STORE_URL",
+)
+
+
+def _seed_probe(spec: dict[str, Any], monkeypatch: Any) -> None:
+    """Fake the stores only the probe routes read (matrix R12, R13).
+
+    ``plugin_status`` replaces the JetStream connection the fleet status
+    reader opens with an in-memory bucket holding the given process records,
+    each stamped fresh so none is dropped as stale. ``cli_releases``
+    replaces the GitHub releases lookup ``/version`` selects the latest CLI
+    from, and forgets any cached catalog. ``env`` sets the deploy-time
+    variables ``/version`` reads (``_PROBE_ENV``) and clears the rest.
+    ``warm_engines`` creates the request and auth engines first, so the
+    readiness probe's pool report does not depend on earlier cases.
+    """
+    from contextlib import asynccontextmanager
+
+    from preloop.config import settings
+
+    status = spec.get("plugin_status")
+    if status is not None:
+        from pydantic import SecretStr
+
+        from preloop.sync import plugin_status
+
+        monkeypatch.setattr(
+            settings, "plugin_status_operator_token", SecretStr(status["token"])
+        )
+        records = {
+            f"process.{worker['worker_id']}": json.dumps(
+                {**worker, "updated_at": time.time()}
+            ).encode()
+            for worker in status.get("workers", [])
+        }
+
+        class _Entry:
+            def __init__(self, value: bytes) -> None:
+                self.value = value
+
+        class _Bucket:
+            async def keys(self) -> list[str]:
+                return sorted(records)
+
+            async def get(self, key: str) -> _Entry:
+                return _Entry(records[key])
+
+        class _JetStream:
+            async def key_value(self, bucket: str) -> _Bucket:
+                assert bucket == plugin_status.PROCESS_BUCKET, bucket
+                return _Bucket()
+
+        @asynccontextmanager
+        async def _connection() -> Any:
+            yield _JetStream()
+
+        monkeypatch.setattr(plugin_status, "_connection", _connection)
+    if spec.get("warm_engines"):
+        # The pool report lists only engines this process has created, and
+        # which earlier case created which is an accident of test order. A
+        # gateway pod that has served a request has the request engine and
+        # the credential (auth) engine, so the case starts from that state.
+        from preloop.models.db.session import get_auth_session_factory, get_engine
+
+        get_engine()
+        get_auth_session_factory()
+    if "env" in spec:
+        # Deploy-time variables the version route reads per call; a developer
+        # shell may carry any of them, so the case sees only its own.
+        for name in _PROBE_ENV:
+            monkeypatch.delenv(name, raising=False)
+        for name, value in spec["env"].items():
+            assert name in _PROBE_ENV, f"unknown probe env {name!r}"
+            monkeypatch.setenv(name, value)
+    releases = spec.get("cli_releases")
+    if releases is not None:
+        from preloop.services import cli_releases
+
+        catalog = tuple((str(v), bool(default)) for v, default in releases)
+
+        async def _published_releases() -> tuple[tuple[str, bool], ...]:
+            return catalog
+
+        monkeypatch.setattr(cli_releases, "_published_releases", _published_releases)
+        monkeypatch.setattr(cli_releases, "_expires_at", 0.0)
 
 
 def _set_governance(

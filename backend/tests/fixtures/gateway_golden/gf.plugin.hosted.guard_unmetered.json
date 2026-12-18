@@ -4,7 +4,7 @@
     "E7"
   ],
   "description": "Synthetic. A passing guard on the Claude subscription passthrough, which the upstream overloads once (529). The guard is asked once, before the passthrough's retry loop; the retry succeeds.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "anthropic/claude-fable-5",

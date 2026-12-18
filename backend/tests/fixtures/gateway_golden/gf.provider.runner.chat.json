@@ -4,7 +4,7 @@
     "P12"
   ],
   "description": "Synthetic. A streaming chat completion on a runner-bound model: the gateway sends a start frame on the account's runner subject carrying the OpenAI chat body (stream_options.include_usage forced on), the local endpoint and the idle, silent and total deadlines, then pulls the rest with a batched next frame; the relay answers each with a batch of SSE lines. The client gets the chunks and [DONE], and the gateway publishes a cancel on close. No HTTP request is made, the usage row costs nothing (a local model has no price), and its runner_timings names each hop measured.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/local",

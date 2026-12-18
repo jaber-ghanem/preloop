@@ -28,7 +28,10 @@ that log.
     ``hosted_spend``: ``{"prepare": mode, "prepare_native": mode,
     "guard_unmetered": mode, "selectable": bool}`` with mode ``pass``,
     ``refuse_tariff`` (the terminal 503 core builds with
-    ``hosted_tariff_unconfigured_error``) or ``refuse_credit`` (a 402).
+    ``hosted_tariff_unconfigured_error``), ``tariff_from_meta`` (refuse as
+    ``refuse_tariff`` unless the model's ``meta_data.hosted_metering``
+    names every price, read as the billing plugin reads it) or
+    ``refuse_credit`` (a 402).
     ``entitlement_enforcement``: ``enforce``, ``waive`` or ``raise``.
     ``session_title_scheduler``: ``record``.
     ``analysis_model_authorizer``: ``allow`` or ``deny`` (a 402).
@@ -253,6 +256,17 @@ def _refusal(mode: str, model: Any) -> Exception | None:
         return None
     if mode == "refuse_tariff":
         return hosted_tariff_unconfigured_error(model)
+    if mode == "tariff_from_meta":
+        # The tariff check the billing plugin makes, through the reader core
+        # ships for reservation recovery: the model's ``hosted_metering``
+        # must name every price, or the call is refused as unconfigured.
+        from preloop.services.hosted_reservation_recovery import tariff_for
+
+        try:
+            tariff_for(model)
+        except ValueError:
+            return hosted_tariff_unconfigured_error(model)
+        return None
     if mode == "refuse_credit":
         return ModelGatewayAPIError(
             provider="openai",

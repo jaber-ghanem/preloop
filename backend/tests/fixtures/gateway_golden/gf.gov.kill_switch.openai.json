@@ -5,7 +5,7 @@
     "S1"
   ],
   "description": "Synthetic. An account halted for the gateway scope: 403 `preloop_account_halted` with the reason appended and the `kill_switch` error-class header, before any dispatch. The refusal is a post-auth denial, so it writes a 403 usage row.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

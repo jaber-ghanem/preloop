@@ -123,6 +123,73 @@
             "additionalProperties": false
           }
         },
+        "governance": {
+          "type": "array",
+          "description": "Subject-governance blocks stored at the scope each names (matrix F6), after account_meta.",
+          "items": {
+            "type": "object",
+            "required": ["scope", "config"],
+            "properties": {
+              "scope": { "type": "string", "pattern": "^(key|flow|agent:.+)$" },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "allowed_models": { "type": "array", "items": { "type": "string" } },
+                  "context_optimization": { "type": "object" },
+                  "tool_enabled_overrides": {
+                    "type": "object",
+                    "additionalProperties": { "type": "boolean" }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "role": {
+          "enum": ["gateway"],
+          "description": "Run the case on a gateway-role app (PRELOOP_SERVICE_ROLE=gateway, lifespan started) with no plugin."
+        },
+        "probe": {
+          "type": "object",
+          "description": "State only the probe routes read (matrix R12, R13).",
+          "properties": {
+            "plugin_status": {
+              "type": "object",
+              "required": ["token"],
+              "description": "The operator credential and the process records in the fleet status bucket, each written with a fresh updated_at.",
+              "properties": {
+                "token": { "type": "string" },
+                "workers": {
+                  "type": "array",
+                  "items": { "type": "object", "required": ["worker_id"] }
+                }
+              },
+              "additionalProperties": false
+            },
+            "warm_engines": {
+              "type": "boolean",
+              "description": "Create the request and auth database engines first, as a pod that has served a request has them."
+            },
+            "env": {
+              "type": "object",
+              "description": "Deploy-time variables /version reads (PRELOOP_URL and the native-app contracts); the others are cleared.",
+              "additionalProperties": { "type": "string" }
+            },
+            "cli_releases": {
+              "type": "array",
+              "description": "Published CLI releases, newest first: [version, default_channel].",
+              "items": {
+                "type": "array",
+                "prefixItems": [{ "type": "string" }, { "type": "boolean" }],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "halt": {
           "type": "object",
           "required": ["scopes"],
@@ -191,7 +258,8 @@
               "plugin_calls",
               "session_titles",
               "operator_notes",
-              "runner_timings"
+              "runner_timings",
+              "client_version_log"
             ]
           }
         },
@@ -208,9 +276,9 @@
                 "hosted_spend": {
                   "type": "object",
                   "properties": {
-                    "prepare": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
-                    "prepare_native": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
-                    "guard_unmetered": { "enum": ["pass", "refuse_tariff", "refuse_credit"] },
+                    "prepare": { "enum": ["pass", "refuse_tariff", "tariff_from_meta", "refuse_credit"] },
+                    "prepare_native": { "enum": ["pass", "refuse_tariff", "tariff_from_meta", "refuse_credit"] },
+                    "guard_unmetered": { "enum": ["pass", "refuse_tariff", "tariff_from_meta", "refuse_credit"] },
                     "selectable": { "type": "boolean" }
                   },
                   "additionalProperties": false
@@ -412,6 +480,21 @@
           "type": "array",
           "items": { "type": "array", "items": { "type": "string" } },
           "description": "The runner_timings keys on each usage row (values are per-run durations). Present only when seed.observe asks for it."
+        },
+        "client_version_log": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client_version": { "type": "string" },
+              "organization_identifier": { "type": ["string", "null"] },
+              "project_identifier": { "type": ["string", "null"] },
+              "ip_address": { "type": "string" },
+              "attributed_to_account": { "type": ["boolean", "null"] }
+            },
+            "additionalProperties": false
+          },
+          "description": "The /version check-in rows. Present only when seed.observe asks for it."
         },
         "session_titles": {
           "type": "array",

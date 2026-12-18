@@ -5,7 +5,7 @@
     "F9"
   ],
   "description": "Synthetic. CODEX_UPSTREAM_WEBSOCKET on, but the account's meta_data.codex_upstream_websocket is false: the account wins, the call goes over HTTP and the usage row records ws_override_source account.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

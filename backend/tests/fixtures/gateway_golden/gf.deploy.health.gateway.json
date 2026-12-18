@@ -1,0 +1,85 @@
+{
+  "id": "gf.deploy.health.gateway",
+  "matrix_rows": [
+    "R12",
+    "C1"
+  ],
+  "description": "Synthetic. The readiness probe on a gateway-role app: no credential, the database reached through the dedicated health engine, the request and auth pools' use and ceilings (the configured pool size plus overflow) and whether either is saturated, the usage-writer queue and the price map reported beside it, and mcp_server not_applicable because a gateway pod runs no MCP server.",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
+  "asgi_spec_version": "2.0",
+  "seed": {
+    "alias": "golden/openai-chat",
+    "provider_name": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "gateway_meta": {},
+    "principal": null,
+    "point_at_upstream": false,
+    "role": "gateway",
+    "probe": {
+      "warm_engines": true
+    }
+  },
+  "client_request": {
+    "method": "GET",
+    "path": "/api/v1/health",
+    "headers": {},
+    "body": null,
+    "stream": false
+  },
+  "upstream_exchange": {
+    "requests": []
+  },
+  "gateway_response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "healthy",
+      "timestamp": "<ts>",
+      "database": "connected",
+      "mcp_server": "not_applicable",
+      "upstream_connections": 0,
+      "db_pool": {
+        "saturated": false,
+        "engines": [
+          {
+            "engine": "sync",
+            "checked_out": "<pool-count>",
+            "ceiling": "<pool-count>",
+            "overflow_in_use": "<pool-count>"
+          },
+          {
+            "engine": "auth",
+            "checked_out": "<pool-count>",
+            "ceiling": "<pool-count>",
+            "overflow_in_use": "<pool-count>"
+          }
+        ]
+      },
+      "api_usage_queue": {
+        "queued": 0,
+        "capacity": 1000,
+        "written": 0,
+        "dropped": 0,
+        "failed": 0
+      },
+      "model_price_map": {
+        "source": "litellm",
+        "last_attempt_at": null,
+        "last_success_at": null,
+        "last_outcome": null,
+        "last_failure_reason": null,
+        "entry_count": null,
+        "registered_count": null,
+        "sha256": null,
+        "snapshot_fetched_at": "<ts>",
+        "refresh_interval_seconds": 21600
+      }
+    }
+  },
+  "db_effects": {
+    "api_usage": [],
+    "runtime_session": []
+  }
+}

@@ -5,7 +5,7 @@
     "B6"
   ],
   "description": "Synthetic. The client's Codex routing headers (session-id, thread-id, x-client-request-id, x-codex-turn-state, x-codex-window-id, x-openai-subagent) are relayed to the backend verbatim; a header outside that allowlist (x-codex-unknown) is not.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

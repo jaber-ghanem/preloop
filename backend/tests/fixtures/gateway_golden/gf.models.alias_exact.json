@@ -4,7 +4,7 @@
     "M4"
   ],
   "description": "Synthetic. 'openai-chat' is both an exact alias of one model and the suffix of another ('golden/openai-chat'); the exact match wins outright, the suffix candidate is never considered and no collision warning is raised. The forwarded body names the exact row's gpt-4o.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

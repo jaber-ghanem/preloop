@@ -4,7 +4,7 @@
     "G6"
   ],
   "description": "Synthetic. A managed agent's key with one pending note: the chat request reaches the upstream with the note appended as a trailing user message, an <operator-notes> block naming the note and its author. The note is claimed in the request's transaction (delivered on channel gateway at turn 1, bound to the session), with an agent.note_delivered audit row, an agent_control_message timeline entry, an operator_note search chunk and a runtime_session_updated realtime event. The client's answer is the upstream's, unchanged.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

@@ -122,6 +122,33 @@ ACCOUNTING_META_KEYS = (
 )
 
 
+def project_client_version_log(db: Session, account_id: Any) -> list[dict[str, Any]]:
+    """Project the ``/version`` check-in rows (matrix R13).
+
+    Every check-in writes one row, attributed or not, so the projection reads
+    every row the test transaction holds and reports whether each names the
+    case's account rather than the id itself.
+    """
+    from preloop.models.crud.base import CRUDBase
+    from preloop.models.models.client_version_log import ClientVersionLog
+
+    rows = CRUDBase(ClientVersionLog).get_multi(db, limit=_ROW_LIMIT)
+    return [
+        {
+            "client_version": row.client_version,
+            "organization_identifier": row.organization_identifier,
+            "project_identifier": row.project_identifier,
+            "ip_address": row.ip_address,
+            "attributed_to_account": (
+                None
+                if row.account_id is None
+                else str(row.account_id) == str(account_id)
+            ),
+        }
+        for row in sorted(rows, key=lambda r: r.id)
+    ]
+
+
 def project_budget_spend(row: Any) -> dict[str, Any]:
     """Project one spend bucket the usage write rolled the request into."""
     return {
@@ -664,6 +691,8 @@ def collect(
             sorted(((r.meta_data or {}).get("runner_timings") or {}).keys())
             for r in usage_rows
         ]
+    if observe.get("client_version_log"):
+        effects["client_version_log"] = project_client_version_log(db, account_id)
     if "plugin_calls" in observe:
         effects["plugin_calls"] = list(observe["plugin_calls"])
     if "index_documents" in observe:

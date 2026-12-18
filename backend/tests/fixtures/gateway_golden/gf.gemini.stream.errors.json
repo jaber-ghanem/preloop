@@ -5,7 +5,7 @@
     "B11"
   ],
   "description": "Synthetic. A role other than user/model is rejected before the stream opens: a plain Gemini-shaped 400 INVALID_ARGUMENT, with no upstream call and no usage row.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "gemini-golden",

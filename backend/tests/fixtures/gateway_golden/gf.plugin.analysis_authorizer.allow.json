@@ -4,7 +4,7 @@
     "E9"
   ],
   "description": "Synthetic. Session optimization on the account's model, with an authorizer that allows it: it is asked once with the feature `session_optimization`, and the analysis call goes upstream.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/openai-chat",

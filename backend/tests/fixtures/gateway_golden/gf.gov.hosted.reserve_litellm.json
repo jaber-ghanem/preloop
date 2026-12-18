@@ -4,7 +4,7 @@
     "G8"
   ],
   "description": "Synthetic. An Anthropic-route request to a Claude model on an API key, which goes through LiteLLM. The meter refuses the call with the tariff error core builds for it (`hosted_tariff_unconfigured_error`, OpenAI-shaped by default), and the client gets it in the Anthropic envelope: a terminal 503 that is not retried, and nothing is dispatched. Core asks the meter about every call; it does not decide itself which models are hosted.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/claude-api",

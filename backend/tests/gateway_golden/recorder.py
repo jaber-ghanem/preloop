@@ -117,8 +117,9 @@ class SeedSpec:
             ``restricted_runtime``, ``expired``, ``deactivated``,
             ``cross_account``, ``allowed_models`` (api-key governance scope),
             ``trusted_upstream`` (``{"secret": bool, "per_subject_budget":
-            {...}}``: scope ``model_gateway:trusted_upstream``, optionally a
-            stored upstream secret substituted for ``<secret:upstream>``).
+            {...}, "scope": bool}``: scope ``model_gateway:trusted_upstream``
+            unless ``scope`` is false, optionally a stored upstream secret
+            substituted for ``<secret:upstream>``).
         bearer: Which credential the bearer placeholders carry:
             ``runtime_key`` (default), ``oauth_mcp``, ``paired_chat``,
             ``seat`` (a Claude subscription token, see ``claude_org``) or
@@ -239,12 +240,33 @@ class SeedSpec:
             ``session_summary`` (each session's summary outcome),
             ``otlp_spans`` (OTLP spans, exported to memory),
             ``plugin_calls`` (every call into the stub plugin, see
-            ``plugin``) and ``session_titles`` (each session's title and
-            title admission count).
+            ``plugin``), ``session_titles`` (each session's title and
+            title admission count) and ``client_version_log`` (the
+            ``/version`` check-in rows).
         plugin: A stub extension plugin, described in
             ``gateway_golden.plugins``: its services, account hooks,
             dependency override, middleware and lifecycle. ``role:
             gateway`` runs the case on a gateway-role app.
+        governance: Subject-governance blocks at any scope, each
+            ``{"scope": "key" | "agent:NAME" | "flow", "config": {...}}``
+            with the per-subject keys (``allowed_models``,
+            ``context_optimization``, ``tool_enabled_overrides``), stored
+            through ``subject_governance.set_subject_governance`` after
+            ``account_meta`` (matrix F6).
+        role: ``gateway`` runs the case on a gateway-role app
+            (``PRELOOP_SERVICE_ROLE=gateway``, lifespan started) with no
+            plugin; a ``plugin`` with ``role: gateway`` does the same.
+        probe: State only the probe routes read (matrix R12, R13):
+            ``plugin_status`` (``{"token": str, "workers": [...]}``, the
+            operator credential and the process records in the fleet status
+            bucket, each written with a fresh ``updated_at``) and
+            ``cli_releases`` (``[[version, default_channel], ...]``, the
+            published CLI releases ``/version`` selects from) and ``env``
+            (the deploy-time variables ``/version`` reads: ``PRELOOP_URL``
+            and the native-app update contracts). ``warm_engines`` creates
+            the request and auth database engines first, as a pod that has
+            served a request has them, so the pool report is stable. The
+            server's own version is written ``<server-version>``.
     """
 
     alias: str = "golden/openai-chat"
@@ -300,6 +322,9 @@ class SeedSpec:
     settings: dict[str, Any] = field(default_factory=dict)
     observe: list[str] = field(default_factory=list)
     plugin: dict[str, Any] | None = None
+    governance: list[dict[str, Any]] = field(default_factory=list)
+    role: str | None = None
+    probe: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
         """Return the fixture-file representation of this seed.
@@ -372,6 +397,9 @@ _OPTIONAL_SEED_FIELDS = (
     "settings",
     "observe",
     "plugin",
+    "governance",
+    "role",
+    "probe",
 )
 
 

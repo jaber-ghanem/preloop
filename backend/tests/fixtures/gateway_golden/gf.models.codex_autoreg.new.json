@@ -4,7 +4,7 @@
     "M8"
   ],
   "description": "Synthetic. A managed Codex agent asks for a Codex-family model the account has not registered. The gateway creates an openai-codex sibling on the same subscription (alias openai/<id>) with an autoregister binding, makes no verification call, and serves the request through the Codex backend.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "openai/gpt-golden",

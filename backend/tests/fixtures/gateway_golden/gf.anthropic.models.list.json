@@ -4,7 +4,7 @@
     "R7"
   ],
   "description": "Synthetic. GET /anthropic/v1/models with a bearer: every alias this key may use, in Anthropic's shape (type, id, display_name, ISO created_at) with first_id/last_id and has_more false. No usage row.",
-  "recorded_at_revision": "c2f572c7379943c08edc54574034bc15c1dcef93",
+  "recorded_at_revision": "08dc13c563bb6db5a9f361609dfb386217fb25fb",
   "asgi_spec_version": "2.0",
   "seed": {
     "alias": "golden/claude-api",

@@ -53,14 +53,6 @@ follow_up = "T2.2"
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
 
-[pending."gf.deploy.health.gateway"]
-reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
-follow_up = "T2.2"
-
-[pending."gf.deploy.health.plugins"]
-reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
-follow_up = "T2.2"
-
 [pending."gf.deploy.helm_manifest"]
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
@@ -86,10 +78,6 @@ reason = "Config, deployment and health contracts: asserted by T2.2's config dif
 follow_up = "T2.2"
 
 [pending."gf.deploy.otlp"]
-reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
-follow_up = "T2.2"
-
-[pending."gf.deploy.ping"]
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
 follow_up = "T2.2"
 
@@ -123,70 +111,6 @@ follow_up = "T2.2"
 
 [pending."gf.deploy.upstream_retry"]
 reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
-follow_up = "T2.2"
-
-[pending."gf.deploy.version"]
-reason = "Config, deployment and health contracts: asserted by T2.2's config diff against the Python settings inventory, not by the wire corpus."
-follow_up = "T2.2"
-
-[pending."gf.flag.governance.allowlist"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.governance.context_opt"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.governance.scope_chain"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.key.per_subject_budget"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.key.runtime_context"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.key.trusted_scope"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.bedrock_region"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.gateway_default_alias"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.gateway_url"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.hosted"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.hosted_metering_missing"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.managed_by"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.model.responses_api.native"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.policy.model_io_rules"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
-follow_up = "T2.2"
-
-[pending."gf.flag.policy.sensitive_data"]
-reason = "Feature-flag and metadata-override matrix not yet recorded."
 follow_up = "T2.2"
 
 [pending."gf.stream.shutdown_drain"]

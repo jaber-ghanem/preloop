@@ -137,7 +137,9 @@ version = "0.0.0"
 name = "gateway-relay"
 version = "0.0.0"
 dependencies = [
+ "bytes",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]

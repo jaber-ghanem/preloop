@@ -143,9 +143,13 @@ def test_supply_chain_policy_covers_every_check() -> None:
 def test_path_filter_selects_the_lane() -> None:
     """Without the filter the job never runs and nothing says so."""
     legacy = json.loads(CI_POLICY.read_text(encoding="utf-8"))["legacy"]
-    # The Rust config diff reads the Python config corpus, so a re-recorded
-    # fixture must run the Rust lane too.
-    assert legacy["rust"] == ["rust/**", "backend/tests/fixtures/gateway_config/**"]
+    # The Rust config diff and SSE tests read the Python corpora, so a
+    # re-recorded fixture must run the Rust lane too.
+    assert legacy["rust"] == [
+        "rust/**",
+        "backend/tests/fixtures/gateway_config/**",
+        "backend/tests/fixtures/gateway_golden/**",
+    ]
     condition = _job()["if"]
     assert "needs.changes.outputs.rust == 'true'" in condition
     # A job below a skipped need inherits an implicit success() that is false;

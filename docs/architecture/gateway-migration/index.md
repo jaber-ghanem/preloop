@@ -458,6 +458,7 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
 - [ ] **T2.4 Streaming relay core** (L)
   - SSE parser/encoder with bounded buffers, backpressure, cancellation/client disconnect, terminal-frame-before-bookkeeping ordering, drop-drain semantics, keepalive handling, metrics (TTFB/TTLB/EOS gap).
   - Exit: parity against Python streaming accuracy tests/fixtures; load test memory bound per stream.
+  - Parser slice delivered 2026-12-18: `gateway-relay::sse` (incremental `SseParser`, `SseFrame::encode`, a per-record byte bound) with the semantics of the corpus's own reference parser. `tests/sse_corpus.rs` re-encodes every recorded stream (41 fixtures, 213 frames), cuts it at every byte offset and one byte at a time, and requires identical frames. The async relay (backpressure, cancellation, ordering, metrics) is still to do.
 - [ ] **T2.5 Retry/timeout/error taxonomy** (M)
   - Port retry ownership rules, nested-retry disable semantics (no double retry), status/error classification (`upstream_protocol`, `hosted_tariff_unconfigured`, `gateway_translation_error`, etc.), Retry-After, 'stream already emitted ⇒ no replay'.
 - [ ] **T2.6 Control-plane client** (M)

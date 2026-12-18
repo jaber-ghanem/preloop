@@ -9,6 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "perf"] }
 
 [dev-dependencies]
 serde_json = "1"

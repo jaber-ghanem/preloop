@@ -39,7 +39,8 @@
     "rust": [
       "rust/**",
       "backend/tests/fixtures/gateway_config/**",
-      "backend/tests/fixtures/gateway_golden/**"
+      "backend/tests/fixtures/gateway_golden/**",
+      "backend/tests/fixtures/gateway_errors/**"
     ],
     "egress": [
       "environments/egress-proxy/**"

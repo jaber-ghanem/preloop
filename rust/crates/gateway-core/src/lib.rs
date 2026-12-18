@@ -10,6 +10,7 @@
 //! is, which release it was cut from, and which commit it was built at.
 
 pub mod config;
+pub mod errors;
 
 use std::fmt;
 

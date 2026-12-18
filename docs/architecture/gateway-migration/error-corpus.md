@@ -1,6 +1,6 @@
 # Upstream error corpus (T2.5, Python half)
 
-Status: recorded 2026-12-18. The Rust half (port the classifier and diff it against these fixtures) is the next branch.
+Status: recorded 2026-12-18. The Rust port (`gateway-core::errors`) replays every group in `rust/crates/gateway-core/tests/error_corpus.rs`; it ports the whole corpus, so there is no not-ported list.
 Companion to: [the golden wire corpus](corpus.md) and [the config corpus](config-corpus.md).
 
 The wire corpus records what a client sees when an upstream fails (`gf.retry.*`, `gf.errors.*`). It cannot say *why*:

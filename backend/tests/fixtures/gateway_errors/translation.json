@@ -1,0 +1,932 @@
+{
+  "id": "translation",
+  "description": "The gateway-translation rule: base class, module, traceback frames and the litellm connection wrapper.",
+  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "cases": [
+    {
+      "name": "TypeError outside any provider module",
+      "descriptor": {
+        "mro": [
+          "LocalTypeError"
+        ],
+        "str": "unhashable type: 'dict'",
+        "base": "type_error",
+        "attrs": {
+          "message": "unhashable type: 'dict'"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "bare TypeError",
+      "descriptor": {
+        "mro": [
+          "Local"
+        ],
+        "str": "unhashable type: 'dict'",
+        "base": "type_error",
+        "attrs": {
+          "message": "unhashable type: 'dict'"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "TypeError from a litellm class",
+      "descriptor": {
+        "mro": [
+          "LitellmTypeError"
+        ],
+        "str": "x",
+        "base": "type_error",
+        "module": "litellm.exceptions",
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "TypeError from an openai class",
+      "descriptor": {
+        "mro": [
+          "OpenaiTypeError"
+        ],
+        "str": "x",
+        "base": "type_error",
+        "module": "openai",
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "TypeError from an httpx class",
+      "descriptor": {
+        "mro": [
+          "HttpxTypeError"
+        ],
+        "str": "x",
+        "base": "type_error",
+        "module": "httpx",
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "TypeError from a json class",
+      "descriptor": {
+        "mro": [
+          "JsonTypeError"
+        ],
+        "str": "x",
+        "base": "type_error",
+        "module": "json.decoder",
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "TypeError from a module that only starts like litellm",
+      "descriptor": {
+        "mro": [
+          "Lookalike"
+        ],
+        "str": "x",
+        "base": "type_error",
+        "module": "litellm_extras",
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError with no frames",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad",
+        "base": "value_error",
+        "attrs": {
+          "message": "bad"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError from json",
+      "descriptor": {
+        "mro": [
+          "JSONDecodeError"
+        ],
+        "str": "bad",
+        "base": "value_error",
+        "module": "json.decoder",
+        "frames": [
+          "get_optional_params"
+        ],
+        "attrs": {
+          "message": "bad"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "plain Exception raised in a mapping frame",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "frames": [
+          "get_optional_params"
+        ],
+        "attrs": {
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through _build_completion_kwargs",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad param",
+        "base": "value_error",
+        "frames": [
+          "_build_completion_kwargs"
+        ],
+        "attrs": {
+          "message": "bad param"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through get_optional_params",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad param",
+        "base": "value_error",
+        "frames": [
+          "get_optional_params"
+        ],
+        "attrs": {
+          "message": "bad param"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through map_openai_params",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad param",
+        "base": "value_error",
+        "frames": [
+          "map_openai_params"
+        ],
+        "attrs": {
+          "message": "bad param"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through pre_process_non_default_params",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad param",
+        "base": "value_error",
+        "frames": [
+          "pre_process_non_default_params"
+        ],
+        "attrs": {
+          "message": "bad param"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through pre_process_optional_params",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad param",
+        "base": "value_error",
+        "frames": [
+          "pre_process_optional_params"
+        ],
+        "attrs": {
+          "message": "bad param"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError raised through an unrelated frame",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad",
+        "base": "value_error",
+        "frames": [
+          "completion"
+        ],
+        "attrs": {
+          "message": "bad"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError deep in a mapping call",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad",
+        "base": "value_error",
+        "frames": [
+          "completion",
+          "get_optional_params",
+          "helper"
+        ],
+        "attrs": {
+          "message": "bad"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "ValueError with a mapping frame at the top only",
+      "descriptor": {
+        "mro": [
+          "LocalValueError"
+        ],
+        "str": "bad",
+        "base": "value_error",
+        "frames": [
+          "map_openai_params",
+          "completion"
+        ],
+        "attrs": {
+          "message": "bad"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around a TypeError (cause)",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "LocalTypeError"
+          ],
+          "str": "unhashable",
+          "base": "type_error",
+          "attrs": {
+            "message": "unhashable"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around a TypeError (context)",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "context": {
+          "mro": [
+            "LocalTypeError"
+          ],
+          "str": "unhashable",
+          "base": "type_error",
+          "attrs": {
+            "message": "unhashable"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around a mapping ValueError",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "LocalValueError"
+          ],
+          "str": "bad",
+          "base": "value_error",
+          "frames": [
+            "get_optional_params"
+          ],
+          "attrs": {
+            "message": "bad"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": true,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around a ValueError with no mapping frame",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "LocalValueError"
+          ],
+          "str": "bad",
+          "base": "value_error",
+          "attrs": {
+            "message": "bad"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around nothing",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x"
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper is itself a TypeError",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "base": "type_error"
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "litellm wrapper around a litellm error",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "BadRequestError"
+          ],
+          "str": "x",
+          "base": "value_error",
+          "module": "litellm.exceptions",
+          "frames": [
+            "get_optional_params"
+          ],
+          "attrs": {
+            "message": "x"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "cause wins over context",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "LocalValueError"
+          ],
+          "str": "bad",
+          "base": "value_error",
+          "attrs": {
+            "message": "bad"
+          }
+        },
+        "context": {
+          "mro": [
+            "LocalTypeError"
+          ],
+          "str": "unhashable",
+          "base": "type_error",
+          "attrs": {
+            "message": "unhashable"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "a wrapper wrapped once more is not looked through twice",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "litellm.exceptions",
+        "str": "litellm.APIConnectionError: x",
+        "cause": {
+          "mro": [
+            "APIConnectionError"
+          ],
+          "module": "litellm.exceptions",
+          "str": "litellm.APIConnectionError: x",
+          "cause": {
+            "mro": [
+              "LocalTypeError"
+            ],
+            "str": "unhashable",
+            "base": "type_error",
+            "attrs": {
+              "message": "unhashable"
+            }
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "non-litellm connection error wrapper",
+      "descriptor": {
+        "mro": [
+          "APIConnectionError"
+        ],
+        "module": "someother",
+        "str": "x",
+        "cause": {
+          "mro": [
+            "LocalTypeError"
+          ],
+          "str": "unhashable",
+          "base": "type_error",
+          "attrs": {
+            "message": "unhashable"
+          }
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "network",
+          "status_code": 503,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "budget_denial",
+  "description": "Whether an error text is the gateway's own budget denial.",
+  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "cases": [
+    {
+      "detail": null,
+      "expect": false
+    },
+    {
+      "detail": "",
+      "expect": false
+    },
+    {
+      "detail": "ordinary failure",
+      "expect": false
+    },
+    {
+      "detail": "model gateway budget exceeded",
+      "expect": true
+    },
+    {
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": true
+    },
+    {
+      "detail": "execution budget exceeded",
+      "expect": true
+    },
+    {
+      "detail": "preloop budget exceeded",
+      "expect": true
+    },
+    {
+      "detail": "budget_limit_exceeded",
+      "expect": true
+    },
+    {
+      "detail": "execution_budget_exceeded",
+      "expect": true
+    },
+    {
+      "detail": "limit for hosted model reached",
+      "expect": true
+    },
+    {
+      "detail": "limit for hosted models reached",
+      "expect": true
+    },
+    {
+      "detail": "Model Gateway Budget Exceeded for key",
+      "expect": true
+    }
+  ]
+}

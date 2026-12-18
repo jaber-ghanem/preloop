@@ -1,0 +1,8071 @@
+{
+  "id": "recorded",
+  "description": "Classification of a usage row from its status and detail text alone.",
+  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "cases": [
+    {
+      "status_code": 200,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": null,
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "tpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "rpd",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "billing",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "quota",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "midstream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "connection error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "connect error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "timed out",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "timeout",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_quota_exhausted",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": null,
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "billing",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "quota",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": null,
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "plain failure",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "hosted_tariff_unconfigured",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "no operator tariff",
+      "expect": {
+        "error_class": "hosted_tariff_unconfigured",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "gateway_translation_error",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "could not translate this request",
+      "expect": {
+        "error_class": "gateway_translation_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "model gateway budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "model gateway budget enforcement requires pricing",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "execution budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "preloop budget exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "budget_limit_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "execution_budget_exceeded",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "limit for hosted model reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "limit for hosted models reached",
+      "expect": {
+        "error_class": "budget_exceeded",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "contentpolicyviolationerror",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "content_policy_violation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "content_filter_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "cyber_policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "responsibleaipolicyviolation",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "blocked by our safety systems",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "request was rejected as a result of the safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "violating our usage policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "content filtering policy",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "the response was blocked.",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "the response was filtered due to the prompt triggering azure openai's content management",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "your task failed as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "your request was rejected as a result of our safety system",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "insufficient_quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "exceeded your current quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "rate_limit_reached",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "tokens per day",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "requests per day",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "tpd",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "rpd",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "daily limit",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "monthly limit",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "credit balance",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "billing",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "quota",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "disconnected mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "midstream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "mid-stream",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "incomplete chunked read",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "connection refused",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "connection reset",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "connection error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "connect error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "timed out",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "timeout",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "temporarily unavailable",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "name or service not known",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "getaddrinfo",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "remote protocol error",
+      "expect": {
+        "error_class": "network",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "peer closed connection",
+      "expect": {
+        "error_class": "upstream_disconnect",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "engine_overloaded",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "at capacity",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "server is busy",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "{\"code\": \"content_filter\"}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "{'code': 'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "UPPER Overloaded SERVER",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    }
+  ]
+}

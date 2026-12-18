@@ -1,0 +1,79 @@
+{
+  "id": "terminal_classes",
+  "description": "Whether a recorded error_class means do not retry.",
+  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "cases": [
+    {
+      "error_class": null,
+      "expect": false
+    },
+    {
+      "error_class": "",
+      "expect": false
+    },
+    {
+      "error_class": "something_new",
+      "expect": false
+    },
+    {
+      "error_class": "budget_exceeded",
+      "expect": true
+    },
+    {
+      "error_class": "client_cancelled",
+      "expect": true
+    },
+    {
+      "error_class": "gateway_translation_error",
+      "expect": true
+    },
+    {
+      "error_class": "hosted_credit_reserved",
+      "expect": false
+    },
+    {
+      "error_class": "hosted_tariff_unconfigured",
+      "expect": true
+    },
+    {
+      "error_class": "network",
+      "expect": false
+    },
+    {
+      "error_class": "stream_abandoned",
+      "expect": true
+    },
+    {
+      "error_class": "upstream_auth",
+      "expect": true
+    },
+    {
+      "error_class": "upstream_disconnect",
+      "expect": false
+    },
+    {
+      "error_class": "upstream_error",
+      "expect": false
+    },
+    {
+      "error_class": "upstream_overloaded",
+      "expect": false
+    },
+    {
+      "error_class": "upstream_policy_refusal",
+      "expect": true
+    },
+    {
+      "error_class": "upstream_protocol",
+      "expect": true
+    },
+    {
+      "error_class": "upstream_quota_exhausted",
+      "expect": true
+    },
+    {
+      "error_class": "upstream_rate_limited",
+      "expect": false
+    }
+  ]
+}

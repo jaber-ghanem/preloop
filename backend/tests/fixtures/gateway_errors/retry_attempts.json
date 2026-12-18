@@ -1,0 +1,35 @@
+{
+  "id": "retry_attempts",
+  "description": "The attempt budget for one upstream call, never below one.",
+  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "cases": [
+    {
+      "configured": 3,
+      "expect": 3
+    },
+    {
+      "configured": 1,
+      "expect": 1
+    },
+    {
+      "configured": 0,
+      "expect": 1
+    },
+    {
+      "configured": -2,
+      "expect": 1
+    },
+    {
+      "configured": 5,
+      "expect": 5
+    },
+    {
+      "configured": "4",
+      "expect": 4
+    },
+    {
+      "configured": 2.9,
+      "expect": 2
+    }
+  ]
+}

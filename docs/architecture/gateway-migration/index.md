@@ -462,6 +462,7 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
   - Relay slice delivered 2026-12-18: `gateway-relay::relay` forwards bytes verbatim through a bounded channel, shows frames to an `Observer`, closes the client channel before `on_complete`, reports a disconnect once, hands the channel back on an upstream error, and measures ttfb, ttlb and the eos gap. See [relay semantics](relay.md). Wiring it to routes waits for T3.x; real-uvicorn EOS timing stays with the capacity lab.
 - [ ] **T2.5 Retry/timeout/error taxonomy** (M)
   - Port retry ownership rules, nested-retry disable semantics (no double retry), status/error classification (`upstream_protocol`, `hosted_tariff_unconfigured`, `gateway_translation_error`, etc.), Retry-After, 'stream already emitted ⇒ no replay'.
+  - Python half delivered 2026-12-18: [upstream error corpus](error-corpus.md), 7 groups under `backend/tests/fixtures/gateway_errors/` (about 600 exception and recorded-row cases, the retry delay's bounds and the attempt budget) recorded from the real classifier. The Rust port and its diff test are still to do.
 - [ ] **T2.6 Control-plane client** (M)
   - Typed client with deadlines, connection pooling, retries only where safe, circuit breaker, tracing propagation; fail-closed/fail-open policy per call.
 

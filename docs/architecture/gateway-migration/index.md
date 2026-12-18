@@ -437,11 +437,12 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
 
 ### Phase 2 — Rust gateway skeleton (data plane core)
 
-- [ ] **T2.1 Workspace and service skeleton** (S)
+- [x] **T2.1 Workspace and service skeleton** (S)
   - Crates: `gateway-core` (types/config/shared error), `gateway-http` (axum/tower ingress), `gateway-providers` (reqwest/adapters), `gateway-relay` (SSE/streaming), `gateway-accounting` (event emitter), `gateway-control-client`.
   - Add `Dockerfile` target/multi-stage build; binary `preloop-gateway`; versioning (`--version`, build info).
   - T0.5 already landed the workspace, the `gateway-core` crate, the `preloop-gateway` binary with its `--version` contract, `rust/Dockerfile` and the CI lane — see [Rust CI lane](rust-ci.md). T2.1 adds the remaining crates to `members` and moves the binary target out of `gateway-core`; the lane needs no change to cover them.
   - Exit: `/health` + echo route compiling in CI; image builds.
+  - Delivered 2026-12-18: the five named crates plus `gateway-bin` (the `preloop-gateway` binary, moved out of `gateway-core`) are workspace members. `gateway-http` serves `/health` and `/echo` on axum 0.8 (graceful shutdown on ctrl-c), with `tower` oneshot tests; the provider prefixes are deliberately not mounted yet. `cargo deny` stays green with `multiple-versions = deny`. The other four crates are documented placeholders for T2.4, T2.6, T3.x and T1.3.
 - [ ] **T2.2 Config/env parity layer** (M)
   - Parse all gateway-relevant env vars/flags with same defaults/validation; startup validation; secret loading; log sanitization.
   - Owns the 31 `gf.deploy.*` contracts reassigned from T0.5 (47 pending ids in total, 28 after slice 13 recorded the flag matrix and the four probe routes) — config, env, role, health, OTLP, drain and deployment surfaces. ADR 0002 notes there is no existing base to diff against: `config.py` is 2,451 lines whose `from_env` reads ~500 explicit `os.getenv` calls, so the inventory is part of this task.

@@ -32,10 +32,12 @@ commit it was built at. That is the contract T2.1 needs, and it is a real
 function with real tests rather than a placeholder that proves nothing about
 the lane.
 
-The remaining crates T2.1 names — `gateway-http`, `gateway-providers`,
-`gateway-relay`, `gateway-accounting`, `gateway-control-client` — join
-`members` as they are written. The lane needs no change to cover them: it
-builds, lints and tests the workspace, not a list of crate names.
+T2.1 (2026-12-18) added `gateway-http`, `gateway-providers`, `gateway-relay`,
+`gateway-accounting`, `gateway-control-client` and `gateway-bin`, which owns the
+`preloop-gateway` binary. The lane needed no change: it builds, lints and tests
+the workspace, not a list of crate names. Path dependencies carry
+`version = "0.0.0"` because `cargo deny` treats a versionless path dependency
+as a wildcard.
 
 ## What the lane guarantees
 

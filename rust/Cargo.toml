@@ -1,13 +1,15 @@
 # Workspace for the Rust model gateway (see docs/architecture/gateway-migration/).
-#
-# T0.5 lands one crate. The remaining crates named in T2.1 — gateway-http,
-# gateway-providers, gateway-relay, gateway-accounting, gateway-control-client
-# — join this members list as they are written; the CI lane already covers
-# them, because it builds, lints and tests the workspace rather than a list of
-# crate names.
 [workspace]
 resolver = "3"
-members = ["crates/gateway-core"]
+members = [
+    "crates/gateway-core",
+    "crates/gateway-http",
+    "crates/gateway-providers",
+    "crates/gateway-relay",
+    "crates/gateway-accounting",
+    "crates/gateway-control-client",
+    "crates/gateway-bin",
+]
 
 [workspace.package]
 version = "0.0.0"

@@ -12,11 +12,3 @@ publish.workspace = true
 
 [lints]
 workspace = true
-
-# The binary lives here while the workspace has one crate. T2.1 splits the
-# server across gateway-http/-providers/-relay and moves this target to its
-# own crate; what survives is the contract it establishes — `--version`
-# answers with the three facts in `BuildInfo`.
-[[bin]]
-name = "preloop-gateway"
-path = "src/main.rs"

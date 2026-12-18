@@ -1,6 +1,6 @@
 # Gateway HTTP corpus (T2.3, Python half)
 
-Status: recorded 2026-12-18. The Rust port replays it (`gateway-core::errors::envelope`, `gateway-core::scrub`, `gateway-http`).
+Status: recorded 2026-12-18. The Rust port replays every group: `gateway-core` (`errors::{detail, envelope}`, `scrub`) in `tests/http_corpus.rs`, and `gateway-http` (`headers`, `cors`) in its own `tests/http_corpus.rs`. There is no not-ported list.
 Companion to: [the golden wire corpus](corpus.md), [the config corpus](config-corpus.md) and [the error corpus](error-corpus.md).
 
 The wire corpus pins one end-to-end example per error envelope (`gf.http.errors.*`, `gf.http.cors`). This corpus pins the
@@ -41,6 +41,12 @@ PRELOOP_RECORD_GATEWAY_HTTP=1 pytest backend/tests/gateway_http/    # re-record,
 - The CORS preflight method list (`DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY`) and the `Vary` value come from the installed Starlette. Upgrading Starlette can change this corpus legitimately; the diff will say so. `test_cors_settings_match_the_app` fails if `create_app` stops using the settings the harness assumes.
 - Python's `scrub_secrets` regexes use one lookahead (URL userinfo followed by `@host`). Rust's `regex` has none, so a port must reproduce the same matches another way; the corpus includes hostile spellings (`a:b@c@host`, two URLs on a line).
 - Request ids are `uuid4().hex` minted per request, so there is nothing to record; the shape is pinned by the wire corpus placeholder.
+
+## Known limits of the port
+
+- Python's `json` accepts `NaN`, `Infinity` and lone surrogate escapes inside an embedded error body; `serde_json` rejects them, so such a body is treated as text. Nothing in the corpus relies on it, and no provider is known to send one.
+- `str()` of a float inside `requested_providers` follows Python for ordinary values only (`2.0`, `1.5`); exponent forms are not reproduced.
+- Object keys keep insertion order (`serde_json` `preserve_order`), as Python's dicts do, so bodies match byte for byte apart from whitespace.
 
 ## Not here
 

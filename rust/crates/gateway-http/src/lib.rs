@@ -6,6 +6,9 @@
 //! added by T2.3 and the provider tasks; until then they are not mounted, so
 //! nothing here can be mistaken for a served route.
 
+pub mod cors;
+pub mod headers;
+
 use axum::{
     Router,
     routing::{get, post},

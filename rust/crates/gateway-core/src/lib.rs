@@ -11,6 +11,8 @@
 
 pub mod config;
 pub mod errors;
+mod pystr;
+pub mod scrub;
 
 use std::fmt;
 

@@ -456,6 +456,7 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
 - [ ] **T2.3 HTTP ingress + limits + errors** (M)
   - Body size limits, decompression, timeouts, request IDs, CORS, header sanitation (`_sanitize_header_value` parity), ASGI-equivalent status codes, OpenAI/Anthropic/Gemini error body shapes.
   - Python half delivered 2026-12-18: [gateway HTTP corpus](http-corpus.md), 8 groups under `backend/tests/fixtures/gateway_http/` (about 730 cases) recorded from the real error builders, budget denials, header sanitizer, secret scrubber and CORS middleware.
+  - Rust half delivered 2026-12-18: `gateway-core::errors` ports detail extraction, the origin label, the alert summary, the three provider envelopes with their headers and the budget denials; `gateway-core::scrub` ports the secret scrubber; `gateway-http` ports `sanitize_header_value` and the CORS decision. Both crates replay every group in `tests/http_corpus.rs`. Body limits and decompression are not ported: the Python gateway sets none of its own, so adding one is a decision, not a port. Request ids are `uuid4().hex` and wait for the routes (T3.x). T2.3 stays unticked until the routes are wired.
 - [ ] **T2.4 Streaming relay core** (L)
   - SSE parser/encoder with bounded buffers, backpressure, cancellation/client disconnect, terminal-frame-before-bookkeeping ordering, drop-drain semantics, keepalive handling, metrics (TTFB/TTLB/EOS gap).
   - Exit: parity against Python streaming accuracy tests/fixtures; load test memory bound per stream.

@@ -9,10 +9,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "perf"] }
-
-[dev-dependencies]
-serde_json = "1"
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case", "perf"] }
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [lints]
 workspace = true

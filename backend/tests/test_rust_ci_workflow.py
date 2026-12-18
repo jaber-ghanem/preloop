@@ -150,6 +150,7 @@ def test_path_filter_selects_the_lane() -> None:
         "backend/tests/fixtures/gateway_config/**",
         "backend/tests/fixtures/gateway_golden/**",
         "backend/tests/fixtures/gateway_errors/**",
+        "backend/tests/fixtures/gateway_http/**",
     ]
     condition = _job()["if"]
     assert "needs.changes.outputs.rust == 'true'" in condition

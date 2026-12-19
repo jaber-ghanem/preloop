@@ -15,12 +15,14 @@
 mod hsts;
 mod roles;
 mod services;
+mod startup;
 
 pub use hsts::{HstsSettings, ONE_YEAR_SECONDS};
 pub use roles::RoleFacts;
 pub use services::{
     FlagMode, FloatRule, Lookup, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
 };
+pub use startup::{ServerConfig, StartupError, Validated, validate};
 
 /// How a value that fails to parse is reported. The names are the Python
 /// exception classes the corpus records, because the class says *where* the

@@ -6,7 +6,8 @@ the 47 `call:` and `const:` readers: `gateway-core::config` (the settings table)
 included, by `rust/crates/gateway-core/tests/config_corpus.rs`. `tests/not_ported.json` maps the
 four service readers and four `probe:` readers left out to the reason. The `role` predicates and
 the `static` section are checked too (`tests/inert_env.json` names the static variables the port
-does not read). Still to port: the `manifests` and `drain` sections.
+does not read). `drain` is replayed against a real listener in `gateway-http/tests/drain.rs`, and
+`manifests` is cross-checked (variables, port, grace period) in `config_corpus.rs`. T2.2 is done.
 Scope authority: [Gateway Rust Migration §4](index.md#4-drop-in-compatibility-contract-release-gate).
 Companion to: [the golden wire corpus](corpus.md).
 

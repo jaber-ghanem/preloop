@@ -8,7 +8,9 @@
 
 pub mod cors;
 pub mod headers;
+pub mod layer;
 pub mod middleware;
+pub mod serve;
 
 use axum::{
     Router,
@@ -31,19 +33,6 @@ async fn health() -> String {
 
 async fn echo(body: String) -> String {
     body
-}
-
-/// Serve `router()` on `addr` until SIGTERM/ctrl-c, draining in-flight requests.
-///
-/// # Errors
-/// Returns the I/O error if the listener cannot bind or serving fails.
-pub async fn serve(addr: std::net::SocketAddr) -> std::io::Result<()> {
-    let listener = tokio::net::TcpListener::bind(addr).await?;
-    axum::serve(listener, router())
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await
 }
 
 #[cfg(test)]

@@ -285,3 +285,154 @@ fn every_static_variable_is_read_or_declared_inert() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// Startup validation must agree with the per-reader corpus: an environment
+/// made of one recorded erroring case fails, and names that reader.
+#[test]
+fn startup_validation_reports_each_recorded_error() {
+    use gateway_core::config::validate;
+    let base = |name: &str| {
+        CASE_DEFAULTS
+            .iter()
+            .find(|(k, _)| *k == name)
+            .map(|(_, v)| (*v).to_owned())
+    };
+    assert!(validate(&base).is_ok(), "the baseline environment is valid");
+    let mut failing_cases = 0;
+    for entry in fs::read_dir(corpus_dir()).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "json") {
+            continue;
+        }
+        let doc: Json = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        for reader in doc["readers"].as_array().into_iter().flatten() {
+            let name = reader["reader"].as_str().unwrap();
+            if !name.starts_with("settings:") {
+                continue;
+            }
+            let key = reader_key(reader);
+            for case in reader["cases"].as_array().unwrap() {
+                let Some(class) = case.get("error").and_then(Json::as_str) else {
+                    continue;
+                };
+                let env = case["env"].as_object().unwrap();
+                let lookup = |n: &str| match env.get(n) {
+                    Some(v) => v.as_str().map(str::to_owned),
+                    None => base(n),
+                };
+                let Err(errors) = validate(&lookup) else {
+                    panic!("{key} {env:?}: {class} expected, startup accepted it");
+                };
+                assert!(
+                    errors
+                        .iter()
+                        .any(|e| e.reader == name && e.error.python_class() == class),
+                    "{key} {env:?}: {class} not reported in {errors:?}"
+                );
+                failing_cases += 1;
+            }
+        }
+    }
+    assert!(
+        failing_cases > 30,
+        "only {failing_cases} erroring cases ran"
+    );
+}
+
+/// Names the deployment manifests set. Each must be read by a recorded reader
+/// or be declared inert, so a chart change cannot add a variable the port
+/// ignores, and the listener the chart exposes is the one the binary binds.
+#[test]
+fn manifest_variables_are_read_or_declared_inert() {
+    use gateway_core::config::ServerConfig;
+    let inert: BTreeMap<String, String> = serde_json::from_str(
+        &fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/inert_env.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let mut read_by_readers = BTreeSet::new();
+    for entry in fs::read_dir(corpus_dir()).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "json") {
+            continue;
+        }
+        let doc: Json = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        for reader in doc["readers"].as_array().into_iter().flatten() {
+            for name in reader["env"].as_array().into_iter().flatten() {
+                read_by_readers.insert(name.as_str().unwrap().to_owned());
+            }
+        }
+    }
+    let helm = fixture("gf.deploy.helm_manifest");
+    let deployment = &helm["manifests"]["helm_gateway"]["deployment"];
+    let mut names = BTreeSet::new();
+    for container in deployment["containers"].as_array().unwrap() {
+        names.extend(container["env"].as_object().unwrap().keys().cloned());
+    }
+    names.extend(
+        fixture("gf.deploy.db_pool")["manifests"]["helm_db_pool"]["gateway_env"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned(),
+    );
+    names.extend(
+        fixture("gf.deploy.compose")["manifests"]["compose_gateway"]["environment"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned(),
+    );
+    assert!(names.len() > 20, "only {} manifest variables", names.len());
+    let manifest_only: BTreeMap<String, String> = serde_json::from_str(
+        &fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/manifest_only.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    for (name, reason) in &manifest_only {
+        assert!(reason.len() > 10, "{name} needs a reason");
+        assert!(
+            names.contains(name),
+            "manifest_only.json names {name}, which no manifest sets"
+        );
+        assert!(
+            !read_by_readers.contains(name),
+            "{name} is read by a reader; remove it from manifest_only.json"
+        );
+    }
+    let unread: Vec<_> = names
+        .iter()
+        .filter(|n| {
+            !read_by_readers.contains(*n)
+                && !inert.contains_key(*n)
+                && !manifest_only.contains_key(*n)
+        })
+        .collect();
+    assert!(
+        unread.is_empty(),
+        "set by a manifest, read by no port reader: {unread:?}; port them or add them to manifest_only.json"
+    );
+
+    // The chart exposes the port the binary binds by default, and gives a
+    // stream the whole total-seconds budget plus a margin before SIGKILL.
+    let port = deployment["containers"][0]["ports"][0]["containerPort"]
+        .as_i64()
+        .unwrap();
+    let defaults = ServerConfig::from_env(&|_| None).unwrap();
+    assert_eq!(i64::from(defaults.port), port);
+    let env = &deployment["containers"][0]["env"];
+    let total: i64 = env["RUNNER_MODEL_TOTAL_SECONDS"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(
+        deployment["termination_grace_period_seconds"]
+            .as_i64()
+            .unwrap()
+            > total,
+        "the grace period must outlast the longest model stream"
+    );
+}

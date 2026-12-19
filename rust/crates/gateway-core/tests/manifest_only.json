@@ -1,0 +1,12 @@
+{
+  "AGENT_EXECUTION_NAMESPACE": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "AGENT_MEMORY_LIMIT": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "AGENT_MEMORY_REQUEST": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "FLOW_EXECUTION_MAX_WAIT_SECONDS": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "LOG_FORMAT": "Set by the chart, but no Python code reads it; the Rust log format is decided with the logging work.",
+  "MALLOC_ARENA_MAX": "Read by glibc, not by gateway code; it applies to the Rust binary only if the image uses glibc malloc.",
+  "PRELOOP_API_SERVICE_HTTP_ENDPOINT": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "STRIPE_SECRET_KEY": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "STRIPE_WEBHOOK_SECRET": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml).",
+  "USE_KUBERNETES": "Set by the chart for the shared image; the Python inventory excludes it as not read by a gateway process (not_gateway.toml)."
+}

@@ -820,5 +820,8 @@ pub(crate) const DIGIT: &[(u32, u32)] = &[
 ];
 
 /// Non-ASCII characters `(?i)` treats as the given lower-case letter.
-pub(crate) const FOLDS: &[(char, &[u32])] =
-    &[('i', &[0x0130, 0x0131]), ('k', &[0x212A]), ('s', &[0x017F])];
+pub(crate) const FOLDS: &[(char, &[u32])] = &[
+    ('i', &[0x0130, 0x0131]),
+    ('k', &[0x212A]),
+    ('s', &[0x017F]),
+];

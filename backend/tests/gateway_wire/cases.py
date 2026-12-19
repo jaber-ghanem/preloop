@@ -193,6 +193,27 @@ CASES: tuple[WireCase, ...] = (
         ),
     ),
     WireCase(
+        "gw.path.trailing_slashes",
+        "Every trailing slash goes, decoded ones too; the route is not retried.",
+        (
+            *exchange(get(PING + "//")),
+            *exchange(get(PING + "%2F%2F")),
+            *exchange(get("/api/v1/ping/%2F/", method="POST")),
+        ),
+    ),
+    WireCase(
+        "gw.path.newline",
+        "Starlette's route pattern ends in `$`, which also matches before a "
+        "final newline; nothing else after the path matches.",
+        (
+            *exchange(get(PING + "%0A")),
+            *exchange(get(PING + "%0A%0A")),
+            *exchange(get(PING + "/%0A")),
+            *exchange(get(PING + "%0D")),
+            *exchange(get(PING + "%0A", method="POST")),
+        ),
+    ),
+    WireCase(
         "gw.path.unnormalized",
         "Double slashes and dot segments are not normalized.",
         (

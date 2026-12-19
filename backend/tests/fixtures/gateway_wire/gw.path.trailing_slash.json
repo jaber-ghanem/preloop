@@ -1,0 +1,36 @@
+{
+  "id": "gw.path.trailing_slash",
+  "kind": "wire",
+  "description": "A trailing slash redirects to the route, keeping the query string.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping/?a=1&b=%20 HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: http://gateway/api/v1/ping?a=1&b=%20\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/?a=1&b=%20 HTTP/1.1\" 307"
+    }
+  ]
+}

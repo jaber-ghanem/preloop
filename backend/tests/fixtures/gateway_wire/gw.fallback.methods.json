@@ -1,0 +1,289 @@
+{
+  "id": "gw.fallback.methods",
+  "kind": "wire",
+  "description": "Each method llhttp knows reaches routing; others are invalid requests.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "POST /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "PUT /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "PATCH /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "DELETE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "TRACE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "PROPFIND /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "PURGE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "SEARCH /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "QUERY /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "LINK /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "FOO /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "get /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "Get /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"POST /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"PUT /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"PATCH /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"DELETE /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"TRACE /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"PROPFIND /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"PURGE /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"SEARCH /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"QUERY /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"LINK /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "gw.hsts.disabled",
+  "kind": "wire",
+  "description": "With HSTS off no request gets the header.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {
+    "HSTS_ENABLED": "false"
+  },
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: https\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    }
+  ]
+}

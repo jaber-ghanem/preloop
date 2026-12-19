@@ -1,0 +1,36 @@
+{
+  "id": "gw.cors.preflight_refused",
+  "kind": "wire",
+  "description": "A preflight from another origin, to a path that does not exist.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "OPTIONS /nope HTTP/1.1\r\nHost: gateway\r\nOrigin: http://elsewhere.example\r\nAccess-Control-Request-Method: PUT\r\nAccess-Control-Request-Headers: X-A\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\nvary: Origin\r\naccess-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT\r\naccess-control-max-age: 600\r\naccess-control-allow-credentials: true\r\naccess-control-allow-headers: X-A\r\ncontent-length: 22\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nDisallowed CORS origin",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"OPTIONS /nope HTTP/1.1\" 400"
+    }
+  ]
+}

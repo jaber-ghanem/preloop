@@ -1,0 +1,84 @@
+{
+  "id": "gw.path.percent_encoded",
+  "kind": "wire",
+  "description": "Paths are percent-decoded before routing.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/%70ing HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping%2F HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: http://gateway/api/v1/ping\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping%ff HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api%2Fv1%2Fping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/ HTTP/1.1\" 307"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping%EF%BF%BD HTTP/1.1\" 404"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    }
+  ]
+}

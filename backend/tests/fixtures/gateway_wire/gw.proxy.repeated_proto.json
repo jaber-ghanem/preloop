@@ -1,0 +1,52 @@
+{
+  "id": "gw.proxy.repeated_proto",
+  "kind": "wire",
+  "description": "Two X-Forwarded-Proto headers: the proxy takes the last, HSTS the first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping/ HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: http\r\nX-Forwarded-Proto: https\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: https://gateway/api/v1/ping\r\nstrict-transport-security: max-age=31536000\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping/ HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: https\r\nX-Forwarded-Proto: http\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: http://gateway/api/v1/ping\r\nstrict-transport-security: max-age=31536000\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/ HTTP/1.1\" 307"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/ HTTP/1.1\" 307"
+    }
+  ]
+}

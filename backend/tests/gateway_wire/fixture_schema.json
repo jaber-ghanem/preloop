@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gateway wire fixture",
+  "description": "Raw exchanges with the real gateway process over one or more TCP connections. Written by tests/gateway_wire/recorder.py; read by rust/crates/gateway-bin/tests/wire_corpus.rs. Replies are latin-1 text with the masks date: <date>, preloop-server-version: <version>, \"timestamp\":\"<time>\" and <port>; log records use the process corpus masks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "description", "recorded_with", "env", "events", "logs"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^gw\\.[a-z0-9_]+\\.[a-z0-9_]+$"},
+    "kind": {"const": "wire"},
+    "description": {"type": "string"},
+    "recorded_with": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "uvicorn"],
+      "properties": {"python": {"type": "string"}, "uvicorn": {"type": "string"}}
+    },
+    "env": {
+      "description": "Additions to the process corpus base environment.",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["send"],
+            "properties": {
+              "send": {
+                "description": "Parts written as latin-1; a repeat part is its text written times times.",
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {"type": "string"},
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["repeat", "times"],
+                      "properties": {"repeat": {"type": "string"}, "times": {"type": "integer", "minimum": 1}}
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["read", "reply", "closed"],
+            "properties": {
+              "read": {"description": "Seconds to wait for the server.", "type": "number"},
+              "reply": {"type": "string"},
+              "closed": {"type": "boolean"},
+              "closed_after": {"description": "Whole seconds until the server closed.", "type": "integer", "minimum": 0}
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["connect"],
+            "properties": {"connect": {"const": true}}
+          }
+        ]
+      }
+    },
+    "logs": {
+      "description": "uvicorn.access records and uvicorn.error warnings, in order.",
+      "type": "array",
+      "items": {"type": "object"}
+    }
+  }
+}

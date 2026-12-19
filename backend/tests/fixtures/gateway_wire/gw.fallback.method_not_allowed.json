@@ -1,0 +1,36 @@
+{
+  "id": "gw.fallback.method_not_allowed",
+  "kind": "wire",
+  "description": "POST to the GET-only probe: JSON 405 with allow: GET.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "POST /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nContent-Length: 0\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"POST /api/v1/ping HTTP/1.1\" 405"
+    }
+  ]
+}

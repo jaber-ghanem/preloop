@@ -1,0 +1,52 @@
+{
+  "id": "gw.fallback.rust_only_routes",
+  "kind": "wire",
+  "description": "The Rust skeleton's /health and POST /echo do not exist in Python.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /health HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    },
+    {
+      "send": [
+        "POST /echo HTTP/1.1\r\nHost: gateway\r\nContent-Length: 2\r\n\r\nhi"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /health HTTP/1.1\" 404"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"POST /echo HTTP/1.1\" 404"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "gw.invalid.no_version",
+  "kind": "wire",
+  "description": "A request line without a version is read as HTTP/0.9.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/0.9\" 200"
+    }
+  ]
+}

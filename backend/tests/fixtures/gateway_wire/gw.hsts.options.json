@@ -1,0 +1,56 @@
+{
+  "id": "gw.hsts.options",
+  "kind": "wire",
+  "description": "HSTS options shape the header value on a preflight and a 404.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {
+    "HSTS_MAX_AGE": "63072000",
+    "HSTS_INCLUDE_SUBDOMAINS": "true",
+    "HSTS_PRELOAD": "true"
+  },
+  "events": [
+    {
+      "send": [
+        "OPTIONS /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: https\r\nOrigin: http://localhost:5173\r\nAccess-Control-Request-Method: GET\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\nvary: Origin\r\naccess-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT\r\naccess-control-max-age: 600\r\naccess-control-allow-credentials: true\r\naccess-control-allow-origin: http://localhost:5173\r\ncontent-length: 2\r\ncontent-type: text/plain; charset=utf-8\r\nstrict-transport-security: max-age=63072000; includeSubDomains; preload\r\npreloop-server-version: <version>\r\n\r\nOK",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /nope HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: https\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\nstrict-transport-security: max-age=63072000; includeSubDomains; preload\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"OPTIONS /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /nope HTTP/1.1\" 404"
+    }
+  ]
+}

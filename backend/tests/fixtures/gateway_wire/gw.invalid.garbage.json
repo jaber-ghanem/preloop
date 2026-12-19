@@ -1,0 +1,38 @@
+{
+  "id": "gw.invalid.garbage",
+  "kind": "wire",
+  "description": "Bytes that are not HTTP: uvicorn's 400 text and a close.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GARBAGE\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    }
+  ]
+}

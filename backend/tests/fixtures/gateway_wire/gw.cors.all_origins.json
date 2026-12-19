@@ -1,0 +1,70 @@
+{
+  "id": "gw.cors.all_origins",
+  "kind": "wire",
+  "description": "ALLOW_ALL_ORIGINS: a preflight and simple requests echo the origin.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {
+    "ALLOW_ALL_ORIGINS": "true"
+  },
+  "events": [
+    {
+      "send": [
+        "OPTIONS /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nOrigin: http://elsewhere.example\r\nAccess-Control-Request-Method: GET\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\nvary: Origin\r\naccess-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT\r\naccess-control-max-age: 600\r\naccess-control-allow-credentials: true\r\naccess-control-allow-origin: http://elsewhere.example\r\ncontent-length: 2\r\ncontent-type: text/plain; charset=utf-8\r\npreloop-server-version: <version>\r\n\r\nOK",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nOrigin: http://elsewhere.example\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\naccess-control-allow-origin: http://elsewhere.example\r\naccess-control-allow-credentials: true\r\naccess-control-expose-headers: X-Preloop-Runtime-Session-Id\r\nvary: Origin\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /nope HTTP/1.1\r\nHost: gateway\r\nOrigin: http://é.example\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\naccess-control-allow-origin: http://é.example\r\naccess-control-allow-credentials: true\r\naccess-control-expose-headers: X-Preloop-Runtime-Session-Id\r\nvary: Origin\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"OPTIONS /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /nope HTTP/1.1\" 404"
+    }
+  ]
+}

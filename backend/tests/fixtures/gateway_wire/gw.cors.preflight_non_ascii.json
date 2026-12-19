@@ -1,0 +1,36 @@
+{
+  "id": "gw.cors.preflight_non_ascii",
+  "kind": "wire",
+  "description": "Non-ASCII request headers are read as latin-1 and echoed back.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "OPTIONS /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nOrigin: http://localhost:5173\r\nAccess-Control-Request-Method: GET\r\nAccess-Control-Request-Headers: x-é\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\nvary: Origin\r\naccess-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT\r\naccess-control-max-age: 600\r\naccess-control-allow-credentials: true\r\naccess-control-allow-origin: http://localhost:5173\r\naccess-control-allow-headers: x-é\r\ncontent-length: 2\r\ncontent-type: text/plain; charset=utf-8\r\npreloop-server-version: <version>\r\n\r\nOK",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"OPTIONS /api/v1/ping HTTP/1.1\" 200"
+    }
+  ]
+}

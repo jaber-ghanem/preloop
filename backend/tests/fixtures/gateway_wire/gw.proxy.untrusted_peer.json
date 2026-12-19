@@ -1,0 +1,54 @@
+{
+  "id": "gw.proxy.untrusted_peer",
+  "kind": "wire",
+  "description": "When the peer is not trusted the headers change nothing but HSTS.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {
+    "FORWARDED_ALLOW_IPS": "192.0.2.1"
+  },
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping/ HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-Proto: https\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: http://gateway/api/v1/ping\r\nstrict-transport-security: max-age=31536000\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: gateway\r\nX-Forwarded-For: 203.0.113.7\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/ HTTP/1.1\" 307"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    }
+  ]
+}

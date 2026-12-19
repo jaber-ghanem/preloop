@@ -1,0 +1,62 @@
+{
+  "id": "gw.headers.many",
+  "kind": "wire",
+  "description": "150 headers, then 10000: llhttp sets no count limit.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: g\r\n",
+        {
+          "repeat": "X-A: v\r\n",
+          "times": 150
+        },
+        "\r\n"
+      ]
+    },
+    {
+      "read": 2.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    },
+    {
+      "send": [
+        "GET /api/v1/ping HTTP/1.1\r\nHost: g\r\n",
+        {
+          "repeat": "X-A: v\r\n",
+          "times": 10000
+        },
+        "\r\n"
+      ]
+    },
+    {
+      "read": 3.0,
+      "reply": "HTTP/1.1 200 OK\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 64\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"status\":\"pong\",\"timestamp\":\"<time>\"}",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    }
+  ]
+}

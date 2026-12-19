@@ -13,6 +13,7 @@ import difflib
 import json
 import os
 import re
+from importlib import metadata
 
 import pytest
 
@@ -29,6 +30,21 @@ from .recorder import (
 
 RECORD = os.environ.get("PRELOOP_RECORD_GATEWAY_HTTP") == "1"
 
+#: Groups whose answers come from a third-party package rather than Preloop's
+#: own code. They record and compare only under the version the production
+#: image pins, since another version answers differently (Starlette 1.11
+#: added QUERY to the preflight methods and widened its Vary header).
+PINNED_PACKAGES = {"cors": "starlette"}
+
+
+def _pinned(package: str) -> str:
+    lock = (BACKEND_ROOT.parent / "requirements" / "runtime.txt").read_text(
+        encoding="utf-8"
+    )
+    found = re.search(rf"^{package}==(\S+)", lock, re.MULTILINE)
+    assert found, f"{package} is not pinned in requirements/runtime.txt"
+    return found.group(1)
+
 
 def _diff(expected: dict, actual: dict) -> str:
     left = json.dumps(contract_view(expected), indent=2, sort_keys=True).splitlines()
@@ -41,6 +57,12 @@ def _diff(expected: dict, actual: dict) -> str:
 @pytest.mark.parametrize("group", sorted(GROUPS))
 def test_http_fixture_matches_current_behavior(group: str) -> None:
     """The stored fixture still describes what the Python gateway does."""
+    package = PINNED_PACKAGES.get(group)
+    if package and metadata.version(package) != _pinned(package):
+        pytest.skip(
+            f"{group} depends on {package} {_pinned(package)} (production); "
+            f"running {metadata.version(package)}"
+        )
     document = record_group(group)
     if RECORD:
         dump_document(document)

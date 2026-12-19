@@ -5,7 +5,7 @@
     "C9"
   ],
   "description": "Provider-facing environment: the OpenRouter usage flag, the client identity written for LiteLLM, the pinned local cost map, the price-map source and refresh settings, and the instance id sent upstream.",
-  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -486,6 +486,215 @@
             "MODEL_PRICE_REFRESH_ALLOWED_MODELS": ""
           },
           "error": "SettingsError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "null"
+          },
+          "result": []
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": " null "
+          },
+          "result": []
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[]"
+          },
+          "result": []
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": " \t[\"a\"]\n "
+          },
+          "result": [
+            "a"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": " []"
+          },
+          "error": "SettingsError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[1]"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[true]"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[null]"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[NaN]"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"a\",]"
+          },
+          "error": "SettingsError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "\"a\""
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[[\"a\"]]"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "{\"a\": 1}"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "{}"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "1"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "true"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "NaN"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"\\u00e9\", \"\\ud83d\\ude00\"]"
+          },
+          "result": [
+            "é",
+            "😀"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"a\"] [\"b\"]"
+          },
+          "error": "SettingsError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "Null"
+          },
+          "error": "SettingsError"
+        },
+        {
+          "env": {
+            "model_price_refresh_allowed_models": "[\"a\"]"
+          },
+          "result": [
+            "a"
+          ]
+        },
+        {
+          "env": {
+            "Model_price_refresh_allowed_models": "[\"a\"]"
+          },
+          "result": [
+            "a"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"b\"]",
+            "model_price_refresh_allowed_models": "[\"a\"]"
+          },
+          "result": [
+            "a"
+          ],
+          "env_order": [
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS",
+            "model_price_refresh_allowed_models"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"b\"]",
+            "model_price_refresh_allowed_models": "[\"a\"]"
+          },
+          "result": [
+            "b"
+          ],
+          "env_order": [
+            "model_price_refresh_allowed_models",
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_PRICE_REFRESH_ALLOWED_MODELS=[\"a\"]\n"
+          },
+          "result": [
+            "a"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "model_price_refresh_allowed_models=[\"a\"]\n"
+          },
+          "result": [
+            "a"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_PRICE_REFRESH_ALLOWED_MODELS=[\"a\"]\n",
+            "MODEL_PRICE_REFRESH_ALLOWED_MODELS": "[\"b\"]"
+          },
+          "result": [
+            "b"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_PRICE_REFRESH_ALLOWED_MODELS=[\"a\"]\n",
+            "model_price_refresh_allowed_models": "[\"b\"]"
+          },
+          "result": [
+            "b"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_PRICE_REFRESH_ALLOWED_MODELS=[\"b\"]\nmodel_price_refresh_allowed_models=[\"a\"]\n"
+          },
+          "result": [
+            "a"
+          ]
         }
       ]
     },
@@ -633,6 +842,7 @@
           "env": {},
           "result": null,
           "warnings": [
+            "Database connection failed: error_type=OperationalError sqlstate=unknown",
             "Could not get/create instance record: Exception"
           ]
         },
@@ -648,6 +858,7 @@
           },
           "result": null,
           "warnings": [
+            "Database connection failed: error_type=OperationalError sqlstate=unknown",
             "Could not get/create instance record: Exception"
           ]
         }

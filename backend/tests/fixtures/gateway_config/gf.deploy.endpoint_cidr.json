@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "The private-address allowlist for custom model endpoints, raw and as the parsed network list.",
-  "recorded_at_revision": "1ae721db29131e4307c5df97b5eae3292b1c0482",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -119,6 +119,470 @@
           "result": [
             "10.0.0.0/8",
             "192.168.1.0/24"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/255.0.0.0"
+          },
+          "result": [
+            "10.0.0.0/8"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.1.2.3/255.255.0.0"
+          },
+          "result": [
+            "10.1.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/0.0.0.255"
+          },
+          "result": [
+            "10.0.0.0/24"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/0.255.255.255"
+          },
+          "result": [
+            "1.0.0.0/8"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "0.0.0.0/0.0.0.1"
+          },
+          "result": [
+            "0.0.0.0/31"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/0.0.0.0"
+          },
+          "result": [
+            "0.0.0.0/0"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/255.255.255.255"
+          },
+          "result": [
+            "10.0.0.0/32"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/255.255.255.254"
+          },
+          "result": [
+            "1.2.3.4/31"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/255.0.255.0"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '10.0.0.0/255.0.255.0'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/1.0.0.0"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4/1.0.0.0'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/08"
+          },
+          "result": [
+            "10.0.0.0/8"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/ 8"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '10.0.0.0/ 8'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/+8"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4/+8'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4/'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/0x8"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4/0x8'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4/٨"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4/٨'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/32/1"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '10.0.0.0/32/1'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "010.0.0.1"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '010.0.0.1'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.02.3.4"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.02.3.4'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.256"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.256'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "١.2.3.4"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '١.2.3.4'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1.2.3.4%x"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '1.2.3.4%x'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%eth0/64"
+          },
+          "result": [
+            "fe80::/64"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%eth0"
+          },
+          "result": [
+            "fe80::1%eth0/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::%1/64"
+          },
+          "result": [
+            "fe80::%1/64"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::1%x/128"
+          },
+          "result": [
+            "::1%x/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%e th/64"
+          },
+          "result": [
+            "fe80::/64"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%/64"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry 'fe80::1%/64'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%a%b"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry 'fe80::1%a%b'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "fe80::1%a/b/64"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry 'fe80::1%a/b/64'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "2001:DB8::1/64"
+          },
+          "result": [
+            "2001:db8::/64"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "2001:db8::/ffff::"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '2001:db8::/ffff::'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "[::1]"
+          },
+          "result": [],
+          "warnings": [
+            "Ignoring invalid MODEL_ENDPOINT_ALLOWED_CIDRS entry '[::1]'"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::ffff:1.2.3.4"
+          },
+          "result": [
+            "::ffff:1.2.3.4/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::ffff:1.2.3.4/120"
+          },
+          "result": [
+            "::ffff:1.2.3.0/120"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::ffff:0:0/96"
+          },
+          "result": [
+            "::ffff:0.0.0.0/96"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::1.2.3.4"
+          },
+          "result": [
+            "::102:304/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "64:ff9b::1.2.3.4"
+          },
+          "result": [
+            "64:ff9b::102:304/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1::2:3:4:5:6:7"
+          },
+          "result": [
+            "1:0:2:3:4:5:6:7/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1:0:0:2:0:0:3:4"
+          },
+          "result": [
+            "1::2:0:0:3:4/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "1:0:0:2::3"
+          },
+          "result": [
+            "1:0:0:2::3/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "0::0:0"
+          },
+          "result": [
+            "::/128"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "::/0"
+          },
+          "result": [
+            "::/0"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": " 10.0.0.0/8 ,\u001c::1\u001f"
+          },
+          "result": [
+            "10.0.0.0/8",
+            "::1/128"
+          ]
+        },
+        {
+          "env": {
+            "model_endpoint_allowed_cidrs": "10.30.0.0/16"
+          },
+          "result": [
+            "10.30.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "Model_endpoint_allowed_cidrs": "10.30.0.0/16"
+          },
+          "result": [
+            "10.30.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.40.0.0/16",
+            "model_endpoint_allowed_cidrs": "10.30.0.0/16"
+          },
+          "result": [
+            "10.30.0.0/16"
+          ],
+          "env_order": [
+            "MODEL_ENDPOINT_ALLOWED_CIDRS",
+            "model_endpoint_allowed_cidrs"
+          ]
+        },
+        {
+          "env": {
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.40.0.0/16",
+            "model_endpoint_allowed_cidrs": "10.30.0.0/16"
+          },
+          "result": [
+            "10.40.0.0/16"
+          ],
+          "env_order": [
+            "model_endpoint_allowed_cidrs",
+            "MODEL_ENDPOINT_ALLOWED_CIDRS"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_ENDPOINT_ALLOWED_CIDRS=10.30.0.0/16\n"
+          },
+          "result": [
+            "10.30.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "model_endpoint_allowed_cidrs=10.30.0.0/16\n"
+          },
+          "result": [
+            "10.30.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_ENDPOINT_ALLOWED_CIDRS=10.30.0.0/16\n",
+            "MODEL_ENDPOINT_ALLOWED_CIDRS": "10.40.0.0/16"
+          },
+          "result": [
+            "10.40.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_ENDPOINT_ALLOWED_CIDRS=10.30.0.0/16\n",
+            "model_endpoint_allowed_cidrs": "10.40.0.0/16"
+          },
+          "result": [
+            "10.40.0.0/16"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "MODEL_ENDPOINT_ALLOWED_CIDRS=10.40.0.0/16\nmodel_endpoint_allowed_cidrs=10.30.0.0/16\n"
+          },
+          "result": [
+            "10.30.0.0/16"
           ]
         }
       ]

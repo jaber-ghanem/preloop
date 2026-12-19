@@ -204,6 +204,90 @@ def setting(
 
 _ROLES = ({"PRELOOP_SERVICE_ROLE": "gateway"}, {"PRELOOP_SERVICE_ROLE": "api"})
 
+#: The case key ``probe_child`` writes to ``.env`` in the working directory
+#: (``probe_child.DOTENV_KEY``).
+DOTENV = "<.env>"
+
+
+def source_cases(name: str, value: str, other: str) -> tuple[EnvCase, ...]:
+    """Where pydantic finds a field ``from_env`` leaves to it.
+
+    The name matches in any case, and of two spellings the one later in the
+    environment wins; a ``.env`` file in the working directory fills the
+    field when no variable does, and its keys match in any case too.
+
+    Args:
+        name: The variable, upper case.
+        value: A valid value.
+        other: A different valid value, to tell two sources apart.
+    """
+    lower = name.lower()
+    mixed = name[:1] + name[1:].lower()
+    return (
+        {lower: value},
+        {mixed: value},
+        {name: other, lower: value},
+        {lower: value, name: other},
+        {DOTENV: f"{name}={value}\n"},
+        {DOTENV: f"{lower}={value}\n"},
+        {name: other, DOTENV: f"{name}={value}\n"},
+        {lower: other, DOTENV: f"{name}={value}\n"},
+        {DOTENV: f"{name}={other}\n{lower}={value}\n"},
+    )
+
+
+def explicit_source_cases(name: str, value: str) -> tuple[EnvCase, ...]:
+    """A field ``from_env`` reads itself: exact name only, never ``.env``."""
+    return (
+        {name.lower(): value},
+        {DOTENV: f"{name}={value}\n"},
+    )
+
+
+#: ``.env`` syntax (python-dotenv 1.2.3, which ``Settings`` uses), each read
+#: into ``PRELOOP_URL``. ``KEY= # note`` is left out: python-dotenv 1.2.4
+#: reads it as empty where 1.2.3 keeps ``# note``.
+DOTENV_SYNTAX: tuple[EnvCase, ...] = tuple(
+    {DOTENV: text}
+    for text in (
+        "export PRELOOP_URL=https://a.example.com\n",
+        "export\tPRELOOP_URL=https://a.example.com\n",
+        "  PRELOOP_URL  =  https://a.example.com  \n",
+        "PRELOOP_URL=https://a.example.com # a note\n",
+        "PRELOOP_URL=https://a.example.com#anchor\n",
+        "PRELOOP_URL=#novalue\n",
+        "PRELOOP_URL='https://a.example.com # kept'\n",
+        'PRELOOP_URL="https://a.example.com" # note\n',
+        'PRELOOP_URL="a\\tb\\nc\\\\d\\\'e\\"f\\x41"\n',
+        "PRELOOP_URL='a\\tb\\'c\\\\d'\n",
+        'PRELOOP_URL="line one\nline two"\n',
+        "PRELOOP_URL='unterminated\nOTHER=x\n",
+        'PRELOOP_URL="bad" trailing\nPRELOOP_URL=https://b.example.com\n',
+        "'PRELOOP_URL'=https://a.example.com\n",
+        "PRELOOP_URL\n",
+        "PRELOOP_URL=\n",
+        "PRELOOP_URL=https://a.example.com\r\n",
+        "PRELOOP_URL=https://a.example.com\rOTHER=x\r",
+        "\ufeffPRELOOP_URL=https://a.example.com\n",
+        "# PRELOOP_URL=https://commented.example.com\n\n\n",
+        "=nokey\nPRELOOP_URL=https://a.example.com\n",
+        "PRELOOP_URL=https://a.example.com\nPRELOOP_URL=https://b.example.com\n",
+        "PRELOOP_URL=${HOST_PART}/x\n",
+        "HOST_PART=https://d.example.com\nPRELOOP_URL=${HOST_PART}/x\n",
+        "PRELOOP_URL=${HOST_PART}/x\nHOST_PART=https://d.example.com\n",
+        "PRELOOP_URL=${MISSING:-https://fallback.example.com}\n",
+        "PRELOOP_URL=${MISSING:-}x\n",
+        "PRELOOP_URL=$HOST_PART/x\n",
+        "PRELOOP_URL='${HOST_PART}'\n",
+        "PRELOOP_URL=${HOST_PART\n",
+        "PRELOOP_URL=${:-d}${A:-b}c}\n",
+        "PRELOOP_URL=   \n",
+        "PRELOOP_URL=\tv\tw\t\n",
+        "PRELOOP_URL=v\u00a0#x\n",
+        "PRELOOP_URL=caf\u00e9\n",
+    )
+)
+
 CASES: tuple[ConfigCase, ...] = (
     ConfigCase(
         id="gf.deploy.role_gateway",
@@ -277,6 +361,19 @@ CASES: tuple[ConfigCase, ...] = (
                     {"PRELOOP_SERVICE_ROLE": "api", "DATABASE_POOL_SIZE": "5"},
                     {"PRELOOP_SERVICE_ROLE": "gateway", "DATABASE_POOL_SIZE": "x"},
                     {
+                        "PRELOOP_SERVICE_ROLE": "api",
+                        "DATABASE_POOL_SIZE": "1_0",
+                        "DATABASE_MAX_OVERFLOW": "",
+                        "DATABASE_POOL_TIMEOUT": " 3 ",
+                        "DATABASE_POOL_RECYCLE": "1e3",
+                        "DATABASE_PERMISSION_SYNC_POOL_SIZE": "two",
+                    },
+                    {"PRELOOP_SERVICE_ROLE": "gateway", "database_pool_size": "3"},
+                    {
+                        "PRELOOP_SERVICE_ROLE": "gateway",
+                        DOTENV: "DATABASE_POOL_SIZE=3\n",
+                    },
+                    {
                         "PRELOOP_SERVICE_ROLE": "gateway",
                         "DATABASE_MAX_OVERFLOW": "15",
                         "DATABASE_POOL_TIMEOUT": "2",
@@ -296,6 +393,11 @@ CASES: tuple[ConfigCase, ...] = (
                 cases=(
                     {"DATABASE_PERMISSION_POOL_TIMEOUT": "1"},
                     {"DATABASE_PERMISSION_SYNC_POOL_SIZE": "4"},
+                    {
+                        "DATABASE_PERMISSION_POOL_TIMEOUT": "soon",
+                        "DATABASE_PERMISSION_SYNC_POOL_SIZE": "0",
+                        "DATABASE_POOL_SIZE": "\uff18",
+                    },
                 ),
                 note=(
                     "Permission-check pools; DATABASE_PERMISSION_<SYNC|ASYNC>_"
@@ -567,10 +669,15 @@ CASES: tuple[ConfigCase, ...] = (
             Reader(
                 env=("CODEX_UPSTREAM_WEBSOCKET",),
                 reader="settings:codex_upstream_websocket",
-                cases=({"codex_upstream_websocket": "true"},),
+                cases=(
+                    {"codex_upstream_websocket": "true"},
+                    *source_cases("CODEX_UPSTREAM_WEBSOCKET", "true", "false"),
+                    {"CODEX_UPSTREAM_WEBSOCKET": "maybe", DOTENV: "x=1\n"},
+                ),
                 note=(
-                    "Pydantic matches the variable name case-insensitively: a "
-                    "lower-case spelling is honoured too."
+                    "Pydantic matches the variable name case-insensitively, "
+                    "the later of two spellings wins, and a .env file in the "
+                    "working directory fills the field below the environment."
                 ),
             ),
         ),
@@ -599,6 +706,59 @@ CASES: tuple[ConfigCase, ...] = (
                         "MODEL_ENDPOINT_ALLOWED_CIDRS": "0.0.0.0/0,10.0.0.0/33,10.0.0.0/x"
                     },
                     {"MODEL_ENDPOINT_ALLOWED_CIDRS": "10.0.0.0/8 , , 192.168.1.7/24"},
+                    *(
+                        {"MODEL_ENDPOINT_ALLOWED_CIDRS": token}
+                        for token in (
+                            "10.0.0.0/255.0.0.0",
+                            "10.1.2.3/255.255.0.0",
+                            "10.0.0.0/0.0.0.255",
+                            "1.2.3.4/0.255.255.255",
+                            "0.0.0.0/0.0.0.1",
+                            "10.0.0.0/0.0.0.0",
+                            "10.0.0.0/255.255.255.255",
+                            "1.2.3.4/255.255.255.254",
+                            "10.0.0.0/255.0.255.0",
+                            "1.2.3.4/1.0.0.0",
+                            "10.0.0.0/08",
+                            "10.0.0.0/ 8",
+                            "1.2.3.4/+8",
+                            "1.2.3.4/",
+                            "1.2.3.4/0x8",
+                            "1.2.3.4/\u0668",
+                            "10.0.0.0/32/1",
+                            "010.0.0.1",
+                            "1.02.3.4",
+                            "1.2.3",
+                            "1.2.3.256",
+                            "\u0661.2.3.4",
+                            "1.2.3.4%x",
+                            "fe80::1%eth0/64",
+                            "fe80::1%eth0",
+                            "fe80::%1/64",
+                            "::1%x/128",
+                            "fe80::1%e th/64",
+                            "fe80::1%/64",
+                            "fe80::1%a%b",
+                            "fe80::1%a/b/64",
+                            "2001:DB8::1/64",
+                            "2001:db8::/ffff::",
+                            "[::1]",
+                            "::ffff:1.2.3.4",
+                            "::ffff:1.2.3.4/120",
+                            "::ffff:0:0/96",
+                            "::1.2.3.4",
+                            "64:ff9b::1.2.3.4",
+                            "1::2:3:4:5:6:7",
+                            "1:0:0:2:0:0:3:4",
+                            "1:0:0:2::3",
+                            "0::0:0",
+                            "::/0",
+                            "\u00a010.0.0.0/8\u2003,\x1c::1\x1f",
+                        )
+                    ),
+                    *source_cases(
+                        "MODEL_ENDPOINT_ALLOWED_CIDRS", "10.30.0.0/16", "10.40.0.0/16"
+                    ),
                 ),
             ),
         ),
@@ -787,6 +947,41 @@ CASES: tuple[ConfigCase, ...] = (
                 reader="const:preloop.logging:ROOT_LOG_LEVEL",
                 cases=({"ROOT_LOG_LEVEL": "info"},),
             ),
+            Reader(
+                env=("LOG_LEVEL", "ROOT_LOG_LEVEL"),
+                reader="probe:logging_config",
+                cases=(
+                    *(
+                        {"LOG_LEVEL": value}
+                        for value in (
+                            "debug",
+                            "Warning",
+                            "warn",
+                            "fatal",
+                            "critical",
+                            "notset",
+                            " INFO ",
+                            "INFO\n",
+                            "verbose",
+                            "10",
+                            "",
+                            "\u0131nfo",
+                            "\u017fome",
+                        )
+                    ),
+                    {"ROOT_LOG_LEVEL": "error"},
+                    {"ROOT_LOG_LEVEL": "loud"},
+                    {"ROOT_LOG_LEVEL": ""},
+                    {"log_level": "verbose"},
+                    {DOTENV: "LOG_LEVEL=verbose\n"},
+                ),
+                note=(
+                    "start_server configures logging first: dictConfig takes "
+                    "the upper-cased name (str.upper, so a dotless i counts) "
+                    "and stops the process on any other value. The result is "
+                    "the numeric level of the preloop and root loggers."
+                ),
+            ),
             setting("APP_NAME", "str", "Example Gateway"),
             setting(
                 "VERSION",
@@ -798,6 +993,28 @@ CASES: tuple[ConfigCase, ...] = (
                 ),
             ),
             setting("PRELOOP_URL", "str", "https://preloop.example.com"),
+            Reader(
+                env=("PRELOOP_URL",),
+                reader="settings:preloop_url",
+                cases=(
+                    *source_cases(
+                        "PRELOOP_URL",
+                        "https://a.example.com",
+                        "https://b.example.com",
+                    ),
+                    {"PRELOOP_URL": "", DOTENV: "PRELOOP_URL=https://a.example.com\n"},
+                    {"HOST_PART": "https://e.example.com", **DOTENV_SYNTAX[22]},
+                    {"HOST_PART": "https://e.example.com", **DOTENV_SYNTAX[23]},
+                    {"HOST_PART": "https://e.example.com", **DOTENV_SYNTAX[24]},
+                    *DOTENV_SYNTAX,
+                ),
+                note=(
+                    "Implicit field: any case, the later spelling wins, and "
+                    "the working directory's .env (python-dotenv syntax, "
+                    "${VAR} expanded from earlier lines first, then the "
+                    "environment) fills it below the environment."
+                ),
+            ),
             Reader(
                 env=(
                     "PRELOOP_SSL_VERIFY",
@@ -1106,6 +1323,15 @@ CASES: tuple[ConfigCase, ...] = (
                 note="Only the exact string 'true' counts as test mode.",
             ),
             setting("DISABLE_RBAC", "bool"),
+            Reader(
+                env=("DISABLE_RBAC",),
+                reader="settings:disable_rbac",
+                cases=explicit_source_cases("DISABLE_RBAC", "true"),
+                note=(
+                    "from_env reads this one with os.getenv: the exact name "
+                    "only, and a .env file does not reach it."
+                ),
+            ),
             setting("API_KEY_SCOPE_ENFORCEMENT", "str", "audit"),
             Reader(
                 env=("API_KEY_SCOPE_ENFORCEMENT",),
@@ -1283,6 +1509,34 @@ CASES: tuple[ConfigCase, ...] = (
                     },
                     {"MODEL_PRICE_REFRESH_ALLOWED_MODELS": "gpt-4o-mini,claude-sonnet"},
                     {"MODEL_PRICE_REFRESH_ALLOWED_MODELS": ""},
+                    *(
+                        {"MODEL_PRICE_REFRESH_ALLOWED_MODELS": value}
+                        for value in (
+                            "null",
+                            " null ",
+                            "[]",
+                            ' \t["a"]\n ',
+                            "\u00a0[]",
+                            "[1]",
+                            "[true]",
+                            "[null]",
+                            "[NaN]",
+                            '["a",]',
+                            '"a"',
+                            '[["a"]]',
+                            '{"a": 1}',
+                            "{}",
+                            "1",
+                            "true",
+                            "NaN",
+                            '["\\u00e9", "\\ud83d\\ude00"]',
+                            '["a"] ["b"]',
+                            "Null",
+                        )
+                    ),
+                    *source_cases(
+                        "MODEL_PRICE_REFRESH_ALLOWED_MODELS", '["a"]', '["b"]'
+                    ),
                 ),
                 note=(
                     "A list field read implicitly by pydantic: the value must be "

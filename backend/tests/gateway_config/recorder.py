@@ -79,12 +79,15 @@ def _record_readers(case: ConfigCase) -> list[dict[str, Any]]:
     )
     documents: list[dict[str, Any]] = []
     for reader, outcome in zip(readers, answer, strict=True):
-        for result in outcome["cases"]:
+        declared = [{}, *(dict(env) for env in reader.cases)]
+        for result, env in zip(outcome["cases"], declared, strict=True):
             if result.get("error") in _CATALOG_ERRORS:
                 raise AssertionError(
                     f"{case.id}: reader {reader.reader} raised {result['error']} "
                     f"for env {result['env']}; fix the catalog entry."
                 )
+            if _order_matters(env):
+                result["env_order"] = list(env)
         document: dict[str, Any] = {
             "env": list(reader.env),
             "reader": reader.reader,
@@ -100,6 +103,17 @@ def _record_readers(case: ConfigCase) -> list[dict[str, Any]]:
         document["cases"] = outcome["cases"]
         documents.append(document)
     return documents
+
+
+def _order_matters(env: dict[str, Any]) -> bool:
+    """Whether two names in ``env`` differ only in case.
+
+    Pydantic reads the environment case-insensitively and keeps the last of
+    such names, so their order is part of the case; the probe answers with
+    sorted keys, which would lose it.
+    """
+    folded = [name.lower() for name in env]
+    return len(set(folded)) != len(folded)
 
 
 def _record_role(role: str) -> dict[str, Any]:

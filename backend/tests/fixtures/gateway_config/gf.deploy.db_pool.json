@@ -5,7 +5,7 @@
     "C2"
   ],
   "description": "Database pool sizing: the Settings view, the pool kwargs each engine is built with per role, the health and auth engines, and the gateway chart's pool env.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -75,6 +75,56 @@
             "DATABASE_POOL_SIZE": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "DATABASE_POOL_SIZE": "99999999999999999999"
+          },
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -117,6 +167,56 @@
             "DATABASE_MAX_OVERFLOW": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "99999999999999999999"
+          },
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -159,6 +259,56 @@
             "DATABASE_POOL_TIMEOUT": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "DATABASE_POOL_TIMEOUT": "99999999999999999999"
+          },
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -201,6 +351,56 @@
             "DATABASE_POOL_RECYCLE": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "DATABASE_POOL_RECYCLE": "99999999999999999999"
+          },
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -294,6 +494,60 @@
             "pool_size": 10,
             "pool_timeout": 5,
             "pool_use_lifo": true
+          },
+          "warnings": [
+            "Invalid DATABASE_POOL_SIZE='x'; using default 10"
+          ]
+        },
+        {
+          "env": {
+            "DATABASE_MAX_OVERFLOW": "",
+            "DATABASE_PERMISSION_SYNC_POOL_SIZE": "two",
+            "DATABASE_POOL_RECYCLE": "1e3",
+            "DATABASE_POOL_SIZE": "1_0",
+            "DATABASE_POOL_TIMEOUT": " 3 ",
+            "PRELOOP_SERVICE_ROLE": "api"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 8,
+            "pool_timeout": 3,
+            "pool_use_lifo": true
+          },
+          "warnings": [
+            "Invalid DATABASE_MAX_OVERFLOW=''; using default 20",
+            "Invalid DATABASE_POOL_RECYCLE='1e3'; using default 1800",
+            "Invalid DATABASE_PERMISSION_SYNC_POOL_SIZE='two'; using default 2"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_SERVICE_ROLE": "gateway",
+            "database_pool_size": "3"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 10,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
+          }
+        },
+        {
+          "env": {
+            "<.env>": "DATABASE_POOL_SIZE=3\n",
+            "PRELOOP_SERVICE_ROLE": "gateway"
+          },
+          "result": {
+            "max_overflow": 20,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 10,
+            "pool_timeout": 5,
+            "pool_use_lifo": true
           }
         },
         {
@@ -359,6 +613,24 @@
             "pool_timeout": 3,
             "pool_use_lifo": true
           }
+        },
+        {
+          "env": {
+            "DATABASE_PERMISSION_POOL_TIMEOUT": "soon",
+            "DATABASE_PERMISSION_SYNC_POOL_SIZE": "0",
+            "DATABASE_POOL_SIZE": "８"
+          },
+          "result": {
+            "max_overflow": 0,
+            "pool_pre_ping": true,
+            "pool_recycle": 1800,
+            "pool_size": 1,
+            "pool_timeout": 3,
+            "pool_use_lifo": true
+          },
+          "warnings": [
+            "Invalid DATABASE_PERMISSION_POOL_TIMEOUT='soon'; using default 3"
+          ]
         }
       ]
     },
@@ -462,7 +734,10 @@
               "size": 1,
               "timeout": 3
             }
-          }
+          },
+          "warnings": [
+            "Invalid DATABASE_AUTH_POOL_SIZE='x'; using default 2"
+          ]
         }
       ]
     }

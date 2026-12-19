@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "The Codex upstream WebSocket switch and its socket caps.",
-  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -382,7 +382,7 @@
         "CODEX_UPSTREAM_WEBSOCKET"
       ],
       "reader": "settings:codex_upstream_websocket",
-      "note": "Pydantic matches the variable name case-insensitively: a lower-case spelling is honoured too.",
+      "note": "Pydantic matches the variable name case-insensitively, the later of two spellings wins, and a .env file in the working directory fills the field below the environment.",
       "cases": [
         {
           "env": {},
@@ -393,6 +393,79 @@
             "codex_upstream_websocket": "true"
           },
           "result": true
+        },
+        {
+          "env": {
+            "codex_upstream_websocket": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "Codex_upstream_websocket": "true"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "false",
+            "codex_upstream_websocket": "true"
+          },
+          "result": true,
+          "env_order": [
+            "CODEX_UPSTREAM_WEBSOCKET",
+            "codex_upstream_websocket"
+          ]
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "false",
+            "codex_upstream_websocket": "true"
+          },
+          "result": false,
+          "env_order": [
+            "codex_upstream_websocket",
+            "CODEX_UPSTREAM_WEBSOCKET"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "CODEX_UPSTREAM_WEBSOCKET=true\n"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "<.env>": "codex_upstream_websocket=true\n"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "<.env>": "CODEX_UPSTREAM_WEBSOCKET=true\n",
+            "CODEX_UPSTREAM_WEBSOCKET": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "<.env>": "CODEX_UPSTREAM_WEBSOCKET=true\n",
+            "codex_upstream_websocket": "false"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "<.env>": "CODEX_UPSTREAM_WEBSOCKET=false\ncodex_upstream_websocket=true\n"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "<.env>": "x=1\n",
+            "CODEX_UPSTREAM_WEBSOCKET": "maybe"
+          },
+          "error": "ValidationError"
         }
       ]
     }

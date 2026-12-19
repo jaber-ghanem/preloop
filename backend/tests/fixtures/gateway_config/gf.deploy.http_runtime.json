@@ -7,7 +7,7 @@
     "R13"
   ],
   "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
-  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -1197,6 +1197,161 @@
     },
     {
       "env": [
+        "LOG_LEVEL",
+        "ROOT_LOG_LEVEL"
+      ],
+      "reader": "probe:logging_config",
+      "note": "start_server configures logging first: dictConfig takes the upper-cased name (str.upper, so a dotless i counts) and stops the process on any other value. The result is the numeric level of the preloop and root loggers.",
+      "cases": [
+        {
+          "env": {},
+          "result": {
+            "preloop": 20,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "debug"
+          },
+          "result": {
+            "preloop": 10,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "Warning"
+          },
+          "result": {
+            "preloop": 30,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "warn"
+          },
+          "result": {
+            "preloop": 30,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "fatal"
+          },
+          "result": {
+            "preloop": 50,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "critical"
+          },
+          "result": {
+            "preloop": 50,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "notset"
+          },
+          "result": {
+            "preloop": 0,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": " INFO "
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "INFO\n"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "verbose"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "10"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": ""
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "ınfo"
+          },
+          "result": {
+            "preloop": 20,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "LOG_LEVEL": "ſome"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ROOT_LOG_LEVEL": "error"
+          },
+          "result": {
+            "preloop": 20,
+            "root": 40
+          }
+        },
+        {
+          "env": {
+            "ROOT_LOG_LEVEL": "loud"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ROOT_LOG_LEVEL": ""
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "log_level": "verbose"
+          },
+          "result": {
+            "preloop": 20,
+            "root": 30
+          }
+        },
+        {
+          "env": {
+            "<.env>": "LOG_LEVEL=verbose\n"
+          },
+          "result": {
+            "preloop": 20,
+            "root": 30
+          }
+        }
+      ]
+    },
+    {
+      "env": [
         "APP_NAME"
       ],
       "reader": "settings:app_name",
@@ -1265,6 +1420,323 @@
             "PRELOOP_URL": ""
           },
           "result": ""
+        }
+      ]
+    },
+    {
+      "env": [
+        "PRELOOP_URL"
+      ],
+      "reader": "settings:preloop_url",
+      "note": "Implicit field: any case, the later spelling wins, and the working directory's .env (python-dotenv syntax, ${VAR} expanded from earlier lines first, then the environment) fills it below the environment.",
+      "cases": [
+        {
+          "env": {},
+          "result": "http://localhost:8000"
+        },
+        {
+          "env": {
+            "preloop_url": "https://a.example.com"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "Preloop_url": "https://a.example.com"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "PRELOOP_URL": "https://b.example.com",
+            "preloop_url": "https://a.example.com"
+          },
+          "result": "https://a.example.com",
+          "env_order": [
+            "PRELOOP_URL",
+            "preloop_url"
+          ]
+        },
+        {
+          "env": {
+            "PRELOOP_URL": "https://b.example.com",
+            "preloop_url": "https://a.example.com"
+          },
+          "result": "https://b.example.com",
+          "env_order": [
+            "preloop_url",
+            "PRELOOP_URL"
+          ]
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "preloop_url=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\n",
+            "PRELOOP_URL": "https://b.example.com"
+          },
+          "result": "https://b.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\n",
+            "preloop_url": "https://b.example.com"
+          },
+          "result": "https://b.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://b.example.com\npreloop_url=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\n",
+            "PRELOOP_URL": ""
+          },
+          "result": ""
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${HOST_PART}/x\n",
+            "HOST_PART": "https://e.example.com"
+          },
+          "result": "https://e.example.com/x"
+        },
+        {
+          "env": {
+            "<.env>": "HOST_PART=https://d.example.com\nPRELOOP_URL=${HOST_PART}/x\n",
+            "HOST_PART": "https://e.example.com"
+          },
+          "result": "https://d.example.com/x"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${HOST_PART}/x\nHOST_PART=https://d.example.com\n",
+            "HOST_PART": "https://e.example.com"
+          },
+          "result": "https://e.example.com/x"
+        },
+        {
+          "env": {
+            "<.env>": "export PRELOOP_URL=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "export\tPRELOOP_URL=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "  PRELOOP_URL  =  https://a.example.com  \n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com # a note\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com#anchor\n"
+          },
+          "result": "https://a.example.com#anchor"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=#novalue\n"
+          },
+          "result": "#novalue"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL='https://a.example.com # kept'\n"
+          },
+          "result": "https://a.example.com # kept"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\"https://a.example.com\" # note\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\"a\\tb\\nc\\\\d\\'e\\\"f\\x41\"\n"
+          },
+          "result": "a\tb\nc\\d'e\"f\\x41"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL='a\\tb\\'c\\\\d'\n"
+          },
+          "result": "a\\tb'c\\d"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\"line one\nline two\"\n"
+          },
+          "result": "line one\nline two"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL='unterminated\nOTHER=x\n"
+          },
+          "result": "http://localhost:8000"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\"bad\" trailing\nPRELOOP_URL=https://b.example.com\n"
+          },
+          "result": "https://b.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "'PRELOOP_URL'=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL\n"
+          },
+          "result": "http://localhost:8000"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\n"
+          },
+          "result": ""
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\r\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\rOTHER=x\r"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "﻿PRELOOP_URL=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "# PRELOOP_URL=https://commented.example.com\n\n\n"
+          },
+          "result": "http://localhost:8000"
+        },
+        {
+          "env": {
+            "<.env>": "=nokey\nPRELOOP_URL=https://a.example.com\n"
+          },
+          "result": "https://a.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=https://a.example.com\nPRELOOP_URL=https://b.example.com\n"
+          },
+          "result": "https://b.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${HOST_PART}/x\n"
+          },
+          "result": "/x"
+        },
+        {
+          "env": {
+            "<.env>": "HOST_PART=https://d.example.com\nPRELOOP_URL=${HOST_PART}/x\n"
+          },
+          "result": "https://d.example.com/x"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${HOST_PART}/x\nHOST_PART=https://d.example.com\n"
+          },
+          "result": "/x"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${MISSING:-https://fallback.example.com}\n"
+          },
+          "result": "https://fallback.example.com"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${MISSING:-}x\n"
+          },
+          "result": "x"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=$HOST_PART/x\n"
+          },
+          "result": "$HOST_PART/x"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL='${HOST_PART}'\n"
+          },
+          "result": ""
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${HOST_PART\n"
+          },
+          "result": "${HOST_PART"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=${:-d}${A:-b}c}\n"
+          },
+          "result": "dbc}"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=   \n"
+          },
+          "result": ""
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=\tv\tw\t\n"
+          },
+          "result": "v\tw"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=v #x\n"
+          },
+          "result": "v"
+        },
+        {
+          "env": {
+            "<.env>": "PRELOOP_URL=café\n"
+          },
+          "result": "café"
         }
       ]
     },

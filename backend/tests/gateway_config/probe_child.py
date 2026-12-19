@@ -32,6 +32,7 @@ import ipaddress
 import json
 import logging
 import os
+import subprocess
 import sys
 import warnings
 from collections.abc import Callable, Iterator, Mapping
@@ -56,6 +57,11 @@ _CASE_DEFAULTS = {
     "DATABASE_URL": _PROBE_DATABASE_URL,
     "SECRET_KEY": "config-corpus-signing-key-0123456789abcdef",
 }
+
+#: The case key whose value becomes the ``.env`` file in the working
+#: directory, which ``Settings`` reads for the fields pydantic fills. No
+#: variable can have this name, so it never reaches the environment.
+DOTENV_KEY = "<.env>"
 
 
 def _jsonable(value: Any) -> Any:
@@ -101,7 +107,9 @@ class _Capture(logging.Handler):
 
     The ``preloop`` logger does not propagate (``preloop/logging.py``), so the
     handler is attached to it and to the root logger; a record reaching both
-    is kept once.
+    is kept once. Modules that log through loguru (the database session
+    helpers) reach :meth:`loguru_sink` instead, in the same list, so the
+    order of the two kinds is kept.
     """
 
     def __init__(self) -> None:
@@ -119,6 +127,9 @@ class _Capture(logging.Handler):
         self._records.append(record)
         self.messages.append(record.getMessage())
 
+    def loguru_sink(self, message: Any) -> None:
+        self.messages.append(message.record["message"])
+
 
 @contextmanager
 def _case_environment(
@@ -133,7 +144,13 @@ def _case_environment(
     os.environ.clear()
     os.environ.update(base)
     os.environ.update(_CASE_DEFAULTS)
+    dotenv = env.get(DOTENV_KEY)
+    if dotenv is not None:
+        with open(".env", "w", encoding="utf-8", newline="") as handle:
+            handle.write(dotenv)
     for key, value in env.items():
+        if key == DOTENV_KEY:
+            continue
         if value is None:
             os.environ.pop(key, None)
         else:
@@ -143,6 +160,8 @@ def _case_environment(
     finally:
         os.environ.clear()
         os.environ.update(saved)
+        if dotenv is not None:
+            os.remove(".env")
 
 
 def _resolve(module_name: str, qualname: str) -> Any:
@@ -288,6 +307,35 @@ def _probe_client_identity_env() -> Any:
     }
 
 
+def _probe_logging_config() -> Any:
+    """Configure logging the way ``start_server`` does, in a fresh process.
+
+    ``LOG_LEVEL`` and ``ROOT_LOG_LEVEL`` are read when ``preloop.logging`` is
+    imported, and ``dictConfig`` rejects a level it does not know, which ends
+    the server with a traceback. A subprocess keeps that configuration out of
+    the recorder. The result is the numeric level of the ``preloop`` logger
+    and of the root logger; a rejected level is the ``ValueError``.
+    """
+    script = (
+        "import json, logging, preloop.logging as l\n"
+        "l.configure_logging()\n"
+        "print(json.dumps({'preloop': logging.getLogger('preloop').level,"
+        " 'root': logging.getLogger().level}))\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        env={**os.environ, "PYTHONPATH": str(PurePath(__file__).parents[2])},
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    if completed.returncode != 0:
+        last = completed.stderr.strip().splitlines()[-1]
+        raise ValueError(last)
+    return json.loads(completed.stdout.strip().splitlines()[-1])
+
+
 def _probe_local_cost_map_env() -> Any:
     """``LITELLM_LOCAL_MODEL_COST_MAP`` after the gateway pins its default."""
     from preloop.services.litellm_cost_map import pin_local_litellm_cost_map
@@ -304,6 +352,7 @@ _PROBES: dict[str, Callable[[], Any]] = {
     "pool_hold_diagnostics": _probe_pool_hold_diagnostics,
     "client_identity_env": _probe_client_identity_env,
     "local_cost_map_env": _probe_local_cost_map_env,
+    "logging_config": _probe_logging_config,
 }
 
 
@@ -351,10 +400,18 @@ def _run_case(
     redact: bool = False,
 ) -> dict[str, Any]:
     """Evaluate one reader under one environment and describe the outcome."""
+    from loguru import logger as loguru_logger
+
     capture = _Capture()
     loggers = (logging.getLogger(), logging.getLogger("preloop"))
     for logger in loggers:
         logger.addHandler(capture)
+    sink = loguru_logger.add(
+        capture.loguru_sink,
+        level="WARNING",
+        format="{message}",
+        filter=lambda record: str(record["name"]).startswith("preloop"),
+    )
     outcome: dict[str, Any] = {}
     try:
         with _case_environment(base, env), warnings.catch_warnings(record=True):
@@ -373,6 +430,7 @@ def _run_case(
     finally:
         for logger in loggers:
             logger.removeHandler(capture)
+        loguru_logger.remove(sink)
     if capture.messages:
         outcome["warnings"] = capture.messages
     return outcome

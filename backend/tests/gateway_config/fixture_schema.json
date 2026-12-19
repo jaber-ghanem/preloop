@@ -50,7 +50,7 @@
       }
     },
     "case": {
-      "description": "Environment in, parsed value or exception class out. A null env value means the variable is unset.",
+      "description": "Environment in, parsed value or exception class out. A null env value means the variable is unset; the key \"<.env>\" holds the text of the .env file in the working directory. env_order lists the names in environment order when two differ only in case (pydantic keeps the later).",
       "type": "object",
       "required": ["env"],
       "additionalProperties": false,
@@ -59,7 +59,8 @@
         "env": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
         "result": {},
         "error": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
-        "warnings": {"type": "array", "items": {"type": "string"}}
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "env_order": {"type": "array", "items": {"type": "string"}}
       }
     },
     "static": {

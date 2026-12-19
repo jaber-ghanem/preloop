@@ -5,7 +5,7 @@
     "C8"
   ],
   "description": "Switches that change what starts rather than what a request does: test mode, schema and seed data initialisation, execution recovery, RBAC, API key scope enforcement, the audit outbox and restricted runtime credentials.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
   "readers": [
     {
       "env": [
@@ -141,6 +141,31 @@
         {
           "env": {
             "DISABLE_RBAC": ""
+          },
+          "result": false
+        }
+      ]
+    },
+    {
+      "env": [
+        "DISABLE_RBAC"
+      ],
+      "reader": "settings:disable_rbac",
+      "note": "from_env reads this one with os.getenv: the exact name only, and a .env file does not reach it.",
+      "cases": [
+        {
+          "env": {},
+          "result": false
+        },
+        {
+          "env": {
+            "disable_rbac": "true"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "<.env>": "DISABLE_RBAC=true\n"
           },
           "result": false
         }

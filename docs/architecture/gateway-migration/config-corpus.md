@@ -113,8 +113,10 @@ A document has at least one of five sections.
   - `const:<module>:<NAME>` reloads a module-level constant;
   - `probe:<name>` reads an object the app builds, such as the CORS middleware.
 - Every case runs in a fresh interpreter whose environment holds only `PATH`, `HOME`, a dummy database URL, a synthetic signing key and the case's variables. Values from the developer's shell cannot leak in.
-- A case records `result` or the exception class as `error`, plus any `preloop` log warnings.
+- A case records `result` or the exception class as `error`, plus any `preloop` log warnings (standard logging and loguru, in the order they were logged).
 - A `null` value in a case's `env` means unset.
+- The `env` key `<.env>` is the text of a `.env` file in the working directory, which `Settings` reads for the fields pydantic fills.
+- `env_order` lists a case's names in environment order when two differ only in case: pydantic matches names case-insensitively and keeps the later one.
 - A reader with `"redacted": true` stores only `<set>` or `<empty>`.
 
 **`static`**

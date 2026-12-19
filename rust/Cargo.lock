@@ -147,6 +147,7 @@ dependencies = [
  "axum",
  "gateway-core",
  "http-body-util",
+ "regex",
  "serde_json",
  "tokio",
  "tower",

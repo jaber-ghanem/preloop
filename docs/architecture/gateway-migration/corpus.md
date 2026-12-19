@@ -47,6 +47,26 @@ Gateway behavior drifted from fixture gf.openai.chat.stream.text:
   + gateway_response.sse_frames[3].data: unexpected ('[DONE]')
 ```
 
+## Replaying in Rust
+
+`rust/crates/gateway-http/tests/golden_replay/` drives the Rust router in-process
+(`tower::oneshot`) from each fixture's `client_request`, keeps the response headers on
+`corpus.HEADER_ALLOWLIST`, normalizes the answer with a port of `normalize.py`
+(`normalize.rs`) and compares it with `gateway_response`. A fixture is either in `REPLAYED`
+and must match, or in `tests/golden_unported.json`, which may only shrink; the test fails for
+a fixture that is neither, both, or gone.
+
+Two fixtures replay today: `gf.deploy.ping` (the first recorded route, `GET /api/v1/ping`,
+with an injected clock) and `gf.http.cors` (the preflight, answered by the HSTS and CORS layer
+before routing). The other 327 are classified by what blocks them, in the order a fixture
+needs them: 223 an upstream exchange (provider adapters, T3.x), 100 only the Python seed
+(an alias, model and credential the control plane must serve, T1.x), 3 earlier requests in
+the same case, and 1 an SSE stream. A fixture's blocker is computed from its content, so the
+counts move when fixtures do. The normalizer's two per-run seed rules (the upstream's URL and
+minted literals) are not ported; they arrive with the first fixture that has an upstream.
+Timestamps are normalized away, so the format of `/api/v1/ping`'s timestamp is pinned by a
+unit test of `utc_isoformat`, not by the corpus.
+
 ## Document format
 
 See `fixture_schema.json` for the normative version; every stored file is

@@ -70,7 +70,11 @@ Observable unless noted.
   - The `not_ported.json` and `inert_env.json` reasons from A6 are corrected. `FORWARDED_ALLOW_IPS` and `WEB_CONCURRENCY` are now declared as uvicorn reads, and deferred.
   - Each item is a recorded case, and mutations of each fail a test.
 - Found while doing it, not yet matched:
-  - `create_app` imports `preloop.sync.config`, which calls `load_dotenv()`. That loads the first `.env` found walking up from the installed package directory (`/app/backend/preloop/sync` in the image) into `os.environ`, for every variable not already set. Every reader that runs after `create_app` then sees it, `os.getenv` readers included. The Rust binary has no package directory to start that walk from, so this needs a ruling. In the image both walks reach `/app/.env`, the working directory, which `.dockerignore` keeps out of the build.
+  - `create_app` imports `preloop.sync.config`, which calls `load_dotenv()`. That loads the first `.env` found walking up from the installed package directory (`/app/backend/preloop/sync` in the image) into `os.environ`, for every variable not already set.
+    - **Ruling: not copied.** `preloop.server` imports `preloop.config`, and builds `Settings`, before `create_app` runs (checked with `-X importtime` and `sys.modules`), so no `Settings` field sees this file. Only `os.getenv` readers that run later could.
+    - Copying it would make the same variable mean different things depending on when it is read. It also needs a package directory the Rust binary does not have.
+    - It changes nothing in deployments: the image has no `.env` (`.dockerignore`), Helm and Compose set real variables, and `start.sh` exports `.env` before starting the server, so `load_dotenv` sets nothing.
+    - Revisit if a deployment is found that relies on a `.env` the server never exports.
   - python-dotenv logs "could not parse statement" for a bad line through the `dotenv.main` logger. Rust skips the line silently.
   - A lone surrogate escape in the price list reads as U+FFFD, the same gap as the error detail.
 - Still open in config: role and arguments, and the warning and error output format (process slice).

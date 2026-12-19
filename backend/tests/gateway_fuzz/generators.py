@@ -249,6 +249,7 @@ _TEXTS = [
     " ",
     "x" * 40,
     "é日本😀",
+    "z" * 450,
     "multi\nline",
     "a" * 200,
     "null",
@@ -273,12 +274,14 @@ def _json_leaf(r: random.Random) -> Any:
             "é",
             "",
             "  ",
+            "t" * 100,
+            "e" * 79,
         ]
     )
 
 
 def _body(r: random.Random) -> str:
-    kind = r.randrange(8)
+    kind = r.randrange(9)
     msg = r.choice(_TEXTS)
     if kind == 0:
         err = {"message": msg}
@@ -301,16 +304,39 @@ def _body(r: random.Random) -> str:
             "detail": msg,
             "error": {"message": r.choice(_TEXTS), "metadata": {"raw": _json_leaf(r)}},
         }
-    else:
+    elif kind == 7:
         doc = {"error": {"message": msg, "type": "x"}}
         text = json.dumps(doc)
         return text[: r.randint(1, len(text))]
+    else:
+        names = [
+            r.choice(
+                ["openai", "azure", "p" * 70, "é" * 30, 3, None, ["n"], {"a": 1}, ""]
+            )
+            for _ in range(r.randint(0, 5))
+        ]
+        doc = {"error": {"message": msg, "metadata": {"requested_providers": names}}}
     return json.dumps(doc, ensure_ascii=r.random() < 0.5)
 
 
 def detail_extraction(r: random.Random) -> dict[str, Any]:
     """One raw exception message for ``extract_upstream_error_detail``."""
-    pad = r.choice(["", "", " ", "\n", "\t "])
+    pad = r.choice(
+        [
+            "",
+            "",
+            " ",
+            "\n",
+            "\t ",
+            "\x1c",
+            "\x1f ",
+            "\x85",
+            "\xa0",
+            "\u2003",
+            "\ufeff",
+            "\u200b",
+        ]
+    )
     raw = pad + r.choice(_PREFIXES) + r.choice(_MARKERS) + _body(r) + pad
     return {"raw": raw}
 

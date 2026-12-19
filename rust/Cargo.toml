@@ -1,0 +1,32 @@
+# Workspace for the Rust model gateway (see docs/architecture/gateway-migration/).
+[workspace]
+resolver = "3"
+members = [
+    "crates/gateway-core",
+    "crates/gateway-http",
+    "crates/gateway-providers",
+    "crates/gateway-relay",
+    "crates/gateway-accounting",
+    "crates/gateway-control-client",
+    "crates/gateway-bin",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+repository = "https://github.com/preloop/preloop"
+publish = false
+
+# Lint policy lives here, not in the CI command line. A developer running
+# `cargo clippy` locally gets the same verdict CI does, and adding a lint is a
+# reviewable diff in a manifest rather than an edit to a workflow file.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

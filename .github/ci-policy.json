@@ -36,6 +36,9 @@
     "cli": [
       "cli/**"
     ],
+    "rust": [
+      "rust/**"
+    ],
     "egress": [
       "environments/egress-proxy/**"
     ],

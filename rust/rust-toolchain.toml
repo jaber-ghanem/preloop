@@ -1,0 +1,16 @@
+# The toolchain the gateway is built and linted with, pinned to an exact
+# release.
+#
+# `stable` would mean the compiler changes under CI without a commit: a lint
+# added in a new release turns a green branch red with nothing in the diff to
+# explain it, and `cargo build` on a developer machine is a different compiler
+# from the one that produced the image. An exact version makes a toolchain
+# bump a reviewable change like any other, and dependabot does not update this
+# file, so the bump is deliberate.
+#
+# Bumping: change `channel`, run the lane in `docs/architecture/gateway-migration/rust-ci.md`
+# locally, and fix what the new release's lints find in the same commit.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

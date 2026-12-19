@@ -1,0 +1,21 @@
+[package]
+name = "gateway-core"
+description = "Shared types and build provenance for the Preloop Rust gateway."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case", "perf"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+# Without it serde_json parses a large float up to one ulp off, which made a
+# recorded retry delay look different from the value Python wrote.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[lints]
+workspace = true

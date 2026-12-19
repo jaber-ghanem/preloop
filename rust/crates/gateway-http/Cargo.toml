@@ -1,0 +1,37 @@
+[package]
+name = "gateway-http"
+description = "HTTP ingress for the Preloop Rust gateway."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# `POST /__test/echo`, for tests that hold a request open. Never in a release
+# build: gateway-bin turns it on through a dev-dependency, which Cargo only
+# unifies while tests are being built.
+test-routes = []
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+bytes = "1"
+gateway-core = { version = "0.0.0", path = "../gateway-core" }
+http-body = "1"
+httpdate = "1"
+hyper = { version = "1", default-features = false, features = ["http1", "server"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+socket2 = { version = "0.6", features = ["all"] }
+tokio = { version = "1", default-features = false, features = ["net", "rt-multi-thread", "macros", "signal", "time", "sync"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["io-util", "time", "sync", "net", "macros", "rt-multi-thread"] }
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case", "perf"] }
+http-body-util = { version = "0.1", features = ["channel"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+[lints]
+workspace = true

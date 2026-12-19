@@ -20,16 +20,16 @@ mod env;
 mod hsts;
 mod implicit;
 mod roles;
-mod services;
+pub(crate) mod services;
 mod startup;
 
 pub use env::{Env, PYDANTIC_FIELDS};
 pub use hsts::{HstsSettings, ONE_YEAR_SECONDS};
-pub use roles::RoleFacts;
+pub use roles::{RoleFacts, service_role};
 pub use services::{
     FlagMode, FloatRule, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
 };
-pub use startup::{ServerConfig, StartupError, Validated, validate};
+pub use startup::{Port, ServerConfig, StartupError, Validated, Warning, validate};
 
 /// How a value that fails to parse is reported. The names are the Python
 /// exception classes the corpus records, because the class says *where* the

@@ -27,7 +27,7 @@ Observable unless noted.
 - HSTS: Rust reads only the first `X-Forwarded-Proto` value (Python takes the last from a trusted peer), rejects non-ASCII values, and treats an absolute-form `https://` request target as https. `HSTS_MAX_AGE` of `1_000`, `٣` or a huge value starts in Python and stops Rust.
 - Plugin middleware (Enterprise Edition) sits between HSTS and CI auth in Python and is absent in Rust. **Unknown**: depends on installed plugins.
 - Connections: Python closes idle keep-alive after 5 s (Rust never); malformed requests get a 400 `Invalid HTTP request received.` body (Rust empty); 150 headers pass in Python and get 431 in Rust; lower-case methods, `Content-Length` with `Transfer-Encoding`, a request line with no version, an HTTP/2 preface and HTTP/1.0 behave differently (edge cases).
-- Process: no access log, startup or shutdown lines in Rust; a second SIGINT during a drain force-exits Python and is swallowed by Rust; Python dies by the signal, Rust exits 143/130; `--host`, `--port`, `--debug` and `--init-test-data` are accepted by Python and rejected by Rust (the compose gateway service passes the last two); `HOST=""`, `::` (IPv6 only in Python), `localhost` (all addresses) and `[::1]` bind differently.
+- Process (fixed in the process slice, see Status): no access log, startup or shutdown lines in Rust; a second SIGINT during a drain force-exits Python and is swallowed by Rust; Python dies by the signal, Rust exits 143/130; `--host`, `--port`, `--debug` and `--init-test-data` are accepted by Python and rejected by Rust (the compose gateway service passes the last two); `HOST=""`, `::` (IPv6 only in Python), `localhost` (all addresses) and `[::1]` bind differently.
 
 ## 3. Config and startup
 
@@ -77,7 +77,21 @@ Observable unless noted.
     - Revisit if a deployment is found that relies on a `.env` the server never exports.
   - python-dotenv logs "could not parse statement" for a bad line through the `dotenv.main` logger. Rust skips the line silently.
   - A lone surrogate escape in the price list reads as U+FFFD, the same gap as the error detail.
-- Still open in config: role and arguments, and the warning and error output format (process slice).
+- **Process slice done** (branches `feat/gateway-process-cases` and `feat/gateway-rust-process-parity`): the [process corpus](process-corpus.md) runs the real `python -m preloop.server` once per case (45 cases) and `gateway-bin/tests/process_corpus.rs` replays each against the binary.
+  - Arguments: Python's argparse parser, ported: abbreviations, `--opt=value`, negative numbers as values, ambiguous prefixes reported before anything else, `-h` in order, the same usage and error lines, exit 2. `--port 0` and `--host ''` fall back to `PORT` and `HOST`. `--init-test-data` is accepted and does nothing for the gateway role, as in Python.
+  - Order: arguments, then `LOG_LEVEL`/`ROOT_LOG_LEVEL`, then `PORT`, then `.env` and the settings, then uvicorn's lifecycle; the first stage that fails prints the exception lines Python's traceback ends with (frames left out) and exits 1.
+  - Binding: every address the host resolves to, IPv6 sockets IPv6-only, `''` both families, a bad name or a taken port logged as asyncio words it, exit 3. A port outside 0-65535 is Python's `OverflowError`, exit 1.
+  - Role: `PRELOOP_SERVICE_ROLE` other than `gateway` fails application startup (exit 3) after the two startup lines.
+  - Logs: one JSON object per line on stderr in `pythonjsonlogger`'s format (keys, separators, ASCII escaping), uvicorn's lifecycle and access records with `color_message` and the `litellm_redacted` marker, filtered by `LOG_LEVEL` (`NOTSET` defers to `ROOT_LOG_LEVEL`). Config warnings go out as `preloop.config` (and module) records, the placeholder banner as `CRITICAL`.
+  - Signals: the listener closes on the first signal, `Waiting for connections to close` when requests are open, a second SIGINT forces the exit (a request still waiting gets uvicorn's plain 500 after `Finished server process`), a second SIGTERM does not. The process dies by SIGTERM, or exits 0 after SIGINT, as `uvicorn.run` ends.
+  - Mutations of each (second SIGINT ignored, exit code instead of the signal, dual-stack IPv6, a dropped access field, records on stdout, role check off, and more) fail the replay.
+- Rulings in this slice:
+  - **An unknown role is refused.** Python serves a gateway-less application with plain-text logs; this binary serves only the gateway role.
+  - **`--debug` has no reloader.** It is accepted and serves as without it; like uvicorn's reloader the process exits 0 on a signal. The reloader's plain-text lines are not printed.
+  - **All settings errors at once.** Python stops at the first; the binary names every failing reader (pydantic itself lists all field errors). The class line matches Python's; pydantic's per-field detail lines are not reproduced.
+  - **Startup warnings, not first-use warnings.** Python logs the CIDR, sample-rate and execution-limit warnings when a request first reads the value; the binary logs them once at startup under the same logger name. The pool-size warnings (loguru, at pool creation) wait for the Rust database pool.
+  - **`asctime` is UTC.** Python uses local time; the image sets no time zone, so both print UTC there.
+  - Not reproduced: Python's tracebacks for exceptions inside the application or asyncio (`Exception in ASGI application`, `CancelledError`), whose frames are Python's; `HEAD` on GET routes (HTTP-surface slice).
 
 ## 7. Proposed order of fixes
 
@@ -86,6 +100,6 @@ One branch per area, each starting with Python cases recorded into the matching 
 2. Scrubber and classifier: a Python-compatible `\s`, `\w`/`\b` and case folding (hand-written matchers or a small preprocessing step, not the `regex` defaults), with the fuzz generators extended to these characters.
 3. Error detail: depth and `inf` JSON, number and `repr` rendering, `Retry-After` and status attribute integers.
 4. HTTP: JSON 404 and 405, HEAD, slash redirect, path decoding, `server` and `preloop-server-version` headers and header order, CORS non-ASCII and `Allow`, HSTS forwarded proto, the missing routes, the CI-auth step (needs a database call, so it waits for T1.x), keep-alive timeout, malformed request bodies, header limits.
-5. Process: arguments, second-signal force exit, `HOST` binding, access and lifecycle logs in Python's JSON shape.
+5. Process: arguments, second-signal force exit, `HOST` binding, access and lifecycle logs in Python's JSON shape. **Done**, see Status.
 
 Items under "unknown" wait for a ruling; they are not touched.

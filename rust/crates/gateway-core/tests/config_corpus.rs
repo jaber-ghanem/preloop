@@ -382,7 +382,7 @@ fn startup_validation_reports_each_recorded_error() {
 /// ignores, and the listener the chart exposes is the one the binary binds.
 #[test]
 fn manifest_variables_are_read_or_declared_inert() {
-    use gateway_core::config::ServerConfig;
+    use gateway_core::config::{Port, ServerConfig};
     let inert: BTreeMap<String, String> = serde_json::from_str(
         &fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/inert_env.json"))
             .unwrap(),
@@ -458,8 +458,8 @@ fn manifest_variables_are_read_or_declared_inert() {
     let port = deployment["containers"][0]["ports"][0]["containerPort"]
         .as_i64()
         .unwrap();
-    let defaults = ServerConfig::from_env(&Env::default()).unwrap();
-    assert_eq!(i64::from(defaults.port), port);
+    let defaults = ServerConfig::resolve(&Env::default(), None, None).unwrap();
+    assert_eq!(defaults.port, Port::Number(u16::try_from(port).unwrap()));
     let env = &deployment["containers"][0]["env"];
     let total: i64 = env["RUNNER_MODEL_TOTAL_SECONDS"]
         .as_str()

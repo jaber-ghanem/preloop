@@ -10,11 +10,12 @@ use axum::{
     response::Response,
     routing::get,
 };
-use gateway_http::serve::{Drain, Signal, serve_until};
+use gateway_core::pylog::{Levels, Logger};
+use gateway_http::serve::{Drain, Signal, Signals, bind, serve};
 use http_body_util::channel::Channel;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{Mutex, oneshot};
+use tokio::net::TcpStream;
+use tokio::sync::{Mutex, mpsc, oneshot};
 
 type Slot<T> = std::sync::Arc<Mutex<Option<T>>>;
 
@@ -44,6 +45,12 @@ fn stream_app(release: Slot<oneshot::Receiver<()>>) -> Router {
     )
 }
 
+/// Nothing reaches stderr from these tests.
+const SILENT: Logger = Logger::new(Levels {
+    level: 60,
+    root: 60,
+});
+
 async fn read_until(stream: &mut TcpStream, needle: &str) -> String {
     let mut seen = Vec::new();
     let mut buf = [0_u8; 1024];
@@ -60,18 +67,16 @@ async fn read_until(stream: &mut TcpStream, needle: &str) -> String {
 
 #[tokio::test]
 async fn an_open_stream_finishes_after_the_signal_and_new_connections_are_refused() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
+    let bound = bind("127.0.0.1", 0).await.unwrap();
+    let addr = bound.addresses()[0];
     let (release_tx, release_rx) = oneshot::channel();
-    let (signal_tx, signal_rx) = oneshot::channel();
+    let (signal_tx, signal_rx) = mpsc::unbounded_channel();
     let app = stream_app(std::sync::Arc::new(Mutex::new(Some(release_rx))));
-    let server = tokio::spawn(serve_until(
-        listener,
+    let server = tokio::spawn(serve(
+        bound,
         app,
-        async move {
-            let _ = signal_rx.await;
-            Signal::Term
-        },
+        Signals::from_channel(signal_rx),
+        SILENT,
         None,
     ));
 
@@ -82,7 +87,7 @@ async fn an_open_stream_finishes_after_the_signal_and_new_connections_are_refuse
         .unwrap();
     read_until(&mut client, "data: one").await;
 
-    signal_tx.send(()).unwrap();
+    signal_tx.send(Signal::Term).unwrap();
     // The listener closes: new connections are refused.
     let mut refused = false;
     for _ in 0..40 {
@@ -105,24 +110,22 @@ async fn an_open_stream_finishes_after_the_signal_and_new_connections_are_refuse
         .expect("the server did not stop after the stream ended")
         .unwrap()
         .unwrap();
-    assert_eq!(stopped.signal, Signal::Term);
+    assert_eq!(stopped.signals, vec![Signal::Term]);
     assert_eq!(stopped.drain, Drain::Completed);
 }
 
 #[tokio::test]
 async fn a_stream_that_never_ends_is_cut_at_the_drain_cap() {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
+    let bound = bind("127.0.0.1", 0).await.unwrap();
+    let addr = bound.addresses()[0];
     let (_hold, release_rx) = oneshot::channel::<()>();
-    let (signal_tx, signal_rx) = oneshot::channel();
+    let (signal_tx, signal_rx) = mpsc::unbounded_channel();
     let app = stream_app(std::sync::Arc::new(Mutex::new(Some(release_rx))));
-    let server = tokio::spawn(serve_until(
-        listener,
+    let server = tokio::spawn(serve(
+        bound,
         app,
-        async move {
-            let _ = signal_rx.await;
-            Signal::Interrupt
-        },
+        Signals::from_channel(signal_rx),
+        SILENT,
         Some(Duration::from_millis(200)),
     ));
     let mut client = TcpStream::connect(addr).await.unwrap();
@@ -131,12 +134,54 @@ async fn a_stream_that_never_ends_is_cut_at_the_drain_cap() {
         .await
         .unwrap();
     read_until(&mut client, "data: one").await;
-    signal_tx.send(()).unwrap();
+    signal_tx.send(Signal::Interrupt).unwrap();
     let stopped = tokio::time::timeout(Duration::from_secs(5), server)
         .await
         .expect("the cap did not end the drain")
         .unwrap()
         .unwrap();
     assert_eq!(stopped.drain, Drain::CapReached);
-    assert_eq!(stopped.signal.exit_status(), 130);
+    assert_eq!(stopped.signals, vec![Signal::Interrupt]);
+}
+
+#[tokio::test]
+async fn a_second_interrupt_forces_the_exit_and_the_open_request_gets_a_500() {
+    let bound = bind("127.0.0.1", 0).await.unwrap();
+    let addr = bound.addresses()[0];
+    let (signal_tx, signal_rx) = mpsc::unbounded_channel();
+    let server = tokio::spawn(serve(
+        bound,
+        gateway_http::router(),
+        Signals::from_channel(signal_rx),
+        SILENT,
+        None,
+    ));
+    let mut client = TcpStream::connect(addr).await.unwrap();
+    client
+        .write_all(b"POST /echo HTTP/1.1\r\nhost: x\r\ncontent-length: 10\r\n\r\nhalf")
+        .await
+        .unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    signal_tx.send(Signal::Interrupt).unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(!server.is_finished(), "one SIGINT ended the drain");
+    signal_tx.send(Signal::Term).unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(
+        !server.is_finished(),
+        "a SIGTERM after a SIGINT forced the exit"
+    );
+    signal_tx.send(Signal::Interrupt).unwrap();
+    let stopped = tokio::time::timeout(Duration::from_secs(5), server)
+        .await
+        .expect("the second SIGINT did not force the exit")
+        .unwrap()
+        .unwrap();
+    assert_eq!(stopped.drain, Drain::Forced);
+    assert_eq!(
+        stopped.signals,
+        vec![Signal::Interrupt, Signal::Term, Signal::Interrupt]
+    );
+    let response = read_until(&mut client, "Internal Server Error").await;
+    assert!(response.starts_with("HTTP/1.1 500"), "{response}");
 }

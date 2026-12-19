@@ -1,8 +1,10 @@
 //! The binary's startup contract: validate before binding, serve `HOST:PORT`,
-//! and exit with the signal's status after SIGTERM (`gf.deploy.sigterm_drain`).
+//! and end killed by SIGTERM after a SIGTERM (`gf.deploy.sigterm_drain`).
+//! The full process contract is replayed by `process_corpus.rs`.
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::os::unix::process::ExitStatusExt;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -19,6 +21,8 @@ fn free_port() -> u16 {
 fn gateway(port: &str) -> Command {
     let mut cmd = Command::new(BIN);
     cmd.env_clear()
+        .env("PRELOOP_SERVICE_ROLE", "gateway")
+        .env("PRELOOP_DISABLE_TELEMETRY", "true")
         .env("HOST", "127.0.0.1")
         .env("PORT", port)
         .stderr(Stdio::piped())
@@ -68,7 +72,7 @@ fn an_invalid_setting_stops_startup_before_binding() {
     let out = output_within(cmd, 10);
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8_lossy(&out.stderr);
-    assert!(err.contains("HSTS_*: ValueError"), "{err}");
+    assert!(err.contains("ValueError: HSTS_*"), "{err}");
     assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
 }
 
@@ -76,7 +80,25 @@ fn an_invalid_setting_stops_startup_before_binding() {
 fn a_bad_port_is_refused() {
     let out = output_within(gateway("eighty"), 10);
     assert_eq!(out.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&out.stderr).contains("PORT: ValueError"));
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr),
+        "ValueError: invalid literal for int() with base 10: 'eighty'\n"
+    );
+}
+
+#[test]
+fn a_role_other_than_gateway_fails_application_startup() {
+    let port = free_port();
+    let mut cmd = gateway(&port.to_string());
+    cmd.env_remove("PRELOOP_SERVICE_ROLE");
+    let out = output_within(cmd, 10);
+    assert_eq!(out.status.code(), Some(3));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        err.contains("Application startup failed. Exiting."),
+        "{err}"
+    );
+    assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
 }
 
 #[test]
@@ -90,7 +112,7 @@ fn production_without_a_secret_key_is_refused_naming_the_reader() {
 }
 
 #[test]
-fn serves_with_hsts_and_exits_143_on_sigterm() {
+fn serves_with_hsts_and_dies_by_sigterm() {
     let port = free_port();
     let mut child = gateway(&port.to_string()).spawn().unwrap();
     let plain = get(port, "/health", "");
@@ -108,5 +130,5 @@ fn serves_with_hsts_and_exits_143_on_sigterm() {
         .unwrap();
     assert!(status.success());
     let exit = child.wait().unwrap();
-    assert_eq!(exit.code(), Some(143));
+    assert_eq!(exit.signal(), Some(15), "{exit:?}");
 }

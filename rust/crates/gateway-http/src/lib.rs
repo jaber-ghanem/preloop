@@ -7,6 +7,7 @@
 //! added by T2.3 and the provider tasks; until then they are not mounted, so
 //! nothing here can be mistaken for a served route.
 
+pub mod access;
 pub mod cors;
 pub mod headers;
 pub mod layer;

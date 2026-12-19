@@ -143,7 +143,7 @@ def test_supply_chain_policy_covers_every_check() -> None:
 def test_path_filter_selects_the_lane() -> None:
     """Without the filter the job never runs and nothing says so."""
     legacy = json.loads(CI_POLICY.read_text(encoding="utf-8"))["legacy"]
-    # The Rust config, SSE and error tests read the Python corpora, so a
+    # The Rust config, SSE, error and process tests read the Python corpora, so a
     # re-recorded fixture must run the Rust lane too.
     assert legacy["rust"] == [
         "rust/**",
@@ -152,6 +152,7 @@ def test_path_filter_selects_the_lane() -> None:
         "backend/tests/fixtures/gateway_errors/**",
         "backend/tests/fixtures/gateway_http/**",
         "backend/tests/fixtures/gateway_fuzz/**",
+        "backend/tests/fixtures/gateway_process/**",
     ]
     condition = _job()["if"]
     assert "needs.changes.outputs.rust == 'true'" in condition

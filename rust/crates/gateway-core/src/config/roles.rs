@@ -35,3 +35,18 @@ impl RoleFacts {
         }
     }
 }
+
+/// `current_service_role`: `PRELOOP_SERVICE_ROLE` stripped and lower-cased,
+/// `all` when unset or empty.
+#[must_use]
+pub fn service_role(env: &super::Env) -> String {
+    let role = super::services::stripped_lower(
+        &env.get("PRELOOP_SERVICE_ROLE")
+            .unwrap_or_else(|| "all".to_owned()),
+    );
+    if role.is_empty() {
+        "all".to_owned()
+    } else {
+        role
+    }
+}

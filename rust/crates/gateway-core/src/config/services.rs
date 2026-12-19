@@ -544,7 +544,7 @@ fn text(lookup: &Env, env: &str) -> Option<String> {
     lookup.get(env)
 }
 
-fn stripped_lower(raw: &str) -> String {
+pub(crate) fn stripped_lower(raw: &str) -> String {
     py_strip(raw).to_lowercase()
 }
 
@@ -662,16 +662,9 @@ impl Service {
                 };
                 Ok(Outcome::quiet(Value::Str(value)))
             }
-            Self::Role => {
-                let role = stripped_lower(
-                    &text(lookup, "PRELOOP_SERVICE_ROLE").unwrap_or_else(|| "all".to_owned()),
-                );
-                Ok(Outcome::quiet(Value::Str(if role.is_empty() {
-                    "all".to_owned()
-                } else {
-                    role
-                })))
-            }
+            Self::Role => Ok(Outcome::quiet(Value::Str(super::roles::service_role(
+                lookup,
+            )))),
             Self::ExecutionDefault { env, usd } => Ok(execution_default(lookup, env, usd)),
             Self::Cidrs => Ok(cidrs(lookup)),
             Self::SentryRate => Ok(sentry_rate(lookup)),
@@ -1200,7 +1193,8 @@ fn side_engines(lookup: &Env) -> Outcome {
 }
 
 /// `logging._nameToLevel`: the names `dictConfig` accepts, and their levels.
-const LOG_LEVELS: &[(&str, i64)] = &[
+/// `logging`'s level names and numbers (`logging._nameToLevel`).
+pub(crate) const LOG_LEVELS: &[(&str, i64)] = &[
     ("CRITICAL", 50),
     ("FATAL", 50),
     ("ERROR", 40),

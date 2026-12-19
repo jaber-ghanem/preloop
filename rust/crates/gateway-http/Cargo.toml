@@ -12,6 +12,7 @@ publish.workspace = true
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 gateway-core = { version = "0.0.0", path = "../gateway-core" }
 serde_json = { version = "1", features = ["preserve_order"] }
+socket2 = { version = "0.6", features = ["all"] }
 tokio = { version = "1", default-features = false, features = ["net", "rt-multi-thread", "macros", "signal", "time", "sync"] }
 
 [dev-dependencies]

@@ -187,7 +187,8 @@ pub(crate) fn py_str(value: &Value) -> String {
     }
 }
 
-fn dump_string(text: &str, out: &mut String) {
+/// Python's `json.dumps` of a string, ASCII-only.
+pub(crate) fn dump_string(text: &str, out: &mut String) {
     out.push('"');
     for c in text.chars() {
         match c {

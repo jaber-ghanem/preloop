@@ -86,6 +86,13 @@ impl Env {
     /// The `.env` file exists but cannot be read or is not UTF-8: Python
     /// fails to import its settings in both cases.
     pub fn from_process() -> io::Result<Self> {
+        Self::process_vars().with_dotenv_file()
+    }
+
+    /// The process environment alone: what `os.getenv` sees before the
+    /// settings module reads `.env`.
+    #[must_use]
+    pub fn process_vars() -> Self {
         let mut env = Self::default();
         for (name, value) in std::env::vars_os() {
             if let (Ok(name), Ok(value)) = (name.into_string(), value.into_string()) {
@@ -96,6 +103,15 @@ impl Env {
                 }
             }
         }
+        env
+    }
+
+    /// Add the working directory's `.env`, as the settings module reads it.
+    ///
+    /// # Errors
+    /// The file exists but cannot be read, or is not UTF-8 (the error then
+    /// wraps the [`std::string::FromUtf8Error`]).
+    pub fn with_dotenv_file(self) -> io::Result<Self> {
         let path = Path::new(".env");
         let file_type = fs::metadata(path).map(|m| m.file_type());
         let readable = file_type.is_ok_and(|t| {
@@ -110,12 +126,12 @@ impl Env {
             }
         });
         if !readable {
-            return Ok(env);
+            return Ok(self);
         }
         let bytes = fs::read(path)?;
         let text =
             String::from_utf8(bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-        Ok(env.with_dotenv(&text))
+        Ok(self.with_dotenv(&text))
     }
 
     /// `os.getenv(name)`: the exact name, environment only.

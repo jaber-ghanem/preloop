@@ -1,0 +1,161 @@
+{
+  "id": "gp.drain.sigterm",
+  "kind": "process",
+  "description": "SIGTERM with a request in flight: the listener closes, the process waits for the request, then exits.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {},
+  "ready": true,
+  "events": [
+    {
+      "action": [
+        "hold"
+      ]
+    },
+    {
+      "action": [
+        "signal",
+        "SIGTERM"
+      ],
+      "exited": false,
+      "accepts": false
+    },
+    {
+      "action": [
+        "release"
+      ],
+      "status": 500
+    }
+  ],
+  "exit": {
+    "signal": "SIGTERM"
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Started server process [<pid>]",
+        "color_message": "Started server process [\u001b[36m<pid>\u001b[0m]",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for application startup.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Application startup complete.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Uvicorn running on http://0.0.0.0:<port> (Press CTRL+C to quit)",
+        "color_message": "Uvicorn running on \u001b[1mhttp://0.0.0.0:<port>\u001b[0m (Press CTRL+C to quit)",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.access",
+        "levelname": "INFO",
+        "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Shutting down",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for connections to close. (CTRL+C to force quit)",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "text": "<time> | ERROR    | preloop.models.db.session:get_engine:<line> - Database connection failed: error_type=OperationalError sqlstate=unknown"
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "preloop.api.app",
+        "levelname": "ERROR",
+        "message": "Unhandled Exception in POST /openai/v1/chat/completions"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.access",
+        "levelname": "INFO",
+        "message": "127.0.0.1:<client-port> - \"POST /openai/v1/chat/completions HTTP/1.1\" 500"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "ERROR",
+        "message": "Exception in ASGI application\n",
+        "exc_info": "Traceback (most recent call last):\n...\n(Background on this error at: https://sqlalche.me/e/20/e3q8)",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for application shutdown.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Application shutdown complete.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Finished server process [<pid>]",
+        "color_message": "Finished server process [\u001b[36m<pid>\u001b[0m]",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    }
+  ]
+}

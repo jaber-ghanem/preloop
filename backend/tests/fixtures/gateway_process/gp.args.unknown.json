@@ -1,0 +1,29 @@
+{
+  "id": "gp.args.unknown",
+  "kind": "process",
+  "description": "An unknown argument stops before anything starts.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--workers",
+    "2"
+  ],
+  "env": {},
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: unrecognized arguments: --workers 2"
+    }
+  ]
+}

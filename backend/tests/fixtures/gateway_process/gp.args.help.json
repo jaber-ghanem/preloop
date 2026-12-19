@@ -1,0 +1,52 @@
+{
+  "id": "gp.args.help",
+  "kind": "process",
+  "description": "-h prints the usage and exits.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "-h"
+  ],
+  "env": {},
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 0
+  },
+  "logs": "contract",
+  "stdout": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "Start the Preloop REST API server"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "options:"
+    },
+    {
+      "text": "  -h, --help        show this help message and exit"
+    },
+    {
+      "text": "  --host HOST       Host to bind to (default: 0.0.0.0)"
+    },
+    {
+      "text": "  --port PORT       Port to bind to (default: 8000)"
+    },
+    {
+      "text": "  --debug           Run in debug mode"
+    },
+    {
+      "text": "  --init-test-data  Initialize test data"
+    }
+  ],
+  "stderr": []
+}

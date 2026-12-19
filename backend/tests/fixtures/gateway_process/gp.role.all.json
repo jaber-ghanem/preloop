@@ -1,0 +1,75 @@
+{
+  "id": "gp.role.all",
+  "kind": "process",
+  "description": "PRELOOP_SERVICE_ROLE=all.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {
+    "PRELOOP_SERVICE_ROLE": "all"
+  },
+  "ready": false,
+  "events": [
+    {
+      "action": [
+        "request",
+        "GET",
+        "/api/v1/ping"
+      ],
+      "status": null
+    },
+    {
+      "action": [
+        "signal",
+        "SIGTERM"
+      ],
+      "exited": true
+    }
+  ],
+  "exit": {
+    "code": 3
+  },
+  "logs": "uvicorn",
+  "stdout": [],
+  "stderr": [
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Started server process [<pid>]",
+        "color_message": "Started server process [\u001b[36m<pid>\u001b[0m]",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for application startup.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "ERROR",
+        "message": "Traceback (most recent call last):\n...\n(Background on this error at: https://sqlalche.me/e/20/e3q8)",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "ERROR",
+        "message": "Application startup failed. Exiting.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    }
+  ]
+}

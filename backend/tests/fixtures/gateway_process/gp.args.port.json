@@ -1,0 +1,132 @@
+{
+  "id": "gp.args.port",
+  "kind": "process",
+  "description": "--port binds that port; PORT is ignored.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--port",
+    "<port>"
+  ],
+  "env": {
+    "PORT": "1"
+  },
+  "ready": true,
+  "events": [
+    {
+      "action": [
+        "request",
+        "GET",
+        "/api/v1/ping"
+      ],
+      "status": 200
+    },
+    {
+      "action": [
+        "signal",
+        "SIGTERM"
+      ],
+      "exited": true
+    }
+  ],
+  "exit": {
+    "signal": "SIGTERM"
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Started server process [<pid>]",
+        "color_message": "Started server process [\u001b[36m<pid>\u001b[0m]",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for application startup.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Application startup complete.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Uvicorn running on http://0.0.0.0:<port> (Press CTRL+C to quit)",
+        "color_message": "Uvicorn running on \u001b[1mhttp://0.0.0.0:<port>\u001b[0m (Press CTRL+C to quit)",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.access",
+        "levelname": "INFO",
+        "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.access",
+        "levelname": "INFO",
+        "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Shutting down",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Waiting for application shutdown.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Application shutdown complete.",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    },
+    {
+      "record": {
+        "asctime": "<time>",
+        "name": "uvicorn.error",
+        "levelname": "INFO",
+        "message": "Finished server process [<pid>]",
+        "color_message": "Finished server process [\u001b[36m<pid>\u001b[0m]",
+        "litellm_redacted": "<object object at <address>>"
+      }
+    }
+  ]
+}

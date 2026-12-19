@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gateway process fixture",
+  "description": "One run of the real gateway process: arguments and environment in, what an operator sees out. Written by tests/gateway_process/recorder.py; read by rust/crates/gateway-bin/tests/process_corpus.rs. Values may hold the masks <port>, <pid>, <client-port>, <cwd>, <time>, <line>, <python>, <repo> and <object object at <address>>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "description", "recorded_with", "argv", "env", "ready", "events", "exit", "logs", "stdout", "stderr"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^gp\\.[a-z0-9_]+\\.[a-z0-9_]+$"},
+    "kind": {"const": "process"},
+    "description": {"type": "string"},
+    "recorded_with": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["python", "uvicorn"],
+      "properties": {"python": {"type": "string"}, "uvicorn": {"type": "string"}}
+    },
+    "argv": {"type": "array", "items": {"type": "string"}},
+    "env": {
+      "description": "Changes to the base environment (recorder.BASE_ENV); null removes a variable.",
+      "type": "object",
+      "additionalProperties": {"type": ["string", "null"]}
+    },
+    "ready": {"description": "Whether /api/v1/ping answered 200 on a loopback address.", "type": "boolean"},
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "action": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "status": {"type": ["integer", "null"]},
+          "accepts": {
+            "description": "After a signal: whether the port still accepts. For binds: per loopback address.",
+            "oneOf": [
+              {"type": "boolean"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["127.0.0.1", "::1"],
+                "properties": {"127.0.0.1": {"type": "boolean"}, "::1": {"type": "boolean"}}
+              }
+            ]
+          },
+          "exited": {"type": "boolean"}
+        }
+      }
+    },
+    "exit": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "code": {"type": "integer"},
+        "signal": {"type": "string", "pattern": "^SIG[A-Z]+$"},
+        "still_running": {"const": true},
+        "killed_after_timeout": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "logs": {"enum": ["contract", "uvicorn"]},
+    "stdout": {"$ref": "#/$defs/stream"},
+    "stderr": {"$ref": "#/$defs/stream"}
+  },
+  "$defs": {
+    "stream": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {"text": {"type": "string"}}
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["record"],
+            "properties": {
+              "record": {
+                "type": "object",
+                "required": ["asctime", "name", "levelname", "message"],
+                "properties": {
+                  "asctime": {"const": "<time>"},
+                  "name": {"type": "string"},
+                  "levelname": {"enum": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]},
+                  "message": {"type": "string"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

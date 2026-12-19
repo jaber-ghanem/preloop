@@ -1,0 +1,80 @@
+{
+  "id": "gp.role.unknown",
+  "kind": "process",
+  "description": "PRELOOP_SERVICE_ROLE=worker.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {
+    "PRELOOP_SERVICE_ROLE": "worker"
+  },
+  "ready": true,
+  "events": [
+    {
+      "action": [
+        "request",
+        "GET",
+        "/api/v1/ping"
+      ],
+      "status": 200
+    },
+    {
+      "action": [
+        "request",
+        "GET",
+        "/openai/v1/models"
+      ],
+      "status": 404
+    },
+    {
+      "action": [
+        "signal",
+        "SIGTERM"
+      ],
+      "exited": true
+    }
+  ],
+  "exit": {
+    "signal": "SIGTERM"
+  },
+  "logs": "contract",
+  "stdout": [
+    {
+      "text": "INFO:     127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200 OK"
+    },
+    {
+      "text": "INFO:     127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200 OK"
+    },
+    {
+      "text": "INFO:     127.0.0.1:<client-port> - \"GET /openai/v1/models HTTP/1.1\" 404 Not Found"
+    }
+  ],
+  "stderr": [
+    {
+      "text": "INFO:     Started server process [<pid>]"
+    },
+    {
+      "text": "INFO:     Waiting for application startup."
+    },
+    {
+      "text": "INFO:     Application startup complete."
+    },
+    {
+      "text": "INFO:     Uvicorn running on http://0.0.0.0:<port> (Press CTRL+C to quit)"
+    },
+    {
+      "text": "INFO:     Shutting down"
+    },
+    {
+      "text": "INFO:     Waiting for application shutdown."
+    },
+    {
+      "text": "INFO:     Application shutdown complete."
+    },
+    {
+      "text": "INFO:     Finished server process [<pid>]"
+    }
+  ]
+}

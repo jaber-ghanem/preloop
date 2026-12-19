@@ -34,13 +34,13 @@ Each row ties a behavior of the Python gateway to the Rust test that holds it.
 | Client holds the channel and never reads, for two virtual hours | the source made no more than depth + 2 chunks and was not polled again; dropping the client then reports one disconnect and drops the source |
 | Client leaves at 60 random points | one disconnect, no completion, source dropped, no more than the point + depth + 2 chunks made |
 | Upstream silent for six virtual hours | nothing held; the stream resumes and completes |
-| Client leaves during a silent upstream | released at once (see below) |
+| Client leaves during a silent upstream | acted on when the outstanding pull returns, as Python does (see below) |
 | 16 MiB unterminated record, 1 MiB limit | observation stops, all bytes still forwarded, peak within one chunk's bound; a neighbouring stream is unaffected |
 | 1,000 mixed streams (fast, slow, leaving) | all finish; peak within the summed bound; counts exact |
 
 The ten-million-frame soak is `#[ignore]` (about 1.5 s in release): `cargo test -p gateway-relay --release --test load -- --ignored`.
 
-One behaviour changed because of it. The relay used to notice a departed client only when it next tried to send, so a stalled upstream kept its provider connection open for nobody. It now also waits on the client channel closing, and drops the upstream and reports the disconnect at once. A relay with no timeout of its own is still unbounded in time, so the idle limit stays open (below).
+Matching Python, not improving on it: `GatewayStreamingResponse` pulls its sync body iterator on a worker thread and drains the in-flight pull before cleanup, so a client that leaves while the upstream is silent is acted on only when that pull returns. The relay does the same (it reports the disconnect at its next send), and the scenario pins it. A relay that raced the client's departure against the upstream would release the provider connection sooner than Python does; that is a deliberate non-goal for a drop-in. For the same reason there is no idle timeout.
 
 ## Not covered here
 

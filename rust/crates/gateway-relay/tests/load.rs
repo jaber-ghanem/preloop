@@ -326,8 +326,12 @@ async fn an_upstream_stall_holds_nothing_and_then_resumes() {
     assert!(m.ttlb.unwrap() >= Duration::from_hours(6));
 }
 
+/// Python's body iterator is a sync generator pulled on a worker thread, and
+/// `GatewayStreamingResponse` drains the in-flight pull before cleanup, so a
+/// client that leaves during a silent upstream is acted on when that pull
+/// returns. The relay matches: it reports the disconnect at its next send.
 #[tokio::test(start_paused = true)]
-async fn a_client_leaving_during_a_stall_releases_the_upstream_at_once() {
+async fn a_client_leaving_during_a_stall_is_acted_on_when_the_pull_returns() {
     let (utx, urx) = mpsc::channel::<Result<Bytes, Infallible>>(2);
     let (tx, mut rx) = mpsc::channel(DEPTH);
     let task = tokio::spawn(async move {
@@ -339,18 +343,20 @@ async fn a_client_leaving_during_a_stall_releases_the_upstream_at_once() {
         .await
         .unwrap();
     rx.recv().await.unwrap();
-    tokio::time::sleep(Duration::from_secs(60)).await;
-
     drop(rx);
-    // The clock is paused, so a relay that never notices times out at once.
-    let (outcome, counts) = tokio::time::timeout(Duration::from_secs(1), task)
+    tokio::time::sleep(Duration::from_mins(1)).await;
+    assert!(!task.is_finished(), "the pull is still outstanding");
+
+    utx.send(Ok(Bytes::from_static(b"data: b\n\n")))
         .await
-        .expect("relay did not notice the client leaving")
         .unwrap();
+    let (outcome, counts) = task.await.unwrap();
     assert!(matches!(outcome, Outcome::ClientDisconnected(_)));
-    assert_eq!(counts.disconnects, 1);
-    // The upstream receiver is gone: the provider connection is released.
-    assert!(utx.send(Ok(Bytes::new())).await.is_err());
+    assert_eq!((counts.disconnects, counts.completes), (1, 0));
+    assert!(
+        utx.send(Ok(Bytes::new())).await.is_err(),
+        "upstream released"
+    );
 }
 
 #[tokio::test]

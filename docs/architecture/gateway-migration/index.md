@@ -467,6 +467,7 @@ Tasks are ordered by dependency. Each has an ID, deliverable, and exit criteria.
   - Exit: parity against Python streaming accuracy tests/fixtures; load test memory bound per stream.
   - Parser slice delivered 2026-12-18: `gateway-relay::sse` (incremental `SseParser`, `SseFrame::encode`, a per-record byte bound) with the semantics of the corpus's own reference parser. `tests/sse_corpus.rs` re-encodes every recorded stream (41 fixtures, 213 frames), cuts it at every byte offset and one byte at a time, and requires identical frames.
   - Relay slice delivered 2026-12-18: `gateway-relay::relay` forwards bytes verbatim through a bounded channel, shows frames to an `Observer`, closes the client channel before `on_complete`, reports a disconnect once, hands the channel back on an upstream error, and measures ttfb, ttlb and the eos gap. See [relay semantics](relay.md). Wiring it to routes waits for T3.x; real-uvicorn EOS timing stays with the capacity lab.
+  - Load slice delivered 2026-12-19: [Load and soak](relay.md#load-and-soak). Memory per stream is shown bounded at (channel depth + 2) chunks under long, slow, stopped, leaving and oversize clients and 1,000 mixed streams; a client leaving during an upstream stall is now noticed at once. Unticked: the exit also wants parity against the Python streaming accuracy fixtures, and there is still no idle timeout.
 - [ ] **T2.5 Retry/timeout/error taxonomy** (M)
   - Port retry ownership rules, nested-retry disable semantics (no double retry), status/error classification (`upstream_protocol`, `hosted_tariff_unconfigured`, `gateway_translation_error`, etc.), Retry-After, 'stream already emitted ⇒ no replay'.
   - Python half delivered 2026-12-18: [upstream error corpus](error-corpus.md), 7 groups under `backend/tests/fixtures/gateway_errors/` (about 600 exception and recorded-row cases, the retry delay's bounds and the attempt budget) recorded from the real classifier.
@@ -551,6 +552,7 @@ Order chosen by traffic share and adapter simplicity. Each task includes golden-
   - Not covered: provider-to-client translation (waits for T3.x) and exception-descriptor classification (the older error corpus pins it by hand), so T6.1 stays unticked. Generated tokens are written with their first character as a JSON escape, because the random strings match real credential formats and secret scanning would otherwise reject the push.
 - [ ] **T6.2 Security review**: secret handling in Rust/control-plane RPC, OAuth lock ownership, header injection, SSRF via custom `api_endpoint`, log redaction.
 - [ ] **T6.3 Load/soak tests** with long SSE streams, disconnects, slow clients, upstream stalls.
+  - Relay half delivered 2026-12-19 (`gateway-relay/tests/load.rs`, see [relay.md](relay.md#load-and-soak)); the HTTP server, the real clock under real sockets and provider stalls wait for routes.
 - [ ] **T6.4 Runbook + alerts** for Rust gateway (crash loops, control-plane degradation, queue overflow/usage loss alerting).
 - [ ] **T6.5 Provider adapter contribution guide** (how to add a provider without LiteLLM, or decide to keep LiteLLM fallback service).
 

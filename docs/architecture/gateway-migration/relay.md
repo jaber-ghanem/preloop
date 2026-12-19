@@ -22,7 +22,28 @@ Each row ties a behavior of the Python gateway to the Rust test that holds it.
 - Terminal detection is `[DONE]` or an event named `message_stop`. Dialect-specific terminals (`response.completed` on a native Responses stream) are the observer's to act on.
 - `eos_gap` is the time from the terminal frame being accepted by the client side to bookkeeping starting. It measures the gateway's own delay; whether uvicorn flushes the last frame promptly is the lab's measurement.
 
+## Load and soak
+
+`gateway-relay/tests/load.rs` runs the relay against scripted sources and clients. Memory is accounted rather than sampled (a counting allocator needs `unsafe`, which the workspace forbids): a gauge adds the bytes a source hands over and subtracts the bytes the client takes, so its peak is the most the relay and its channel held. The bound is `(channel depth + 2) * chunk size`: the queued chunks, the one being sent and the one just read.
+
+| Scenario | What it shows |
+| --- | --- |
+| 1,000,000 frames to a fast client | peak within the bound; every frame observed; all bytes delivered |
+| 100, 1,000, 10,000 chunks | peak does not grow with stream length |
+| Client sleeps 10 ms per chunk | the upstream is paced to the client; peak within the bound |
+| Client holds the channel and never reads, for two virtual hours | the source made no more than depth + 2 chunks and was not polled again; dropping the client then reports one disconnect and drops the source |
+| Client leaves at 60 random points | one disconnect, no completion, source dropped, no more than the point + depth + 2 chunks made |
+| Upstream silent for six virtual hours | nothing held; the stream resumes and completes |
+| Client leaves during a silent upstream | released at once (see below) |
+| 16 MiB unterminated record, 1 MiB limit | observation stops, all bytes still forwarded, peak within one chunk's bound; a neighbouring stream is unaffected |
+| 1,000 mixed streams (fast, slow, leaving) | all finish; peak within the summed bound; counts exact |
+
+The ten-million-frame soak is `#[ignore]` (about 1.5 s in release): `cargo test -p gateway-relay --release --test load -- --ignored`.
+
+One behaviour changed because of it. The relay used to notice a departed client only when it next tried to send, so a stalled upstream kept its provider connection open for nobody. It now also waits on the client channel closing, and drops the upstream and reports the disconnect at once. A relay with no timeout of its own is still unbounded in time, so the idle limit stays open (below).
+
 ## Not covered here
 
 - The corpus holds client-facing frames, not raw upstream bytes, so this proves the parser reads what the gateway writes. Provider-to-client translation is T3.x.
-- No idle or total timeout yet: those belong with the provider transports (T2.5, T3.x).
+- No idle or total timeout yet: those belong with the provider transports (T2.5, T3.x). The load scenarios pin the current behaviour (a silent upstream is waited on indefinitely) so adding one is a visible change.
+- The parser's own buffer is bounded by the record limit and checked through the oversize scenarios, not measured byte by byte.

@@ -13,7 +13,8 @@
 //!   closes the client channel (the final body frame) and only then calls
 //!   [`Observer::on_complete`].
 //! - **Disconnect.** When the client side is gone the relay stops reading,
-//!   drops the upstream, and calls [`Observer::on_disconnect`] once.
+//!   drops the upstream, and calls [`Observer::on_disconnect`] once. It
+//!   notices while waiting for the upstream too, not only when it next sends.
 //! - **Upstream failure** after output is returned, with the client channel,
 //!   so the caller can inject its protocol's error event, then do its
 //!   bookkeeping. Nothing is replayed.
@@ -129,7 +130,18 @@ where
     let mut terminal_at: Option<Instant> = None;
 
     loop {
-        let chunk = match upstream.next_chunk().await {
+        // A client that leaves while the upstream is quiet is noticed now,
+        // not at the next chunk: otherwise a stalled upstream would keep its
+        // connection (and the provider's work) alive for nobody.
+        let next = tokio::select! {
+            () = downstream.closed() => {
+                drop(upstream);
+                observer.on_disconnect(&metrics);
+                return Outcome::ClientDisconnected(metrics);
+            }
+            next = upstream.next_chunk() => next,
+        };
+        let chunk = match next {
             None => break,
             Some(Err(error)) => {
                 return Outcome::UpstreamError {

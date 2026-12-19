@@ -43,6 +43,7 @@
       "backend/tests/fixtures/gateway_errors/**",
       "backend/tests/fixtures/gateway_http/**",
       "backend/tests/fixtures/gateway_fuzz/**",
+      "backend/tests/fixtures/gateway_llhttp/**",
       "backend/tests/fixtures/gateway_process/**",
       "backend/tests/fixtures/gateway_wire/**"
     ],

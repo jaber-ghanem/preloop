@@ -3,6 +3,7 @@
 resolver = "3"
 members = [
     "crates/gateway-core",
+    "crates/gateway-llhttp",
     "crates/gateway-http",
     "crates/gateway-providers",
     "crates/gateway-relay",

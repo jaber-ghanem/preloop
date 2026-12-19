@@ -1,0 +1,19 @@
+[package]
+name = "gateway-llhttp"
+description = "llhttp 9.4.1 and httptools 0.8.0's parser API, in safe Rust: the HTTP/1 parser uvicorn uses."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The parser is generated from llhttp (MIT) by a generator from Meta's
+# ferroxygen_http1 (MIT); see LICENSE-LLHTTP, LICENSE-HTTP-PARSER and LICENSE-META.
+license = "Apache-2.0 AND MIT"
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[lints]
+workspace = true

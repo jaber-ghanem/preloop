@@ -163,6 +163,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "gateway-llhttp"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "gateway-providers"
 version = "0.0.0"
 

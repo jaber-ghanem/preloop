@@ -420,6 +420,10 @@ CASES: tuple[ConfigCase, ...] = (
                         "DATABASE_AUTH_POOL_TIMEOUT": "1",
                     },
                     {"DATABASE_AUTH_POOL_SIZE": "x"},
+                    {
+                        "DATABASE_POOL_RECYCLE": "soon",
+                        "DATABASE_HEALTH_POOL_TIMEOUT": "",
+                    },
                 ),
                 note=(
                     "The health engine is fixed at one connection; the auth "

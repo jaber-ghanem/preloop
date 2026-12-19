@@ -738,6 +738,35 @@
           "warnings": [
             "Invalid DATABASE_AUTH_POOL_SIZE='x'; using default 2"
           ]
+        },
+        {
+          "env": {
+            "DATABASE_HEALTH_POOL_TIMEOUT": "",
+            "DATABASE_POOL_RECYCLE": "soon"
+          },
+          "result": {
+            "auth": {
+              "max_overflow": 3,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 2,
+              "timeout": 3
+            },
+            "health": {
+              "max_overflow": 0,
+              "pool": "QueuePool",
+              "pre_ping": true,
+              "recycle": 1800,
+              "size": 1,
+              "timeout": 3
+            }
+          },
+          "warnings": [
+            "Invalid DATABASE_POOL_RECYCLE='soon'; using default 1800",
+            "Invalid DATABASE_HEALTH_POOL_TIMEOUT=''; using default 3",
+            "Invalid DATABASE_POOL_RECYCLE='soon'; using default 1800"
+          ]
         }
       ]
     }

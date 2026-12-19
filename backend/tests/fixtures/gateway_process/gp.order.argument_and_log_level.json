@@ -1,0 +1,31 @@
+{
+  "id": "gp.order.argument_and_log_level",
+  "kind": "process",
+  "description": "A bad --port value and a bad LOG_LEVEL: which stops first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--port",
+    "eighty"
+  ],
+  "env": {
+    "LOG_LEVEL": "verbose"
+  },
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: argument --port: invalid int value: 'eighty'"
+    }
+  ]
+}

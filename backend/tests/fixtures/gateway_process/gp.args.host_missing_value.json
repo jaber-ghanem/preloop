@@ -1,0 +1,29 @@
+{
+  "id": "gp.args.host_missing_value",
+  "kind": "process",
+  "description": "--host followed by another option.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--host",
+    "--debug"
+  ],
+  "env": {},
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: argument --host: expected one argument"
+    }
+  ]
+}

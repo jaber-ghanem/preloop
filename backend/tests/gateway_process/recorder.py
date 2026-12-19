@@ -247,6 +247,11 @@ def run_case(case: ProcessCase) -> dict[str, Any]:
     argv = [_with_port(arg, port) for arg in case.argv]
     events: list[dict[str, Any]] = []
     held: socket.socket | None = None
+    occupied: socket.socket | None = None
+    if case.occupy:
+        occupied = socket.socket()
+        occupied.bind(("127.0.0.1", port))
+        occupied.listen()
     with tempfile.TemporaryDirectory() as workdir:
         out_path = Path(workdir) / "stdout.log"
         err_path = Path(workdir) / "stderr.log"
@@ -313,6 +318,8 @@ def run_case(case: ProcessCase) -> dict[str, Any]:
                 process.wait()
             if held is not None:
                 held.close()
+            if occupied is not None:
+                occupied.close()
         stdout = out_path.read_bytes()
         stderr = err_path.read_bytes()
     return {

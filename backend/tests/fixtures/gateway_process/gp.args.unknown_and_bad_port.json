@@ -1,0 +1,30 @@
+{
+  "id": "gp.args.unknown_and_bad_port",
+  "kind": "process",
+  "description": "An unknown argument and a bad --port value: which is reported.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--workers",
+    "--port",
+    "eighty"
+  ],
+  "env": {},
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: argument --port: invalid int value: 'eighty'"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "gp.order.log_level_and_port",
+  "kind": "process",
+  "description": "A bad LOG_LEVEL and a bad PORT: which stops first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {
+    "LOG_LEVEL": "verbose",
+    "PORT": "eighty"
+  },
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 1
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "text": "ValueError: Unknown level: 'VERBOSE'"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "The above exception was the direct cause of the following exception:"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "text": "ValueError: Unable to configure handler 'console'"
+    }
+  ]
+}

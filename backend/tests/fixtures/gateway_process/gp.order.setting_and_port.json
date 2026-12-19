@@ -1,0 +1,29 @@
+{
+  "id": "gp.order.setting_and_port",
+  "kind": "process",
+  "description": "An invalid setting and a bad PORT: which stops first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {
+    "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1",
+    "PORT": "eighty"
+  },
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 1
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "text": "ValueError: invalid literal for int() with base 10: 'eighty'"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "gp.args.positional",
+  "kind": "process",
+  "description": "A positional argument is unrecognized.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "serve"
+  ],
+  "env": {},
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: unrecognized arguments: serve"
+    }
+  ]
+}

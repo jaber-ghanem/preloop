@@ -67,6 +67,11 @@ and diffs it against its fixture.
   `levelname`, `message`, plus uvicorn's `color_message` on some lines and
   `litellm_redacted` on every `uvicorn.error` record. `LOG_LEVEL=warning`
   silences the lifecycle and access lines.
+- **Order:** argument errors first, then `LOG_LEVEL` and `ROOT_LOG_LEVEL`
+  (`configure_logging`), then `PORT`, then the settings (loaded when uvicorn
+  imports the app, before `Started server process`). A bind failure comes
+  after application startup: an `uvicorn.error` record with the `OSError`,
+  the two application shutdown lines, and exit 3.
 - **Startup errors:** a bad `PORT`, `LOG_LEVEL` or setting prints a Python
   traceback (not JSON) and exits 1, before anything is bound.
 - **Role:** `gateway` in any case serves. Unset, `all` and `api` run the

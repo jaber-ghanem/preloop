@@ -1,0 +1,44 @@
+{
+  "id": "gp.order.setting_and_log_level",
+  "kind": "process",
+  "description": "An invalid setting and a bad LOG_LEVEL: which stops first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [],
+  "env": {
+    "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1",
+    "LOG_LEVEL": "verbose"
+  },
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 1
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "text": "ValueError: Unknown level: 'VERBOSE'"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "The above exception was the direct cause of the following exception:"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "text": "ValueError: Unable to configure handler 'console'"
+    }
+  ]
+}

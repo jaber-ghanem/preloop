@@ -46,6 +46,8 @@ class ProcessCase:
     #: serve, whose background workers log database failures in no fixed
     #: order.
     logs: str = "contract"
+    #: Listen on ``127.0.0.1:<port>`` before the server starts.
+    occupy: bool = False
 
 
 _SERVE_AND_STOP: tuple[Action, ...] = (
@@ -157,6 +159,81 @@ CASES: tuple[ProcessCase, ...] = (
         id="gp.args.bad_port",
         description="--port with text that is not an integer.",
         argv=("--port", "eighty"),
+    ),
+    ProcessCase(
+        id="gp.args.abbreviated",
+        description="argparse accepts an unambiguous prefix of an option.",
+        argv=("--po", "<port>"),
+        env={"PORT": "1"},
+        actions=_SERVE_AND_STOP,
+    ),
+    ProcessCase(
+        id="gp.args.equals",
+        description="--port=VALUE.",
+        argv=("--port=<port>",),
+        env={"PORT": "1"},
+        actions=_SERVE_AND_STOP,
+    ),
+    ProcessCase(
+        id="gp.args.ambiguous",
+        description="--h could be --help or --host.",
+        argv=("--h",),
+    ),
+    ProcessCase(
+        id="gp.args.host_missing_value",
+        description="--host followed by another option.",
+        argv=("--host", "--debug"),
+    ),
+    ProcessCase(
+        id="gp.args.positional",
+        description="A positional argument is unrecognized.",
+        argv=("serve",),
+    ),
+    ProcessCase(
+        id="gp.args.help_after_unknown",
+        description="-h after an unknown argument still prints the help.",
+        argv=("--workers", "-h"),
+    ),
+    ProcessCase(
+        id="gp.args.unknown_and_bad_port",
+        description="An unknown argument and a bad --port value: which is reported.",
+        argv=("--workers", "--port", "eighty"),
+    ),
+    ProcessCase(
+        id="gp.order.setting_and_argument",
+        description="An invalid setting and an unknown argument: which stops first.",
+        argv=("--workers",),
+        env={"GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1"},
+    ),
+    ProcessCase(
+        id="gp.order.argument_and_log_level",
+        description="A bad --port value and a bad LOG_LEVEL: which stops first.",
+        argv=("--port", "eighty"),
+        env={"LOG_LEVEL": "verbose"},
+    ),
+    ProcessCase(
+        id="gp.order.log_level_and_port",
+        description="A bad LOG_LEVEL and a bad PORT: which stops first.",
+        env={"LOG_LEVEL": "verbose", "PORT": "eighty"},
+    ),
+    ProcessCase(
+        id="gp.order.setting_and_log_level",
+        description="An invalid setting and a bad LOG_LEVEL: which stops first.",
+        env={
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1",
+            "LOG_LEVEL": "verbose",
+        },
+    ),
+    ProcessCase(
+        id="gp.order.setting_and_port",
+        description="An invalid setting and a bad PORT: which stops first.",
+        env={"GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1", "PORT": "eighty"},
+    ),
+    ProcessCase(
+        id="gp.bind.in_use",
+        description="The port is already taken on the address HOST names.",
+        env={"HOST": "127.0.0.1"},
+        occupy=True,
     ),
     _host("empty", ""),
     _host("ipv4_any", "0.0.0.0"),

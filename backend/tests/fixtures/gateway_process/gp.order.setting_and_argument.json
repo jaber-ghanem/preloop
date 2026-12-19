@@ -1,0 +1,30 @@
+{
+  "id": "gp.order.setting_and_argument",
+  "kind": "process",
+  "description": "An invalid setting and an unknown argument: which stops first.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "argv": [
+    "--workers"
+  ],
+  "env": {
+    "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1"
+  },
+  "ready": false,
+  "events": [],
+  "exit": {
+    "code": 2
+  },
+  "logs": "contract",
+  "stdout": [],
+  "stderr": [
+    {
+      "text": "usage: server.py [-h] [--host HOST] [--port PORT] [--debug] [--init-test-data]"
+    },
+    {
+      "text": "server.py: error: unrecognized arguments: --workers"
+    }
+  ]
+}

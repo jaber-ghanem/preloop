@@ -1,7 +1,7 @@
 {
   "id": "origin_message",
   "description": "The origin-labelled client message, its inverse, and the label parser.",
-  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
+  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
   "cases": [
     {
       "provider_name": null,
@@ -1783,6 +1783,36 @@
       "label_text": "Upstream provider p returned HTTP 500 for this request. Provider message: a. This error came from the upstream provider, not from Preloop. extra",
       "expect": {
         "message": "Upstream provider p returned HTTP 500 for this request. Provider message: a. This error came from the upstream provider, not from Preloop. extra"
+      }
+    },
+    {
+      "label_text": "Upstream provider p\u001cq returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "Upstream provider p\u001cq returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop."
+      }
+    },
+    {
+      "label_text": "Upstream provider pq returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "Upstream provider pq returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop."
+      }
+    },
+    {
+      "label_text": "Upstream provider p q returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "Upstream provider p q returned HTTP 500 for this request. Provider message: x. This error came from the upstream provider, not from Preloop."
+      }
+    },
+    {
+      "label_text": "The upstream provider returned HTTP 4٠١ for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "x."
+      }
+    },
+    {
+      "label_text": "The upstream provider returned HTTP ４０１ for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "x."
       }
     }
   ]

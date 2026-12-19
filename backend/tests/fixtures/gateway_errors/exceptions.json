@@ -1,7 +1,7 @@
 {
   "id": "exceptions",
   "description": "Classification, retryability and passthrough retry of one exception, by descriptor.",
-  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
   "cases": [
     {
       "name": "hosted credit reserved carries its own retry hint",
@@ -1416,6 +1416,373 @@
           "status_code": 502,
           "retry_after_seconds": null,
           "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a superscript",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402²",
+        "attrs": {
+          "message": "code: 402²"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a combining mark",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402́",
+        "attrs": {
+          "message": "code: 402́"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then an Arabic digit",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402٣",
+        "attrs": {
+          "message": "code: 402٣"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a joiner",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402‍",
+        "attrs": {
+          "message": "code: 402‍"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then an undertie",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402‿",
+        "attrs": {
+          "message": "code: 402‿"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a hyphen",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402-",
+        "attrs": {
+          "message": "code: 402-"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 after a unit separator",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code:\u001c402",
+        "attrs": {
+          "message": "code:\u001c402"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 after a next line",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "status=402",
+        "attrs": {
+          "message": "status=402"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 after an em space",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "status_code: 402",
+        "attrs": {
+          "message": "status_code: 402"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 403 in quotes",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "\"status\":\u001c\"403\"",
+        "attrs": {
+          "message": "\"status\":\u001c\"403\""
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_auth",
+          "status_code": 403,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "content filter after a unit separator",
+      "descriptor": {
+        "mro": [
+          "BadRequestError"
+        ],
+        "str": "'code':\u001c'content_filter'",
+        "attrs": {
+          "status_code": 400,
+          "message": "'code':\u001c'content_filter'"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_policy_refusal",
+          "status_code": 400,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "content filter after a next line",
+      "descriptor": {
+        "mro": [
+          "BadRequestError"
+        ],
+        "str": "\"code\":\"content_filter\"",
+        "attrs": {
+          "status_code": 400,
+          "message": "\"code\":\"content_filter\""
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_policy_refusal",
+          "status_code": 400,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "content filter in capitals is not one",
+      "descriptor": {
+        "mro": [
+          "BadRequestError"
+        ],
+        "str": "'code': 'CONTENT_FILTER'",
+        "attrs": {
+          "status_code": 400,
+          "message": "'code': 'CONTENT_FILTER'"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_policy_refusal",
+          "status_code": 400,
+          "retry_after_seconds": null,
+          "terminal": true
         },
         "retryable": false,
         "translation_error": false,

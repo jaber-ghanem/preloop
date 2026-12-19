@@ -1,7 +1,7 @@
 {
   "id": "detail_extraction",
   "description": "Lifting the provider's own message out of a litellm-wrapped error text.",
-  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
+  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
   "cases": [
     {
       "raw": "",
@@ -119,6 +119,96 @@
         "message": "no space",
         "provider_detail": "openai",
         "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooError:\u001cbar",
+      "expect": {
+        "message": "bar",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooError:bar",
+      "expect": {
+        "message": "bar",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.²Error: superscript is a word character",
+      "expect": {
+        "message": "superscript is a word character",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FoóError: a combining mark is not",
+      "expect": {
+        "message": "litellm.FoóError: a combining mark is not",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.Foo‍Error: a joiner is not",
+      "expect": {
+        "message": "litellm.Foo‍Error: a joiner is not",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.Foo‿Error: an undertie is not",
+      "expect": {
+        "message": "litellm.Foo‿Error: an undertie is not",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.٣Error: an Arabic digit is",
+      "expect": {
+        "message": "an Arabic digit is",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIException\u001c-\u001cinvalid request",
+      "expect": {
+        "message": "invalid request",
+        "provider_detail": "openai",
+        "provider_name": "openai",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenAIıException - dotless i",
+      "expect": {
+        "message": "OpenAIıException - dotless i",
+        "provider_detail": null,
+        "provider_name": null,
         "error_type": null,
         "code": null
       }

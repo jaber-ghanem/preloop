@@ -234,6 +234,28 @@ def exception_cases() -> list[tuple[str, Descriptor]]:
         ("embedded 402 beside a 400 status", exc("Boom", "code: 402", status_code=400)),
         ("embedded 402 beside a 502 status", exc("Boom", "code: 402", status_code=502)),
         ("embedded 4021 is not 402", exc("Boom", "code: 4021")),
+        ("embedded 402 then a superscript", exc("Boom", "code: 402\u00b2")),
+        ("embedded 402 then a combining mark", exc("Boom", "code: 402\u0301")),
+        ("embedded 402 then an Arabic digit", exc("Boom", "code: 402\u0663")),
+        ("embedded 402 then a joiner", exc("Boom", "code: 402\u200d")),
+        ("embedded 402 then an undertie", exc("Boom", "code: 402\u203f")),
+        ("embedded 402 then a hyphen", exc("Boom", "code: 402-")),
+        ("embedded 402 after a unit separator", exc("Boom", "code:\x1c402")),
+        ("embedded 402 after a next line", exc("Boom", "status\x85=\x85402")),
+        ("embedded 402 after an em space", exc("Boom", "status_code:\u2003402")),
+        ("embedded 403 in quotes", exc("Boom", "\"status\":\x1c\"403\"")),
+        (
+            "content filter after a unit separator",
+            exc("BadRequestError", "'code':\x1c'content_filter'", status_code=400),
+        ),
+        (
+            "content filter after a next line",
+            exc("BadRequestError", "\"code\"\x85:\x85\"content_filter\"", status_code=400),
+        ),
+        (
+            "content filter in capitals is not one",
+            exc("BadRequestError", "'code': 'CONTENT_FILTER'", status_code=400),
+        ),
         (
             "hosted tariff by text on a 500",
             exc("Boom", "no operator tariff for this model", status_code=500),
@@ -515,6 +537,10 @@ def recorded_cases() -> list[tuple[int, str | None]]:
     details += [
         '{"code": "content_filter"}',
         "{'code': 'content_filter'}",
+        "{'code':\x1c'content_filter'}",
+        "code:\x1c402",
+        "code: 402\u00b2",
+        "code: 402\u0301",
         "UPPER Overloaded SERVER",
     ]
     pairs = [(s, d) for s in statuses for d in details]

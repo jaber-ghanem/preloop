@@ -28,6 +28,17 @@ DETAIL_MESSAGES: list[str] = [
     "OpenAIException - invalid request",
     "OpenrouterException - " + _blob("No endpoints found", code=404),
     "OpenAIException-no space",
+    # Python's ``\s`` and ``\w`` are wider than the ASCII sets, and differ
+    # from Rust's in a few places (U+001C..U+001F, ``²``, combining marks).
+    "litellm.FooError:\x1cbar",
+    "litellm.FooError:\x85bar",
+    "litellm.\u00b2Error: superscript is a word character",
+    "litellm.Foo\u0301Error: a combining mark is not",
+    "litellm.Foo\u200dError: a joiner is not",
+    "litellm.Foo\u203fError: an undertie is not",
+    "litellm.\u0663Error: an Arabic digit is",
+    "OpenAIException\x1c-\x1cinvalid request",
+    "OpenAI\u0131Exception - dotless i",
     "Exception - bare marker word",
     "litellm.BadRequestError: AzureException - " + _blob("bad deployment", type="x"),
     _blob("Quota exceeded", type="insufficient_quota", code="insufficient_quota"),
@@ -159,6 +170,17 @@ LABEL_TEXTS: list[Any] = [
     " x. This error came from the upstream provider, not from Preloop.",
     "Upstream provider p returned HTTP 500 for this request. Provider message: "
     "a. This error came from the upstream provider, not from Preloop. extra",
+    "Upstream provider p\x1cq returned HTTP 500 for this request. Provider message:"
+    " x. This error came from the upstream provider, not from Preloop.",
+    "Upstream provider p\x85q returned HTTP 500 for this request. Provider message:"
+    " x. This error came from the upstream provider, not from Preloop.",
+    "Upstream provider p\u00a0q returned HTTP 500 for this request. Provider message:"
+    " x. This error came from the upstream provider, not from Preloop.",
+    "The upstream provider returned HTTP 4\u0660\u0661 for this request. Provider "
+    "message: x. This error came from the upstream provider, not from Preloop.",
+    "The upstream provider returned HTTP \uff14\uff10\uff11 for this request. "
+    "Provider message: x. This error came from the upstream provider, not from "
+    "Preloop.",
 ]
 
 ALERT_BODIES: list[Any] = [
@@ -729,6 +751,41 @@ SCRUB_TEXTS: list[Any] = [
     "a" * 64 + "://u:p@h",
     "1http://u:p@h",
     "h+t.t-p://u:p@h",
+    # Whitespace and word characters as Python's ``re`` sees them.
+    "Authorization:\x1cBearer\x1cabc123",
+    "Authorization:\x85Bearer\x85abc123",
+    "Authorization:\u2003Bearer\u3000abc123",
+    "Authorization: Bearer abc\x1cdef",
+    "Authorization: Bearer abc\x85def",
+    "PRIVATE-TOKEN:\x1cabc123",
+    "x-gitlab-token:\u00a0abc123",
+    "https://user:pw\x1cmore@example.com/x",
+    "https://us\x1cer:pw@example.com/x",
+    "https://user:pw@exam\x1cple.com/x",
+    "https://user:pw@\x1cexample.com/x",
+    "https://tok\u00a0en@example.com/x",
+    "https://example.com/api?key=abc\x1cdef",
+    "https://example.com/api?key=abc\u0301def",
+    "https://example.com/api?api_k\u0065y=abc123",
+    "https://example.com/api?\u212ay=abc123",
+    "https://example.com/api?ap\u0131_key=abc123",
+    "https://example.com/api?ap\u0130_key=abc123",
+    "https://example.com/api?acce\u017f\u017f_token=abc123",
+    "https://example.com/api?ACCESS_TOKEN=abc123",
+    "\u00b2" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u0301" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u200d" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u203f" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u0663" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u00bd" + "glpat-" + "abcdefgh12345678xyz",
+    "\u0301" + "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+    "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p" + "\u00b2",
+    "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p" + "\u0301",
+    "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5-" + "\u0301",
+    "\u00b2sk-" + "abcdefghijklmnopqrstuvwx" + "-sk-" + "abcdefghijklmnopqrstuv",
+    "\u00b2sk-ant-" + "api03-abcdefgh12345678",
+    "\u00b2preloop_" + "abcdefgh12345678xyz",
+    "\u00b2github_pat_" + "A1b2C3d4E5f6G7h8I9j0K1",
 ]
 
 CORS_CASES: list[dict[str, Any]] = []

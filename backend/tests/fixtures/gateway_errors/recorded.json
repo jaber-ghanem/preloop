@@ -1,7 +1,7 @@
 {
   "id": "recorded",
   "description": "Classification of a usage row from its status and detail text alone.",
-  "recorded_at_revision": "bcc43e8d44cb9c180da9222fa9f760717aedb548",
+  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
   "cases": [
     {
       "status_code": 200,
@@ -501,6 +501,38 @@
     },
     {
       "status_code": 200,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 200,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -1005,6 +1037,38 @@
     },
     {
       "status_code": 302,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 302,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -1509,6 +1573,38 @@
     },
     {
       "status_code": 399,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 399,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -2013,6 +2109,38 @@
     },
     {
       "status_code": 400,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 400,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -2517,6 +2645,38 @@
     },
     {
       "status_code": 401,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_auth",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 401,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_auth",
@@ -3021,6 +3181,38 @@
     },
     {
       "status_code": 403,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 403,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -3525,6 +3717,38 @@
     },
     {
       "status_code": 404,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 404,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": null,
@@ -4024,6 +4248,38 @@
       "detail": "{'code': 'content_filter'}",
       "expect": {
         "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": null,
+        "transient": false
+      }
+    },
+    {
+      "status_code": 408,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": null,
         "transient": false
       }
     },
@@ -4533,6 +4789,38 @@
     },
     {
       "status_code": 429,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_rate_limited",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 429,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_rate_limited",
@@ -5037,6 +5325,38 @@
     },
     {
       "status_code": 499,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "client_cancelled",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 499,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "client_cancelled",
@@ -5541,6 +5861,38 @@
     },
     {
       "status_code": 500,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 500,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_error",
@@ -6045,6 +6397,38 @@
     },
     {
       "status_code": 501,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 501,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_error",
@@ -6549,6 +6933,38 @@
     },
     {
       "status_code": 502,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 502,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_overloaded",
@@ -7053,6 +7469,38 @@
     },
     {
       "status_code": 503,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 503,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_overloaded",
@@ -7557,6 +8005,38 @@
     },
     {
       "status_code": 504,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_error",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 504,
       "detail": "UPPER Overloaded SERVER",
       "expect": {
         "error_class": "upstream_error",
@@ -8057,6 +8537,38 @@
       "expect": {
         "error_class": "upstream_policy_refusal",
         "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "{'code':\u001c'content_filter'}",
+      "expect": {
+        "error_class": "upstream_policy_refusal",
+        "transient": false
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "code:\u001c402",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "code: 402²",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
+      }
+    },
+    {
+      "status_code": 529,
+      "detail": "code: 402́",
+      "expect": {
+        "error_class": "upstream_overloaded",
+        "transient": true
       }
     },
     {

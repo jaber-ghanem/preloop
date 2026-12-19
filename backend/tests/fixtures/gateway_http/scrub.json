@@ -1,7 +1,7 @@
 {
   "id": "scrub",
   "description": "Secret redaction of free text, with the rule counts.",
-  "recorded_at_revision": "25176ade9cb255dadcb2d4df5f6ace2414e7610e",
+  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
   "cases": [
     {
       "text": null,
@@ -526,6 +526,284 @@
         "text": "h+t.t-p://u:[REDACTED]@h",
         "counts": {
           "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization:\u001cBearer\u001cabc123",
+      "expect": {
+        "text": "Authorization:\u001cBearer\u001c[REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization:Bearerabc123",
+      "expect": {
+        "text": "Authorization:Bearer[REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization: Bearer　abc123",
+      "expect": {
+        "text": "Authorization: Bearer　[REDACTED]",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization: Bearer abc\u001cdef",
+      "expect": {
+        "text": "Authorization: Bearer [REDACTED]\u001cdef",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "Authorization: Bearer abcdef",
+      "expect": {
+        "text": "Authorization: Bearer [REDACTED]def",
+        "counts": {
+          "authorization_header": 1
+        }
+      }
+    },
+    {
+      "text": "PRIVATE-TOKEN:\u001cabc123",
+      "expect": {
+        "text": "PRIVATE-TOKEN:\u001c[REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "x-gitlab-token: abc123",
+      "expect": {
+        "text": "x-gitlab-token: [REDACTED]",
+        "counts": {
+          "private_token_header": 1
+        }
+      }
+    },
+    {
+      "text": "https://user:pw\u001cmore@example.com/x",
+      "expect": {
+        "text": "https://user:pw\u001cmore@example.com/x",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://us\u001cer:pw@example.com/x",
+      "expect": {
+        "text": "https://us\u001cer:pw@example.com/x",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://user:pw@exam\u001cple.com/x",
+      "expect": {
+        "text": "https://user:[REDACTED]@exam\u001cple.com/x",
+        "counts": {
+          "url_userinfo": 1
+        }
+      }
+    },
+    {
+      "text": "https://user:pw@\u001cexample.com/x",
+      "expect": {
+        "text": "https://user:pw@\u001cexample.com/x",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://tok en@example.com/x",
+      "expect": {
+        "text": "https://tok en@example.com/x",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?key=abc\u001cdef",
+      "expect": {
+        "text": "https://example.com/api?key=[REDACTED]\u001cdef",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?key=abćdef",
+      "expect": {
+        "text": "https://example.com/api?key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?api_key=abc123",
+      "expect": {
+        "text": "https://example.com/api?api_key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?Ky=abc123",
+      "expect": {
+        "text": "https://example.com/api?Ky=abc123",
+        "counts": {}
+      }
+    },
+    {
+      "text": "https://example.com/api?apı_key=abc123",
+      "expect": {
+        "text": "https://example.com/api?apı_key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?apİ_key=abc123",
+      "expect": {
+        "text": "https://example.com/api?apİ_key=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?acceſſ_token=abc123",
+      "expect": {
+        "text": "https://example.com/api?acceſſ_token=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "https://example.com/api?ACCESS_TOKEN=abc123",
+      "expect": {
+        "text": "https://example.com/api?ACCESS_TOKEN=[REDACTED]",
+        "counts": {
+          "url_query_secret": 1
+        }
+      }
+    },
+    {
+      "text": "²ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "²ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+        "counts": {}
+      }
+    },
+    {
+      "text": "́ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "́ghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "‍ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "‍ghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "‿ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "‿ghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "٣ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "٣ghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+        "counts": {}
+      }
+    },
+    {
+      "text": "½glpat-abcdefgh12345678xyz",
+      "expect": {
+        "text": "½glpat-abcdefgh12345678xyz",
+        "counts": {}
+      }
+    },
+    {
+      "text": "́AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+      "expect": {
+        "text": "́AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+        "counts": {}
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p²",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p²",
+        "counts": {}
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5ṕ",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5ṕ",
+        "counts": {}
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5-́",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5-́",
+        "counts": {}
+      }
+    },
+    {
+      "text": "²sk-abcdefghijklmnopqrstuvwx-sk-abcdefghijklmnopqrstuv",
+      "expect": {
+        "text": "²sk-abcdefghijklmnopqrstuvwx-sk-[REDACTED]",
+        "counts": {
+          "sk_key": 1
+        }
+      }
+    },
+    {
+      "text": "²sk-ant-api03-abcdefgh12345678",
+      "expect": {
+        "text": "²sk-ant-api03-abcdefgh12345678",
+        "counts": {}
+      }
+    },
+    {
+      "text": "²preloop_abcdefgh12345678xyz",
+      "expect": {
+        "text": "²preloop_abcdefgh12345678xyz",
+        "counts": {}
+      }
+    },
+    {
+      "text": "²github_pat_A1b2C3d4E5f6G7h8I9j0K1",
+      "expect": {
+        "text": "²github_pat_[REDACTED]",
+        "counts": {
+          "github_fine_grained_pat": 1
         }
       }
     }

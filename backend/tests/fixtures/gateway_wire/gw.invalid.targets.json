@@ -1,0 +1,76 @@
+{
+  "id": "gw.invalid.targets",
+  "kind": "wire",
+  "description": "Authority-form and asterisk-form targets, and an empty Host.",
+  "recorded_with": {
+    "python": "3.11.13",
+    "uvicorn": "0.52.4"
+  },
+  "env": {},
+  "events": [
+    {
+      "send": [
+        "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "OPTIONS * HTTP/1.1\r\nHost: g\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 404 Not Found\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 22\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"Not Found\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "GET /api/v1/ping/ HTTP/1.1\r\nHost: \r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 307 Temporary Redirect\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-length: 0\r\nlocation: http://127.0.0.1:<port>/api/v1/ping\r\npreloop-server-version: <version>\r\n\r\n",
+      "closed": false
+    }
+  ],
+  "logs": [
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping HTTP/1.1\" 200"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"OPTIONS %2A HTTP/1.1\" 404"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"GET /api/v1/ping/ HTTP/1.1\" 307"
+    }
+  ]
+}

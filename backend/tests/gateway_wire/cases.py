@@ -83,6 +83,12 @@ METHODS = (
     "SEARCH",
     "QUERY",
     "LINK",
+    "M-SEARCH",
+    "SOURCE",
+    "CONNECT",
+    "DESCRIBE",
+    "PRI",
+    "GE",
     "FOO",
     "get",
     "Get",
@@ -370,6 +376,19 @@ CASES: tuple[WireCase, ...] = (
             *exchange(get(PING, "Bad Name: x")),
             ("connect",),
             *exchange(get(PING, "NoColon")),
+        ),
+    ),
+    WireCase(
+        "gw.invalid.targets",
+        "Authority-form and asterisk-form targets, and an empty Host.",
+        (
+            *exchange(
+                "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
+            ),
+            ("connect",),
+            *exchange("OPTIONS * HTTP/1.1\r\nHost: g\r\n\r\n"),
+            ("connect",),
+            *exchange(f"GET {PING}/ HTTP/1.1\r\nHost: \r\n\r\n"),
         ),
     ),
     WireCase(

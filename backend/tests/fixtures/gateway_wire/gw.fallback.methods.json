@@ -153,6 +153,87 @@
     },
     {
       "send": [
+        "M-SEARCH /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "SOURCE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "CONNECT /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 405 Method Not Allowed\r\ndate: <date>\r\nserver: uvicorn\r\nallow: GET\r\ncontent-length: 31\r\ncontent-type: application/json\r\npreloop-server-version: <version>\r\n\r\n{\"detail\":\"Method Not Allowed\"}",
+      "closed": false
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "DESCRIBE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "PRI /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
+        "GE /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
+      ]
+    },
+    {
+      "read": 1.0,
+      "reply": "HTTP/1.1 400 Bad Request\r\ndate: <date>\r\nserver: uvicorn\r\ncontent-type: text/plain; charset=utf-8\r\ncontent-length: 30\r\nconnection: close\r\n\r\nInvalid HTTP request received.",
+      "closed": true,
+      "closed_after": 0
+    },
+    {
+      "connect": true
+    },
+    {
+      "send": [
         "FOO /api/v1/ping HTTP/1.1\r\nHost: gateway\r\n\r\n"
       ]
     },
@@ -263,6 +344,52 @@
       "name": "uvicorn.access",
       "levelname": "INFO",
       "message": "127.0.0.1:<client-port> - \"LINK /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"M-SEARCH /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"SOURCE /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Unsupported upgrade request.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.access",
+      "levelname": "INFO",
+      "message": "127.0.0.1:<client-port> - \"CONNECT /api/v1/ping HTTP/1.1\" 405"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
+    },
+    {
+      "asctime": "<time>",
+      "name": "uvicorn.error",
+      "levelname": "WARNING",
+      "message": "Invalid HTTP request received.",
+      "litellm_redacted": "<object object at <address>>"
     },
     {
       "asctime": "<time>",

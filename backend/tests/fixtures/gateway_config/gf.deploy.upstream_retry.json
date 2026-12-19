@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "The upstream adapter and retry budget, and the runner hop's idle, silent and total deadlines.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -104,6 +104,18 @@
         },
         {
           "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "5.0"
           },
           "error": "ValueError"
@@ -181,6 +193,12 @@
             "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
         },
         {
           "env": {
@@ -266,6 +284,12 @@
         },
         {
           "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "１"
           },
           "result": 1.0
@@ -343,6 +367,12 @@
         {
           "env": {
             "RUNNER_MODEL_IDLE_SECONDS": "1_5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "\u001f7\u001f"
           },
           "error": "ValidationError"
         },
@@ -450,6 +480,12 @@
         },
         {
           "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
             "RUNNER_MODEL_SILENT_SECONDS": "１"
           },
           "error": "ValidationError"
@@ -543,6 +579,12 @@
             "RUNNER_MODEL_TOTAL_SECONDS": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
         },
         {
           "env": {

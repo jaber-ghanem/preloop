@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "Content capture, interaction indexing and its queue, and the session search and embedding settings the indexer reads.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -367,6 +367,18 @@
         },
         {
           "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "5.0"
           },
           "error": "ValueError"
@@ -546,6 +558,18 @@
             "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "\u001f7\u001f"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -833,6 +857,18 @@
         },
         {
           "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": " 7 "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
             "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "5.0"
           },
           "error": "ValidationError"
@@ -937,6 +973,18 @@
         },
         {
           "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "5.0"
           },
           "result": 5
@@ -1014,6 +1062,18 @@
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -1097,6 +1157,12 @@
         },
         {
           "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
             "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "１"
           },
           "error": "ValidationError"
@@ -1172,6 +1238,18 @@
             "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -1255,6 +1333,12 @@
         },
         {
           "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "\u001f7\u001f"
+          },
+          "result": 300.0
+        },
+        {
+          "env": {
             "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "１"
           },
           "result": 1.0
@@ -1332,6 +1416,18 @@
             "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "\u001f7\u001f"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -1619,6 +1715,18 @@
         },
         {
           "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "\u001f7\u001f"
+          },
+          "result": 32
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "SESSION_EMBEDDING_BATCH_SIZE": "5.0"
           },
           "result": 32
@@ -1694,6 +1802,18 @@
             "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "\u001f7\u001f"
+          },
+          "result": 128
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -1777,6 +1897,18 @@
         },
         {
           "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "\u001f7\u001f"
+          },
+          "result": 3
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "SESSION_EMBEDDING_MAX_ATTEMPTS": "5.0"
           },
           "result": 3
@@ -1857,6 +1989,12 @@
         },
         {
           "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "\u001f7\u001f"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
             "SESSION_EMBEDDING_TIMEOUT_SECONDS": "１"
           },
           "result": 1.0
@@ -1934,6 +2072,12 @@
             "SESSION_EMBEDDING_DAILY_CAP_USD": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "\u001f7\u001f"
+          },
+          "result": 2.0
         },
         {
           "env": {

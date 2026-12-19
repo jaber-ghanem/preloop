@@ -5,7 +5,7 @@
     "C9"
   ],
   "description": "Provider-facing environment: the OpenRouter usage flag, the client identity written for LiteLLM, the pinned local cost map, the price-map source and refresh settings, and the instance id sent upstream.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -538,6 +538,18 @@
         {
           "env": {
             "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "+5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": " 7 "
           },
           "error": "ValidationError"
         },

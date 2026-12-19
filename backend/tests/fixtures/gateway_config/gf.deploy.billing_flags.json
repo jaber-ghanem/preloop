@@ -5,7 +5,7 @@
     "C6"
   ],
   "description": "Core budget estimation, trial and free hosted caps, entitlement enforcement, the hosted-instance flag, and the EE caps read on the API side.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -160,6 +160,18 @@
             "BILLING_TRIAL_DAYS": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {
@@ -345,6 +357,12 @@
         },
         {
           "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
             "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "１"
           },
           "result": 1.0
@@ -424,6 +442,12 @@
             "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "\u001f7\u001f"
+          },
+          "error": "ValueError"
         },
         {
           "env": {
@@ -509,6 +533,18 @@
         },
         {
           "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "5.0"
           },
           "error": "ValueError"
@@ -586,6 +622,12 @@
             "BILLING_BUDGET_CHARS_PER_TOKEN": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "\u001f7\u001f"
+          },
+          "error": "ValueError"
         },
         {
           "env": {
@@ -671,6 +713,18 @@
         },
         {
           "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "5.0"
           },
           "error": "ValueError"
@@ -751,6 +805,18 @@
         },
         {
           "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "BILLING_BUDGET_NOTIFICATION_WORKERS": "5.0"
           },
           "error": "ValueError"
@@ -828,6 +894,12 @@
             "BILLING_SESSION_TITLE_DAILY_CAP_USD": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "\u001f7\u001f"
+          },
+          "error": "ValueError"
         },
         {
           "env": {
@@ -913,6 +985,12 @@
         },
         {
           "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
             "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "１"
           },
           "result": 1.0
@@ -992,6 +1070,12 @@
             "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "\u001f7\u001f"
+          },
+          "error": "ValueError"
         },
         {
           "env": {
@@ -1176,6 +1260,18 @@
             "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "+5"
           },
           "result": 5
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "\u001f7\u001f"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": " 7 "
+          },
+          "result": 7
         },
         {
           "env": {

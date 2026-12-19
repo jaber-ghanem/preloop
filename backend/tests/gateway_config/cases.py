@@ -131,6 +131,8 @@ def int_cases(name: str, sample: str) -> tuple[EnvCase, ...]:
             "",
             " 7 ",
             "+5",
+            "\x1f7\x1f",
+            "\u20037\u2003",
             "5.0",
             "1_000",
             "\uff11\uff12",
@@ -151,6 +153,7 @@ def float_cases(name: str, sample: str) -> tuple[EnvCase, ...]:
             "",
             " 7 ",
             "1_5",
+            "\x1f7\x1f",
             "\uff11",
             "inf",
             "nan",
@@ -451,9 +454,24 @@ CASES: tuple[ConfigCase, ...] = (
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS", "int", "5"),
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS", "float", "0.5"),
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS", "float", "4"),
-            setting("RUNNER_MODEL_IDLE_SECONDS", "float", "30", extra=("10", "29.9", "30", "inf")),
-            setting("RUNNER_MODEL_SILENT_SECONDS", "float", "120", extra=("inf", "-inf", "nan")),
-            setting("RUNNER_MODEL_TOTAL_SECONDS", "float", "900", extra=("inf", "-inf", "nan")),
+            setting(
+                "RUNNER_MODEL_IDLE_SECONDS",
+                "float",
+                "30",
+                extra=("10", "29.9", "30", "inf"),
+            ),
+            setting(
+                "RUNNER_MODEL_SILENT_SECONDS",
+                "float",
+                "120",
+                extra=("inf", "-inf", "nan"),
+            ),
+            setting(
+                "RUNNER_MODEL_TOTAL_SECONDS",
+                "float",
+                "900",
+                extra=("inf", "-inf", "nan"),
+            ),
         ),
     ),
     ConfigCase(
@@ -472,7 +490,12 @@ CASES: tuple[ConfigCase, ...] = (
             setting("GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING", "int", "64"),
             setting("SESSION_SEARCH_INDEX_ENABLED", "bool"),
             setting("SESSION_SEARCH_BACKFILL_ENABLED", "bool"),
-            setting("SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS", "int", "600", extra=("30", "59", "60", "61")),
+            setting(
+                "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS",
+                "int",
+                "600",
+                extra=("30", "59", "60", "61"),
+            ),
             setting("SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS", "int", "100"),
             setting("SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT", "int", "10"),
             setting("SESSION_SEARCH_BACKFILL_MAX_SECONDS", "float", "5"),
@@ -640,12 +663,14 @@ CASES: tuple[ConfigCase, ...] = (
             "The default output budget for hosted reasoning models on the "
             "Responses route."
         ),
-        readers=(setting(
+        readers=(
+            setting(
                 "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS",
                 "int",
                 "4096",
                 extra=("100", "255", "256", "32768", "32769", "40000"),
-            ),),
+            ),
+        ),
     ),
     ConfigCase(
         id="gf.deploy.default_execution_limits",
@@ -710,6 +735,14 @@ CASES: tuple[ConfigCase, ...] = (
                     {"HSTS_MAX_AGE": "soon"},
                     {"HSTS_MAX_AGE": "-1"},
                     {"HSTS_MAX_AGE": "  "},
+                    {"HSTS_MAX_AGE": "1_000"},
+                    {"HSTS_MAX_AGE": "\u0663"},
+                    {"HSTS_MAX_AGE": "\uff11\uff12\uff10"},
+                    {"HSTS_MAX_AGE": "+300"},
+                    {"HSTS_MAX_AGE": "99999999999999999999"},
+                    {"HSTS_MAX_AGE": "\x1f300"},
+                    {"HSTS_MAX_AGE": "30\x850"},
+                    {"HSTS_MAX_AGE": "1_000_000_000_000_000_000_000"},
                     {"HSTS_MAX_AGE": " 300 ", "HSTS_ENABLED": " OFF "},
                     {
                         "HSTS_MAX_AGE": "31536000",
@@ -1256,7 +1289,12 @@ CASES: tuple[ConfigCase, ...] = (
                     "JSON, and a comma-separated list stops startup."
                 ),
             ),
-            setting("MODEL_PRICE_REFRESH_INTERVAL_SECONDS", "int", "3600", extra=("30", "59", "60", "61")),
+            setting(
+                "MODEL_PRICE_REFRESH_INTERVAL_SECONDS",
+                "int",
+                "3600",
+                extra=("30", "59", "60", "61"),
+            ),
             Reader(
                 env=("UNPRICED_MODEL_ALERT_COOLDOWN_HOURS",),
                 reader="const:preloop.services.unpriced_model_alert:ALERT_COOLDOWN_HOURS",

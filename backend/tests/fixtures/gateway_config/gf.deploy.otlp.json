@@ -5,7 +5,7 @@
     "C7"
   ],
   "description": "OTLP export settings with their OTEL_* fallbacks, Sentry, and the gateway's upstream-error alert interval.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -239,6 +239,15 @@
         },
         {
           "env": {
+            "SENTRY_PROFILES_SAMPLE_RATE": "\u001f7\u001f"
+          },
+          "result": 0.0,
+          "warnings": [
+            "Invalid SENTRY_PROFILES_SAMPLE_RATE; profiling disabled"
+          ]
+        },
+        {
+          "env": {
             "SENTRY_PROFILES_SAMPLE_RATE": "１"
           },
           "result": 1.0
@@ -323,6 +332,12 @@
             "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "GATEWAY_ERROR_ALERT_INTERVAL_SECONDS": "\u001f7\u001f"
+          },
+          "result": 300.0
         },
         {
           "env": {

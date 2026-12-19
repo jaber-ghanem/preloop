@@ -5,7 +5,7 @@
     "C8"
   ],
   "description": "The database pool monitor: the switch, its interval and warn ratio, and checkout hold diagnostics.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -173,6 +173,15 @@
         },
         {
           "env": {
+            "DB_MONITORING_INTERVAL": "\u001f7\u001f"
+          },
+          "result": 30,
+          "warnings": [
+            "Invalid DB_MONITORING_INTERVAL='\\x1f7\\x1f'; using default 30"
+          ]
+        },
+        {
+          "env": {
             "DB_MONITORING_INTERVAL": "１"
           },
           "result": 1.0
@@ -262,6 +271,15 @@
             "DB_POOL_WARN_RATIO": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "\u001f7\u001f"
+          },
+          "result": 0.8,
+          "warnings": [
+            "Invalid DB_POOL_WARN_RATIO='\\x1f7\\x1f'; using default 0.8"
+          ]
         },
         {
           "env": {

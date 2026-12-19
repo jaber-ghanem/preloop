@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "The Codex upstream WebSocket switch and its socket caps.",
-  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
+  "recorded_at_revision": "15a2a1c1aed1fa47e6fed4346e5530ac6fd75e4c",
   "readers": [
     {
       "env": [
@@ -163,6 +163,18 @@
         },
         {
           "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
             "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "5.0"
           },
           "result": 5
@@ -240,6 +252,12 @@
             "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
         },
         {
           "env": {
@@ -322,6 +340,12 @@
             "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "1_5"
           },
           "result": 15.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "\u001f7\u001f"
+          },
+          "error": "ValidationError"
         },
         {
           "env": {

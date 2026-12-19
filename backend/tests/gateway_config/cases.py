@@ -1137,6 +1137,17 @@ CASES: tuple[ConfigCase, ...] = (
                     "stacks."
                 ),
             ),
+            Static(
+                env=("FORWARDED_ALLOW_IPS", "WEB_CONCURRENCY"),
+                source="uvicorn.config:Config",
+                semantics=(
+                    "Read by uvicorn 0.52 itself. Proxy headers are on, and "
+                    "X-Forwarded-For and X-Forwarded-Proto are trusted from "
+                    "FORWARDED_ALLOW_IPS (default 127.0.0.1; '*' trusts every "
+                    "peer). int(WEB_CONCURRENCY) sets the worker count when "
+                    "set, a non-integer stops startup."
+                ),
+            ),
         ),
     ),
     ConfigCase(

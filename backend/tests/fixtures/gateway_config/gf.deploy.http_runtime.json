@@ -7,7 +7,7 @@
     "R13"
   ],
   "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
-  "recorded_at_revision": "6b75bd57234db64f93e261fe6d1ea332331c0b8f",
+  "recorded_at_revision": "bea23b8a450a6989eafc31e8d23e8eda22dd9f2d",
   "readers": [
     {
       "env": [
@@ -2609,6 +2609,14 @@
       ],
       "source": "preloop.server:start_server",
       "semantics": "Written, not read: the server sets PYTHONFAULTHANDLER=1 before starting uvicorn so a hung worker can dump its stacks."
+    },
+    {
+      "env": [
+        "FORWARDED_ALLOW_IPS",
+        "WEB_CONCURRENCY"
+      ],
+      "source": "uvicorn.config:Config",
+      "semantics": "Read by uvicorn 0.52 itself. Proxy headers are on, and X-Forwarded-For and X-Forwarded-Proto are trusted from FORWARDED_ALLOW_IPS (default 127.0.0.1; '*' trusts every peer). int(WEB_CONCURRENCY) sets the worker count when set, a non-integer stops startup."
     }
   ]
 }

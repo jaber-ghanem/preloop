@@ -11,6 +11,7 @@
 
 pub mod config;
 pub mod errors;
+mod pynum;
 mod pystr;
 pub mod scrub;
 

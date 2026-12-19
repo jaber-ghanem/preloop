@@ -11,7 +11,8 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use super::{ConfigError, Outcome, Value};
-use crate::pystr::{is_py_space, py_repr_str, py_strip};
+use crate::pynum::{py_float, py_int};
+use crate::pystr::{py_repr_str, py_strip};
 
 /// Looks an environment variable up.
 pub type Lookup<'a> = dyn Fn(&str) -> Option<String> + 'a;
@@ -546,11 +547,11 @@ fn stripped_lower(raw: &str) -> String {
 }
 
 fn parse_float(raw: &str) -> Option<f64> {
-    raw.trim_matches(is_py_space).parse::<f64>().ok()
+    py_float(raw)
 }
 
 fn parse_int(raw: &str) -> Option<i64> {
-    raw.trim_matches(is_py_space).parse::<i64>().ok()
+    py_int(raw).map(|n| n.saturating_i64())
 }
 
 /// Python's `str(float)` for the values the warnings print.
@@ -611,8 +612,8 @@ impl Service {
             }),
             Self::PositiveIntWarn { env, default } => Ok(match text(lookup, env) {
                 None => Outcome::quiet(Value::Int(default)),
-                Some(raw) => match parse_int(&raw).filter(|n| *n > 0) {
-                    Some(n) => Outcome::quiet(Value::Int(n)),
+                Some(raw) => match py_int(&raw).filter(|n| !n.is_negative() && n.to_f64() > 0.0) {
+                    Some(n) => Outcome::quiet(Value::from_py_int(&n)),
                     None => Outcome {
                         value: Value::Int(default),
                         warnings: vec![format!(
@@ -646,8 +647,8 @@ impl Service {
             }
             Self::Int { env, default } => match text(lookup, env) {
                 None => Ok(Outcome::quiet(Value::Int(default))),
-                Some(raw) => parse_int(&raw)
-                    .map(|n| Outcome::quiet(Value::Int(n)))
+                Some(raw) => py_int(&raw)
+                    .map(|n| Outcome::quiet(Value::from_py_int(&n)))
                     .ok_or(ConfigError::Value),
             },
             Self::Text { env, default, norm } => {

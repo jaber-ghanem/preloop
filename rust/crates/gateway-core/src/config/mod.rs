@@ -9,8 +9,11 @@
 //! second source of truth: when the corpus is re-recorded the diff test says
 //! what moved.
 //!
-//! Python's integer and float parsers accept underscores (`1_000`); these
-//! parsers do not. No fixture records the difference.
+//! Numbers are read with `crate::pynum`, which follows Python's `int()`,
+//! `float()` and pydantic's lax numbers (underscores, other scripts' digits,
+//! integers of any size).
+
+use crate::pynum::{PyInt, py_float, py_int, pydantic_float, pydantic_int};
 
 mod hsts;
 mod roles;
@@ -59,6 +62,9 @@ pub enum Value {
     Bool(bool),
     /// An integer.
     Int(i64),
+    /// An integer beyond 64 bits, as normalized decimal text (Python's ints
+    /// have no limit).
+    Big(String),
     /// A float.
     Float(f64),
     /// A string, verbatim.
@@ -112,6 +118,13 @@ pub enum Limit {
     AtLeast(f64),
     /// Raise values below the bound to it.
     Clamp(f64),
+    /// Reject values outside `min..=max`.
+    Between(f64, f64),
+    /// Reject values at or below the bound, and infinities and NaN
+    /// (pydantic's `allow_inf_nan=False`).
+    FiniteGreaterThan(f64),
+    /// Reject values below the bound, and infinities and NaN.
+    FiniteAtLeast(f64),
 }
 
 /// How a setting's text becomes a value.
@@ -201,6 +214,14 @@ pub struct Field {
     pub kind: Kind,
 }
 
+impl Value {
+    /// An integer, as `Int` when it fits and `Big` when it does not.
+    pub(crate) fn from_py_int(n: &PyInt) -> Self {
+        n.to_i64()
+            .map_or_else(|| Self::Big(n.to_string()), Self::Int)
+    }
+}
+
 impl Field {
     /// Parse this setting from `lookup`, which returns a variable's value.
     ///
@@ -222,7 +243,7 @@ impl Field {
             })),
             Kind::Pydantic { default } => match raw {
                 None => Ok(Value::Bool(default)),
-                Some(text) => match text.trim().to_lowercase().as_str() {
+                Some(text) => match text.to_lowercase().as_str() {
                     "1" | "on" | "t" | "true" | "y" | "yes" => Ok(Value::Bool(true)),
                     "0" | "off" | "f" | "false" | "n" | "no" => Ok(Value::Bool(false)),
                     _ => Err(ConfigError::Validation),
@@ -236,13 +257,23 @@ impl Field {
                 let Some(text) = raw else {
                     return Ok(Value::Int(default));
                 };
-                #[allow(clippy::cast_precision_loss)]
-                let parsed = match text.trim().parse::<i64>() {
-                    Ok(n) => apply_limit(n as f64, limit)?,
-                    Err(_) => return fall_back(bad, Value::Int(default)),
+                let parsed = if bad == Bad::Validation {
+                    pydantic_int(&text)
+                } else {
+                    py_int(&text)
                 };
-                #[allow(clippy::cast_possible_truncation)]
-                Ok(Value::Int(parsed as i64))
+                let Some(n) = parsed else {
+                    return fall_back(bad, Value::Int(default));
+                };
+                let as_float = n.to_f64();
+                let limited = apply_limit(as_float, limit)?;
+                #[allow(clippy::float_cmp)] // clamping returns the bound itself
+                if limited == as_float {
+                    Ok(Value::from_py_int(&n))
+                } else {
+                    #[allow(clippy::cast_possible_truncation)]
+                    Ok(Value::Int(limited as i64))
+                }
             }
             Kind::Float {
                 default,
@@ -252,9 +283,14 @@ impl Field {
                 let Some(text) = raw else {
                     return Ok(Value::Float(default));
                 };
-                match text.trim().parse::<f64>() {
-                    Ok(n) => Ok(Value::Float(apply_limit(n, limit)?)),
-                    Err(_) => fall_back(bad, Value::Float(default)),
+                let parsed = if bad == Bad::Validation {
+                    pydantic_float(&text)
+                } else {
+                    py_float(&text)
+                };
+                match parsed {
+                    Some(n) => Ok(Value::Float(apply_limit(n, limit)?)),
+                    None => fall_back(bad, Value::Float(default)),
                 }
             }
             Kind::Str { default } => Ok(match raw {
@@ -280,6 +316,12 @@ fn apply_limit(n: f64, limit: Limit) -> Result<f64, ConfigError> {
         Limit::AtLeast(min) if n >= min => Ok(n),
         Limit::GreaterThan(_) | Limit::AtLeast(_) => Err(ConfigError::Validation),
         Limit::Clamp(min) => Ok(n.max(min)),
+        Limit::Between(min, max) if n >= min && n <= max => Ok(n),
+        Limit::FiniteGreaterThan(min) if n.is_finite() && n > min => Ok(n),
+        Limit::FiniteAtLeast(min) if n.is_finite() && n >= min => Ok(n),
+        Limit::Between(..) | Limit::FiniteGreaterThan(_) | Limit::FiniteAtLeast(_) => {
+            Err(ConfigError::Validation)
+        }
     }
 }
 

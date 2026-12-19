@@ -9,7 +9,7 @@
 use std::fmt;
 
 use super::{ConfigError, FIELDS, Lookup, SERVICE_READERS};
-use crate::pystr::py_strip;
+use crate::pynum::py_int;
 
 /// A reader that failed at startup.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -83,9 +83,9 @@ impl ServerConfig {
     /// (Python's `int()` raises, or uvicorn cannot bind).
     pub fn from_env(lookup: &Lookup<'_>) -> Result<Self, ConfigError> {
         let port = match lookup("PORT") {
-            Some(raw) => py_strip(&raw)
-                .parse::<u16>()
-                .map_err(|_| ConfigError::Value)?,
+            Some(raw) => py_int(&raw)
+                .and_then(|n| u16::try_from(n.to_i64()?).ok())
+                .ok_or(ConfigError::Value)?,
             None => 8000,
         };
         Ok(Self {

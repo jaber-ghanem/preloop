@@ -55,6 +55,11 @@ Observable unless noted.
 
 `cors.rs` ("a tower layer wraps it when routes are wired"), `middleware.rs` ("the other two take no settings": they are not mounted), `ping.rs` ("no credential and no database"), `serve.rs` ("does the same" as uvicorn), `sse.rs` ("semantics follow `parse_sse`", "as `SseFrame.encode` does"), `relay.rs` ("closes the client channel, then bookkeeping" overstates flushing), `retry.rs` (the saturation comment misses the base-0 case), and the `not_ported.json` and `inert_env.json` reasons listed in A6.
 
+## Status
+
+- **Config slice 1 done** (branch `feat/gateway-rust-config-parity`): A1 (`t`, and the per-field spellings), A2 (bounds, including pydantic's finite-number rule), padded pydantic booleans, numeric syntax (underscores, other scripts' digits, integers of any size, pydantic's `5.0`), `HSTS_MAX_AGE` forms and its exact printing, `PORT` forms. Each is a recorded Python case replayed in Rust and mutation-checked. `int()` and `float()` do not strip U+001C to U+001F (unlike `str.strip`), which the older parsers got wrong.
+- Still open in config: case-insensitive implicit names, `.env`, CIDR forms, the `null` price list, pool-size warnings, role and arguments.
+
 ## 7. Proposed order of fixes
 
 One branch per area, each starting with Python cases recorded into the matching corpus so the gap fails first.

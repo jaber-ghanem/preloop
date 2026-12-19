@@ -41,6 +41,20 @@ fn same(expected: &Json, got: &Value) -> bool {
         (Json::String(a), Value::Str(b)) => a == b,
         (Json::Number(a), Value::Int(b)) => a.as_i64() == Some(*b),
         (Json::Number(a), Value::Float(b)) => a.as_f64().is_some_and(|a| (a - b).abs() < 1e-9),
+        (Json::Object(a), Value::Float(b)) if a.len() == 1 && a.contains_key("$float") => {
+            match a["$float"].as_str() {
+                Some("nan") => b.is_nan(),
+                Some("inf") => *b == f64::INFINITY,
+                Some("-inf") => *b == f64::NEG_INFINITY,
+                _ => false,
+            }
+        }
+        (Json::Object(a), Value::Int(b)) if a.len() == 1 && a.contains_key("$int") => {
+            a["$int"].as_str() == Some(b.to_string().as_str())
+        }
+        (Json::Object(a), Value::Big(b)) if a.len() == 1 && a.contains_key("$int") => {
+            a["$int"].as_str() == Some(b.as_str())
+        }
         (Json::Array(a), Value::List(b)) => {
             a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same(x, y))
         }

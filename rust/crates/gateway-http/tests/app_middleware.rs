@@ -18,7 +18,7 @@ fn render(m: &GatewayMiddleware) -> Value {
         "HSTSMiddleware" => Some(json!({
             "enabled": m.hsts.enabled,
             "include_subdomains": m.hsts.include_subdomains,
-            "max_age": m.hsts.max_age,
+            "max_age": m.hsts.max_age_digits.as_ref().map_or_else(|| json!(m.hsts.max_age), |digits| json!({"$int": digits})),
             "preload": m.hsts.preload,
         })),
         "CORSMiddleware" => Some(json!({

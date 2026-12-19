@@ -8,14 +8,12 @@
 //! `const:<module>:<NAME>`) and is replayed against the recorded cases by
 //! `tests/config_corpus.rs`, warnings included.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::net::{Ipv4Addr, Ipv6Addr};
 
-use super::{ConfigError, Outcome, Value};
+use super::{ConfigError, Env, Outcome, Value};
+use crate::pyjson::{PyJson, loads};
 use crate::pynum::{py_float, py_int};
 use crate::pystr::{py_repr_str, py_strip};
-
-/// Looks an environment variable up.
-pub type Lookup<'a> = dyn Fn(&str) -> Option<String> + 'a;
 
 /// How a boolean predicate reads its variable. All three are Python
 /// `os.getenv(...)` followed by the stated comparison.
@@ -169,6 +167,8 @@ pub enum Service {
         /// The driver kind, `SYNC` or `ASYNC`.
         kind: &'static str,
     },
+    /// The levels `configure_logging` gives the `preloop` and root loggers.
+    LoggingConfig,
 }
 
 /// One ported service reader.
@@ -528,6 +528,7 @@ pub const SERVICE_READERS: &[ServiceReader] = &[
             rule: FloatRule::PositiveElseDefault,
         },
     ),
+    reader("probe:logging_config", Service::LoggingConfig),
     reader("probe:side_engines", Service::SideEngines),
     reader("probe:vault_settings", Service::VaultSettings),
 ];
@@ -538,8 +539,9 @@ pub fn service_reader(key: &str) -> Option<&'static ServiceReader> {
     SERVICE_READERS.iter().find(|r| r.key == key)
 }
 
-fn text(lookup: &Lookup<'_>, env: &str) -> Option<String> {
-    lookup(env)
+/// `os.getenv(env)`.
+fn text(lookup: &Env, env: &str) -> Option<String> {
+    lookup.get(env)
 }
 
 fn stripped_lower(raw: &str) -> String {
@@ -565,14 +567,14 @@ impl ServiceReader {
     /// # Errors
     /// [`ConfigError::Value`] when an import-time constant gets text that is
     /// not an integer.
-    pub fn read(&self, lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
+    pub fn read(&self, lookup: &Env) -> Result<Outcome, ConfigError> {
         self.service.read(lookup)
     }
 }
 
 impl Service {
     #[allow(clippy::too_many_lines)] // one arm per reader shape
-    fn read(self, lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
+    fn read(self, lookup: &Env) -> Result<Outcome, ConfigError> {
         match self {
             Self::Flag { env, mode } => {
                 Ok(Outcome::quiet(Value::Bool(read_flag(lookup, env, mode))))
@@ -726,15 +728,16 @@ impl Service {
             Self::Otlp => Ok(Outcome::quiet(otlp(lookup))),
             Self::DatabaseUrl => Ok(database_url(lookup)),
             Self::SecretKey => secret_key(lookup),
-            Self::RequestPool { kind } => Ok(Outcome::quiet(request_pool(lookup, kind))),
-            Self::PermissionPool { kind } => Ok(Outcome::quiet(permission_pool(lookup, kind))),
-            Self::SideEngines => Ok(Outcome::quiet(side_engines(lookup))),
+            Self::RequestPool { kind } => Ok(request_pool(lookup, kind)),
+            Self::PermissionPool { kind } => Ok(permission_pool(lookup, kind)),
+            Self::SideEngines => Ok(side_engines(lookup)),
+            Self::LoggingConfig => logging_config(lookup),
             Self::VaultSettings => vault_settings(lookup),
         }
     }
 }
 
-fn read_flag(lookup: &Lookup<'_>, env: &str, mode: FlagMode) -> bool {
+fn read_flag(lookup: &Env, env: &str, mode: FlagMode) -> bool {
     let raw = text(lookup, env);
     match mode {
         FlagMode::In(set) => raw.is_some_and(|v| set.contains(&stripped_lower(&v).as_str())),
@@ -743,7 +746,7 @@ fn read_flag(lookup: &Lookup<'_>, env: &str, mode: FlagMode) -> bool {
     }
 }
 
-fn execution_default(lookup: &Lookup<'_>, env: &str, usd: bool) -> Outcome {
+fn execution_default(lookup: &Env, env: &str, usd: bool) -> Outcome {
     let environment = Value::Str("environment".to_owned());
     let pair = |value: Value| Value::List(vec![value, environment.clone()]);
     let ignored = |raw: &str, why: &str| Outcome {
@@ -776,46 +779,88 @@ fn execution_default(lookup: &Lookup<'_>, env: &str, usd: bool) -> Outcome {
     }
 }
 
-/// An IPv4 or IPv6 network as Python's `ip_network(token, strict=False)`
-/// prints it. Only the `address` and `address/prefix` spellings are parsed.
-fn parse_network(token: &str) -> Option<String> {
-    let (addr, prefix) = match token.split_once('/') {
-        Some((a, p)) => (a, Some(p)),
-        None => (token, None),
-    };
-    let prefix = match prefix {
-        Some(p) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => {
-            Some(p.parse::<u32>().ok()?)
-        }
-        Some(_) => return None,
-        None => None,
-    };
-    match addr.parse::<IpAddr>().ok()? {
-        IpAddr::V4(ip) => {
-            let len = prefix.unwrap_or(32);
-            if len > 32 {
-                return None;
-            }
-            let mask = if len == 0 { 0 } else { u32::MAX << (32 - len) };
-            Some(format!("{}/{len}", Ipv4Addr::from(u32::from(ip) & mask)))
-        }
-        IpAddr::V6(ip) => {
-            let len = prefix.unwrap_or(128);
-            if len > 128 {
-                return None;
-            }
-            let mask = if len == 0 {
-                0
-            } else {
-                u128::MAX << (128 - len)
-            };
-            Some(format!("{}/{len}", Ipv6Addr::from(u128::from(ip) & mask)))
-        }
+/// `_prefix_from_prefix_string`: ASCII digits only, no sign, at most `max`.
+fn prefix_length(text: &str, max: u32) -> Option<u32> {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
     }
+    let digits = text.trim_start_matches('0');
+    if digits.len() > 3 {
+        return None;
+    }
+    let n = if digits.is_empty() {
+        0
+    } else {
+        digits.parse().ok()?
+    };
+    (n <= max).then_some(n)
 }
 
-fn cidrs(lookup: &Lookup<'_>) -> Outcome {
-    let raw = text(lookup, "MODEL_ENDPOINT_ALLOWED_CIDRS").unwrap_or_default();
+/// `_prefix_from_ip_int`: the length of a mask that is ones then zeros.
+fn mask_length(mask: u32) -> Option<u32> {
+    let length = 32 - mask.trailing_zeros().min(32);
+    let ones = if length == 0 {
+        0
+    } else {
+        u32::MAX << (32 - length)
+    };
+    (mask == ones).then_some(length)
+}
+
+/// An IPv4 mask: a prefix length, else a netmask (`255.255.0.0`), else a
+/// hostmask (`0.0.255.255`), as `IPv4Network._make_netmask` tries them.
+fn ipv4_prefix(text: &str) -> Option<u32> {
+    if let Some(n) = prefix_length(text, 32) {
+        return Some(n);
+    }
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return None;
+    }
+    let mask = u32::from(text.parse::<Ipv4Addr>().ok()?);
+    mask_length(mask).or_else(|| mask_length(!mask))
+}
+
+/// An IPv4 or IPv6 network as Python's `ip_network(token, strict=False)`
+/// prints it: host bits cleared, IPv4 masks in any of their three forms,
+/// IPv6 prefixes as a length only. An IPv6 scope id (`%eth0`) is kept only
+/// when no host bits had to be cleared, because Python builds a fresh
+/// address otherwise.
+fn parse_network(token: &str) -> Option<String> {
+    let (addr, mask) = match token.split_once('/') {
+        Some((_, rest)) if rest.contains('/') => return None,
+        Some((a, m)) => (a, Some(m)),
+        None => (token, None),
+    };
+    if addr.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        let ip = addr.parse::<Ipv4Addr>().ok()?;
+        let len = mask.map_or(Some(32), ipv4_prefix)?;
+        let bits = if len == 0 { 0 } else { u32::MAX << (32 - len) };
+        return Some(format!("{}/{len}", Ipv4Addr::from(u32::from(ip) & bits)));
+    }
+    let (addr, scope) = match addr.split_once('%') {
+        Some((_, scope)) if scope.is_empty() || scope.contains('%') => return None,
+        Some((a, scope)) => (a, Some(scope)),
+        None => (addr, None),
+    };
+    let ip = addr.parse::<Ipv6Addr>().ok()?;
+    let len = mask.map_or(Some(128), |m| prefix_length(m, 128))?;
+    let bits = if len == 0 {
+        0
+    } else {
+        u128::MAX << (128 - len)
+    };
+    let network = u128::from(ip) & bits;
+    Some(match scope {
+        Some(scope) if network == u128::from(ip) => format!("{ip}%{scope}/{len}"),
+        _ => format!("{}/{len}", Ipv6Addr::from(network)),
+    })
+}
+
+/// `_allowed_endpoint_networks`, which reads the pydantic-filled setting.
+fn cidrs(lookup: &Env) -> Outcome {
+    let raw = lookup
+        .setting("MODEL_ENDPOINT_ALLOWED_CIDRS")
+        .unwrap_or_default();
     let mut networks = Vec::new();
     let mut warnings = Vec::new();
     for part in raw.split(',') {
@@ -837,7 +882,7 @@ fn cidrs(lookup: &Lookup<'_>) -> Outcome {
     }
 }
 
-fn sentry_rate(lookup: &Lookup<'_>) -> Outcome {
+fn sentry_rate(lookup: &Env) -> Outcome {
     let raw = text(lookup, "SENTRY_PROFILES_SAMPLE_RATE").unwrap_or_else(|| "0".to_owned());
     match parse_float(&raw).filter(|r| r.is_finite() && (0.0..=1.0).contains(r)) {
         Some(rate) => Outcome::quiet(Value::Float(rate)),
@@ -848,7 +893,7 @@ fn sentry_rate(lookup: &Lookup<'_>) -> Outcome {
     }
 }
 
-fn ssl_verify(lookup: &Lookup<'_>) -> Value {
+fn ssl_verify(lookup: &Env) -> Value {
     let raw = stripped_lower(&text(lookup, "PRELOOP_SSL_VERIFY").unwrap_or_default());
     if FALSY.contains(&raw.as_str()) {
         return Value::Bool(false);
@@ -864,37 +909,63 @@ fn ssl_verify(lookup: &Lookup<'_>) -> Value {
     Value::Null
 }
 
-fn env_int(lookup: &Lookup<'_>, env: &str, default: i64) -> i64 {
-    // Python logs a warning here too, but the corpus does not record it
-    // (the module logs outside the captured logger), so none is reported.
-    text(lookup, env).map_or(default, |raw| parse_int(&raw).unwrap_or(default))
+/// `models.db.session._env_int` reads, in call order, with the warning each
+/// fallback logs.
+struct PoolEnv<'a> {
+    lookup: &'a Env,
+    warnings: Vec<String>,
 }
 
-fn database_pool(lookup: &Lookup<'_>) -> Vec<(String, Value)> {
+impl<'a> PoolEnv<'a> {
+    const fn new(lookup: &'a Env) -> Self {
+        Self {
+            lookup,
+            warnings: Vec::new(),
+        }
+    }
+
+    /// `int(os.getenv(name))`, or the default with a warning.
+    fn int(&mut self, env: &str, default: i64) -> i64 {
+        let Some(raw) = text(self.lookup, env) else {
+            return default;
+        };
+        parse_int(&raw).unwrap_or_else(|| {
+            self.warnings.push(format!(
+                "Invalid {env}={}; using default {default}",
+                quoted(&raw)
+            ));
+            default
+        })
+    }
+
+    fn done(self, value: Value) -> Outcome {
+        Outcome {
+            value,
+            warnings: self.warnings,
+        }
+    }
+}
+
+/// `_database_pool_kwargs`.
+fn database_pool(ints: &mut PoolEnv<'_>) -> Vec<(String, Value)> {
+    let size = ints.int("DATABASE_POOL_SIZE", 10);
+    let overflow = ints.int("DATABASE_MAX_OVERFLOW", 20);
+    let recycle = ints.int("DATABASE_POOL_RECYCLE", 1800);
+    let timeout = ints.int("DATABASE_POOL_TIMEOUT", 5);
     vec![
-        (
-            "pool_size".to_owned(),
-            Value::Int(env_int(lookup, "DATABASE_POOL_SIZE", 10)),
-        ),
-        (
-            "max_overflow".to_owned(),
-            Value::Int(env_int(lookup, "DATABASE_MAX_OVERFLOW", 20)),
-        ),
+        ("pool_size".to_owned(), Value::Int(size)),
+        ("max_overflow".to_owned(), Value::Int(overflow)),
         ("pool_pre_ping".to_owned(), Value::Bool(true)),
-        (
-            "pool_recycle".to_owned(),
-            Value::Int(env_int(lookup, "DATABASE_POOL_RECYCLE", 1800)),
-        ),
-        (
-            "pool_timeout".to_owned(),
-            Value::Int(env_int(lookup, "DATABASE_POOL_TIMEOUT", 5)),
-        ),
+        ("pool_recycle".to_owned(), Value::Int(recycle)),
+        ("pool_timeout".to_owned(), Value::Int(timeout)),
         ("pool_use_lifo".to_owned(), Value::Bool(true)),
     ]
 }
 
-fn permission_pool_size(lookup: &Lookup<'_>, kind: &str) -> i64 {
-    env_int(lookup, &format!("DATABASE_PERMISSION_{kind}_POOL_SIZE"), 2).max(1)
+/// `_permission_pool_size`.
+fn permission_pool_size(ints: &mut PoolEnv<'_>, kind: &str) -> i64 {
+    ints.int(&format!("DATABASE_PERMISSION_{kind}_POOL_SIZE"), 2)
+        .max(1)
 }
 
 fn set(map: &mut [(String, Value)], key: &str, value: Value) {
@@ -903,62 +974,60 @@ fn set(map: &mut [(String, Value)], key: &str, value: Value) {
     }
 }
 
-fn request_pool(lookup: &Lookup<'_>, kind: &str) -> Value {
-    let mut pool = database_pool(lookup);
+/// `_request_pool_kwargs`: the API and all roles give the permission pool's
+/// slots up from the general pool.
+fn request_pool(lookup: &Env, kind: &str) -> Outcome {
+    let mut ints = PoolEnv::new(lookup);
+    let mut pool = database_pool(&mut ints);
     let role = text(lookup, "PRELOOP_SERVICE_ROLE")
         .unwrap_or_else(|| "all".to_owned())
         .to_lowercase();
-    if role == "api" || role == "all" {
-        let size = env_int(lookup, "DATABASE_POOL_SIZE", 10);
-        if size > 0 {
-            set(
-                &mut pool,
-                "pool_size",
-                Value::Int((size - permission_pool_size(lookup, kind)).max(1)),
-            );
-        }
+    if (role == "api" || role == "all")
+        && let Value::Int(size) = pool[0].1
+        && size > 0
+    {
+        let reserved = permission_pool_size(&mut ints, kind);
+        set(&mut pool, "pool_size", Value::Int((size - reserved).max(1)));
     }
-    Value::Map(pool)
+    ints.done(Value::Map(pool))
 }
 
-fn permission_pool(lookup: &Lookup<'_>, kind: &str) -> Value {
-    let mut pool = database_pool(lookup);
-    set(
-        &mut pool,
-        "pool_size",
-        Value::Int(permission_pool_size(lookup, kind)),
-    );
+/// `_permission_pool_kwargs`.
+fn permission_pool(lookup: &Env, kind: &str) -> Outcome {
+    let mut ints = PoolEnv::new(lookup);
+    let mut pool = database_pool(&mut ints);
+    let size = permission_pool_size(&mut ints, kind);
+    let timeout = ints.int("DATABASE_PERMISSION_POOL_TIMEOUT", 3);
+    set(&mut pool, "pool_size", Value::Int(size));
     set(&mut pool, "max_overflow", Value::Int(0));
-    set(
-        &mut pool,
-        "pool_timeout",
-        Value::Int(env_int(lookup, "DATABASE_PERMISSION_POOL_TIMEOUT", 3)),
-    );
-    Value::Map(pool)
+    set(&mut pool, "pool_timeout", Value::Int(timeout));
+    ints.done(Value::Map(pool))
 }
 
-fn price_models(lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
-    let Some(raw) = text(lookup, "MODEL_PRICE_REFRESH_ALLOWED_MODELS") else {
-        return Ok(Outcome::quiet(Value::List(Vec::new())));
+fn price_models(lookup: &Env) -> Result<Outcome, ConfigError> {
+    let unset = || Ok(Outcome::quiet(Value::List(Vec::new())));
+    let Some(raw) = lookup.setting("MODEL_PRICE_REFRESH_ALLOWED_MODELS") else {
+        return unset();
     };
-    // pydantic-settings decodes a list field as JSON; text that is not JSON
-    // (a comma-separated list, the empty string) stops startup.
-    let decoded: serde_json::Value =
-        serde_json::from_str(&raw).map_err(|_| ConfigError::Settings)?;
-    let serde_json::Value::Array(items) = decoded else {
-        return Err(ConfigError::Validation);
+    // pydantic-settings decodes a list field with `json.loads`: text that is
+    // not JSON (a comma-separated list, the empty string) stops startup, and
+    // `null` counts as unset.
+    let items = match loads(&raw).ok_or(ConfigError::Settings)? {
+        PyJson::Null => return unset(),
+        PyJson::List(items) => items,
+        _ => return Err(ConfigError::Validation),
     };
     let models = items
         .into_iter()
         .map(|item| match item {
-            serde_json::Value::String(name) => Ok(Value::Str(name)),
+            PyJson::Str(name) => Ok(Value::Str(name)),
             _ => Err(ConfigError::Validation),
         })
         .collect::<Result<Vec<_>, _>>()?;
     Ok(Outcome::quiet(Value::List(models)))
 }
 
-fn otlp(lookup: &Lookup<'_>) -> Value {
+fn otlp(lookup: &Env) -> Value {
     let first = |primary: &str, fallback: &str, default: &str| {
         text(lookup, primary)
             .filter(|v| !v.is_empty())
@@ -1019,7 +1088,7 @@ fn userinfo(url: &str) -> Option<(String, Option<String>)> {
     })
 }
 
-fn database_url(lookup: &Lookup<'_>) -> Outcome {
+fn database_url(lookup: &Env) -> Outcome {
     let mut warnings = Vec::new();
     let url = if let Some(url) = text(lookup, "DATABASE_URL").filter(|u| !u.is_empty()) {
         url
@@ -1072,7 +1141,7 @@ fn is_placeholder_secret(secret: &str) -> bool {
 }
 
 /// The signing key is never reported, only that one resolved.
-fn secret_key(lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
+fn secret_key(lookup: &Env) -> Result<Outcome, ConfigError> {
     let environment = text(lookup, "ENVIRONMENT").unwrap_or_else(|| "development".to_owned());
     let mut warnings = Vec::new();
     let secret = if let Some(secret) = text(lookup, "SECRET_KEY").filter(|s| !s.is_empty()) {
@@ -1108,37 +1177,67 @@ fn engine(size: i64, max_overflow: i64, timeout: i64, recycle: i64) -> Value {
 }
 
 /// The auth engine has its own pool; the health engine is one connection.
-fn side_engines(lookup: &Lookup<'_>) -> Value {
-    let recycle = env_int(lookup, "DATABASE_POOL_RECYCLE", 1800);
-    Value::Map(vec![
+/// Python builds the health engine first, then the auth engine, and each
+/// reads `DATABASE_POOL_RECYCLE` itself.
+fn side_engines(lookup: &Env) -> Outcome {
+    let mut ints = PoolEnv::new(lookup);
+    let health_recycle = ints.int("DATABASE_POOL_RECYCLE", 1800);
+    let health_timeout = ints.int("DATABASE_HEALTH_POOL_TIMEOUT", 3);
+    let auth_size = ints.int("DATABASE_AUTH_POOL_SIZE", 2);
+    let auth_overflow = ints.int("DATABASE_AUTH_MAX_OVERFLOW", 3);
+    let auth_recycle = ints.int("DATABASE_POOL_RECYCLE", 1800);
+    let auth_timeout = ints.int("DATABASE_AUTH_POOL_TIMEOUT", 3);
+    ints.done(Value::Map(vec![
         (
             "auth".to_owned(),
-            engine(
-                env_int(lookup, "DATABASE_AUTH_POOL_SIZE", 2),
-                env_int(lookup, "DATABASE_AUTH_MAX_OVERFLOW", 3),
-                env_int(lookup, "DATABASE_AUTH_POOL_TIMEOUT", 3),
-                recycle,
-            ),
+            engine(auth_size, auth_overflow, auth_timeout, auth_recycle),
         ),
         (
             "health".to_owned(),
-            engine(
-                1,
-                0,
-                env_int(lookup, "DATABASE_HEALTH_POOL_TIMEOUT", 3),
-                recycle,
-            ),
+            engine(1, 0, health_timeout, health_recycle),
         ),
-    ])
+    ]))
+}
+
+/// `logging._nameToLevel`: the names `dictConfig` accepts, and their levels.
+const LOG_LEVELS: &[(&str, i64)] = &[
+    ("CRITICAL", 50),
+    ("FATAL", 50),
+    ("ERROR", 40),
+    ("WARN", 30),
+    ("WARNING", 30),
+    ("INFO", 20),
+    ("DEBUG", 10),
+    ("NOTSET", 0),
+];
+
+/// `configure_logging`: `LOG_LEVEL` (default `INFO`) and `ROOT_LOG_LEVEL`
+/// (default `WARNING`), each `str.upper()`ed and looked up by name. Any
+/// other text makes `dictConfig` raise, which stops the server.
+fn logging_config(lookup: &Env) -> Result<Outcome, ConfigError> {
+    let level = |env: &str, default: &str| {
+        let name = text(lookup, env)
+            .unwrap_or_else(|| default.to_owned())
+            .to_uppercase();
+        LOG_LEVELS
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, level)| Value::Int(*level))
+            .ok_or(ConfigError::Value)
+    };
+    Ok(Outcome::quiet(Value::Map(vec![
+        ("preloop".to_owned(), level("LOG_LEVEL", "INFO")?),
+        ("root".to_owned(), level("ROOT_LOG_LEVEL", "WARNING")?),
+    ])))
 }
 
 /// A Vault flag: `.lower() in ("true", "1", "t", "yes")`, no strip.
-fn vault_flag(lookup: &Lookup<'_>, env: &str, default: &str) -> bool {
+fn vault_flag(lookup: &Env, env: &str, default: &str) -> bool {
     let raw = text(lookup, env).unwrap_or_else(|| default.to_owned());
     ["true", "1", "t", "yes"].contains(&raw.to_lowercase().as_str())
 }
 
-fn vault_settings(lookup: &Lookup<'_>) -> Result<Outcome, ConfigError> {
+fn vault_settings(lookup: &Env) -> Result<Outcome, ConfigError> {
     let string = |env: &str, default: &str| {
         Value::Str(text(lookup, env).unwrap_or_else(|| default.to_owned()))
     };

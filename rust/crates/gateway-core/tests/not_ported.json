@@ -1,5 +1,5 @@
 {
-  "call:preloop.api.endpoints.version:_client_version_contracts": "The console's native-app update endpoint; not served by the gateway role's routes and validated against store host allowlists.",
+  "call:preloop.api.endpoints.version:_client_version_contracts": "Read by GET /api/v1/version, which the gateway role serves (IOS_* and ANDROID_* client-version contracts, validated against store host allowlists). The Rust gateway does not serve that route yet (parity-audit.md A5); this reader is ported with it.",
   "call:preloop.services.gateway_idp_auth:_tls_verify": "Loads the CA bundle file into a TLS context; the Rust gateway builds its own TLS configuration, so only the missing-file error is recorded.",
   "call:preloop.services.gateway_usage_index_queue:_worker_enabled": "Reads a pydantic setting and the test-only TESTING gate; the usage index queue is T4.6 and not a startup setting of the Rust gateway.",
   "call:preloop.services.upstream_identity:instance_id": "Falls back to reading or creating the instance record in the database when the variable is unset; the Rust gateway gets its instance id from the control plane (T1.x).",

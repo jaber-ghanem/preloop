@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
-use gateway_core::config::{ConfigError, Outcome, RoleFacts, Value, field, service_reader};
+use gateway_core::config::{ConfigError, Env, Outcome, RoleFacts, Value, field, service_reader};
 use serde_json::Value as Json;
 
 /// The variables every recorded case starts from (`probe_child._CASE_DEFAULTS`);
@@ -29,6 +29,49 @@ const REPLAYED_ELSEWHERE: &[(&str, &str)] = &[(
     "probe:app_middleware",
     "gateway-http/tests/app_middleware.rs",
 )];
+
+/// The case key holding the text of the working directory's `.env`
+/// (`probe_child.DOTENV_KEY`).
+const DOTENV_KEY: &str = "<.env>";
+
+/// The environment `probe_child` gives one case: the defaults, then the
+/// reader's common variables, then the case's own, each assignment keeping a
+/// name's first place (`os.environ.update`), a `null` removing it. Names that
+/// differ only in case come in `env_order`, because pydantic keeps the later.
+fn case_env(reader: &Json, case: &Json) -> Env {
+    let mut env = Env::from_pairs(CASE_DEFAULTS.iter().copied());
+    let own = case["env"].as_object().unwrap();
+    let order: Vec<&str> = match case.get("env_order").and_then(Json::as_array) {
+        Some(names) => names.iter().map(|n| n.as_str().unwrap()).collect(),
+        None => own.keys().map(String::as_str).collect(),
+    };
+    assert_eq!(order.len(), own.len(), "env_order names every variable");
+    let common = reader.get("common_env").and_then(Json::as_object);
+    let mut merged: Vec<(&str, &Json)> = common
+        .into_iter()
+        .flatten()
+        .map(|(k, v)| (k.as_str(), v))
+        .collect();
+    for name in order {
+        let value = &own[name];
+        match merged.iter_mut().find(|(k, _)| *k == name) {
+            Some(slot) => slot.1 = value,
+            None => merged.push((name, value)),
+        }
+    }
+    let mut dotenv = None;
+    for (name, value) in merged {
+        if name == DOTENV_KEY {
+            dotenv = value.as_str();
+        } else {
+            env.set(name.to_owned(), value.as_str().map(str::to_owned));
+        }
+    }
+    match dotenv {
+        Some(text) => env.with_dotenv(text),
+        None => env,
+    }
+}
 
 fn corpus_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../backend/tests/fixtures/gateway_config")
@@ -78,11 +121,7 @@ fn reader_key(reader: &Json) -> String {
 }
 
 /// The Rust port of one reader, if there is one.
-fn read(
-    key: &str,
-    name: &str,
-    lookup: &dyn Fn(&str) -> Option<String>,
-) -> Option<Result<Outcome, ConfigError>> {
+fn read(key: &str, name: &str, lookup: &Env) -> Option<Result<Outcome, ConfigError>> {
     if name.starts_with("settings:")
         && let Some(f) = field(name)
     {
@@ -131,8 +170,7 @@ fn ported_readers_match_the_python_corpus() {
                 );
                 continue;
             }
-            let probe = |_: &str| None;
-            if read(&key, name, &probe).is_none() {
+            if read(&key, name, &Env::default()).is_none() {
                 assert!(
                     not_ported.contains_key(&key),
                     "{id}: {key} is neither ported nor listed in not_ported.json"
@@ -144,14 +182,8 @@ fn ported_readers_match_the_python_corpus() {
                 "{key} is ported; remove it from not_ported.json"
             );
             for case in reader["cases"].as_array().unwrap() {
-                let env = case["env"].as_object().unwrap();
-                let lookup = |name: &str| match env.get(name) {
-                    Some(value) => value.as_str().map(str::to_owned),
-                    None => CASE_DEFAULTS
-                        .iter()
-                        .find(|(k, _)| *k == name)
-                        .map(|(_, v)| (*v).to_owned()),
-                };
+                let env = &case["env"];
+                let lookup = case_env(reader, case);
                 let got = read(&key, name, &lookup).unwrap();
                 checked += 1;
                 let expected_warnings: Vec<&str> = case
@@ -305,12 +337,7 @@ fn every_static_variable_is_read_or_declared_inert() {
 #[test]
 fn startup_validation_reports_each_recorded_error() {
     use gateway_core::config::validate;
-    let base = |name: &str| {
-        CASE_DEFAULTS
-            .iter()
-            .find(|(k, _)| *k == name)
-            .map(|(_, v)| (*v).to_owned())
-    };
+    let base = Env::from_pairs(CASE_DEFAULTS.iter().copied());
     assert!(validate(&base).is_ok(), "the baseline environment is valid");
     let mut failing_cases = 0;
     for entry in fs::read_dir(corpus_dir()).unwrap() {
@@ -329,11 +356,8 @@ fn startup_validation_reports_each_recorded_error() {
                 let Some(class) = case.get("error").and_then(Json::as_str) else {
                     continue;
                 };
-                let env = case["env"].as_object().unwrap();
-                let lookup = |n: &str| match env.get(n) {
-                    Some(v) => v.as_str().map(str::to_owned),
-                    None => base(n),
-                };
+                let env = &case["env"];
+                let lookup = case_env(reader, case);
                 let Err(errors) = validate(&lookup) else {
                     panic!("{key} {env:?}: {class} expected, startup accepted it");
                 };
@@ -434,7 +458,7 @@ fn manifest_variables_are_read_or_declared_inert() {
     let port = deployment["containers"][0]["ports"][0]["containerPort"]
         .as_i64()
         .unwrap();
-    let defaults = ServerConfig::from_env(&|_| None).unwrap();
+    let defaults = ServerConfig::from_env(&Env::default()).unwrap();
     assert_eq!(i64::from(defaults.port), port);
     let env = &deployment["containers"][0]["env"];
     let total: i64 = env["RUNNER_MODEL_TOTAL_SECONDS"]

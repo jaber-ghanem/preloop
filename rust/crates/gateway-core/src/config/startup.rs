@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use super::{ConfigError, FIELDS, Lookup, SERVICE_READERS};
+use super::{ConfigError, Env, FIELDS, SERVICE_READERS};
 use crate::pynum::py_int;
 
 /// A reader that failed at startup.
@@ -39,7 +39,7 @@ pub struct Validated {
 /// Every reader whose value Python refuses, in table order. Python stops at
 /// the first; reporting all of them costs nothing and saves a restart per
 /// mistake.
-pub fn validate(lookup: &Lookup<'_>) -> Result<Validated, Vec<StartupError>> {
+pub fn validate(lookup: &Env) -> Result<Validated, Vec<StartupError>> {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     for field in FIELDS {
@@ -81,15 +81,15 @@ impl ServerConfig {
     /// # Errors
     /// [`ConfigError::Value`] when `PORT` is not an integer in `0..=65535`
     /// (Python's `int()` raises, or uvicorn cannot bind).
-    pub fn from_env(lookup: &Lookup<'_>) -> Result<Self, ConfigError> {
-        let port = match lookup("PORT") {
+    pub fn from_env(lookup: &Env) -> Result<Self, ConfigError> {
+        let port = match lookup.get("PORT") {
             Some(raw) => py_int(&raw)
                 .and_then(|n| u16::try_from(n.to_i64()?).ok())
                 .ok_or(ConfigError::Value)?,
             None => 8000,
         };
         Ok(Self {
-            host: lookup("HOST").unwrap_or_else(|| "0.0.0.0".to_owned()),
+            host: lookup.get("HOST").unwrap_or_else(|| "0.0.0.0".to_owned()),
             port,
         })
     }
@@ -110,11 +110,7 @@ mod tests {
     use super::*;
 
     fn config(env: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
-        ServerConfig::from_env(&|name| {
-            env.iter()
-                .find(|(k, _)| *k == name)
-                .map(|(_, v)| (*v).to_owned())
-        })
+        ServerConfig::from_env(&Env::from_pairs(env.iter().copied()))
     }
 
     #[test]

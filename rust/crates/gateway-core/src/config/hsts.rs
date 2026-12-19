@@ -1,6 +1,6 @@
 //! `HSTSSettings.from_env` (`preloop.api.middleware.hsts`).
 
-use super::{ConfigError, Lookup};
+use super::{ConfigError, Env};
 use crate::pynum::py_int;
 use crate::pystr::py_strip;
 
@@ -26,8 +26,8 @@ pub struct HstsSettings {
 }
 
 /// `_flag`: unset or blank gives the default, else one of `1 true yes on`.
-fn flag(lookup: &Lookup<'_>, name: &str, default: bool) -> bool {
-    match lookup(name) {
+fn flag(lookup: &Env, name: &str, default: bool) -> bool {
+    match lookup.get(name) {
         Some(raw) if !py_strip(&raw).is_empty() => {
             ["1", "true", "yes", "on"].contains(&py_strip(&raw).to_lowercase().as_str())
         }
@@ -42,8 +42,8 @@ impl HstsSettings {
     /// [`ConfigError::Value`] when `HSTS_MAX_AGE` is not a non-negative whole
     /// number, or `preload` is set without `include_subdomains` and a
     /// `max_age` of at least a year.
-    pub fn from_env(lookup: &Lookup<'_>) -> Result<Self, ConfigError> {
-        let raw = lookup("HSTS_MAX_AGE").unwrap_or_default();
+    pub fn from_env(lookup: &Env) -> Result<Self, ConfigError> {
+        let raw = lookup.get("HSTS_MAX_AGE").unwrap_or_default();
         let mut max_age_digits = None;
         let max_age = if py_strip(&raw).is_empty() {
             ONE_YEAR_SECONDS
@@ -94,9 +94,8 @@ mod tests {
 
     #[test]
     fn a_huge_max_age_is_printed_in_full() {
-        let lookup =
-            |name: &str| (name == "HSTS_MAX_AGE").then(|| "99999999999999999999".to_owned());
-        let settings = HstsSettings::from_env(&lookup).unwrap();
+        let env = Env::from_pairs([("HSTS_MAX_AGE", "99999999999999999999")]);
+        let settings = HstsSettings::from_env(&env).unwrap();
         assert_eq!(settings.header_value(), "max-age=99999999999999999999");
     }
 }

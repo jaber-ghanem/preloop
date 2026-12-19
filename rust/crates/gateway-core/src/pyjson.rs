@@ -132,6 +132,20 @@ pub(crate) fn raw_decode_object(text: &str) -> Option<PyDict> {
     }
 }
 
+/// `json.loads(text)`: one value between optional JSON whitespace, or
+/// `None` where Python raises `JSONDecodeError`.
+pub(crate) fn loads(text: &str) -> Option<PyJson> {
+    let mut reader = Reader {
+        bytes: text.as_bytes(),
+        text,
+        at: 0,
+    };
+    reader.skip_whitespace();
+    let value = reader.value(0)?;
+    reader.skip_whitespace();
+    (reader.at == text.len()).then_some(value)
+}
+
 struct Reader<'a> {
     bytes: &'a [u8],
     text: &'a str,

@@ -15,15 +15,19 @@
 
 use crate::pynum::{PyInt, py_float, py_int, pydantic_float, pydantic_int};
 
+mod dotenv;
+mod env;
 mod hsts;
+mod implicit;
 mod roles;
 mod services;
 mod startup;
 
+pub use env::{Env, PYDANTIC_FIELDS};
 pub use hsts::{HstsSettings, ONE_YEAR_SECONDS};
 pub use roles::RoleFacts;
 pub use services::{
-    FlagMode, FloatRule, Lookup, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
+    FlagMode, FloatRule, Norm, SERVICE_READERS, Service, ServiceReader, service_reader,
 };
 pub use startup::{ServerConfig, StartupError, Validated, validate};
 
@@ -223,19 +227,14 @@ impl Value {
 }
 
 impl Field {
-    /// Parse this setting from `lookup`, which returns a variable's value.
+    /// Parse this setting from `env`: by its exact name when `from_env`
+    /// reads it, the way pydantic finds it otherwise ([`Env::read`]).
     ///
     /// # Errors
     /// [`ConfigError`] when the value is invalid and the field does not fall
     /// back to its default.
-    pub fn parse(&self, lookup: &dyn Fn(&str) -> Option<String>) -> Result<Value, ConfigError> {
-        // Pydantic matches implicit fields case-insensitively, so a
-        // lower-case spelling of the variable is honoured too.
-        let raw = lookup(self.env).or_else(|| {
-            matches!(self.kind, Kind::Pydantic { .. })
-                .then(|| lookup(&self.env.to_lowercase()))
-                .flatten()
-        });
+    pub fn parse(&self, env: &Env) -> Result<Value, ConfigError> {
+        let raw = env.read(self.env);
         match self.kind {
             Kind::Truthy { default, spellings } => Ok(Value::Bool(match raw {
                 None => default,

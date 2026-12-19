@@ -1,12 +1,14 @@
 {
   "AWS_*": "Read by the provider SDK, not by gateway code; a Bedrock model with no stored key needs the ambient AWS credential chain (gf.provider.bedrock.ambient_key), which the Rust Bedrock adapter must honour (T3.x).",
   "AZURE_*": "Read by the provider SDK, not by gateway code; the Azure adapter takes credentials from the stored key or the SDK's ambient chain (T3.x).",
-  "HOST": "Binds the Python uvicorn; the Rust listener address is a gateway-bin decision made with the server (T2.1 follow-up), not a settings reader.",
+  "FORWARDED_ALLOW_IPS": "Deferred: uvicorn trusts X-Forwarded-For and X-Forwarded-Proto from these peers (default 127.0.0.1), which sets the client address and scheme the app sees, HSTS included. The Rust listener has no proxy-header handling yet (parity-audit.md section 2).",
+  "HOST": "Not a settings reader: start_server binds uvicorn to it (default 0.0.0.0). gateway-bin reads it in ServerConfig::from_env; how each spelling binds (empty, ::, localhost, [::1]) is still open in parity-audit.md section 2.",
   "INIT_DB": "Creates the schema at startup; schema ownership stays with the Python control plane.",
   "INIT_TEST_DATA": "Seeds demo data on the API role only; the gateway role never does.",
-  "OPENAI_API_KEY": "Read by the provider SDK as an ambient fallback; the Rust OpenAI adapter uses the stored key only unless T3.x decides otherwise.",
-  "PORT": "Binds the Python uvicorn (int(PORT), default 8000); the Rust listener address is a gateway-bin decision made with the server.",
+  "OPENAI_API_KEY": "Deferred, not inert: the Helm gateway sets it and the OpenAI SDK falls back to it when a model has no stored key. The Rust OpenAI adapter must decide whether to honour that fallback (T3.x).",
+  "PORT": "Not a settings reader: start_server binds uvicorn to int(PORT) (default 8000). gateway-bin reads it the same way in ServerConfig::from_env, replayed by the PORT cases in the corpus.",
   "PYTHONFAULTHANDLER": "Written, not read: the Python server sets it so a hung worker can dump stacks; no Rust counterpart.",
-  "SENTRY_DSN": "Enables Sentry in the Python process; Rust error reporting is an observability decision (T4.x).",
-  "SKIP_EXECUTION_RECOVERY": "Skips execution recovery, which only API-capable roles run; the gateway role never does."
+  "SENTRY_DSN": "Deferred, not inert: the Helm gateway sets it and the Python process reports errors to Sentry when it is set. Rust error reporting is an observability decision (T4.x) still to be made.",
+  "SKIP_EXECUTION_RECOVERY": "Skips execution recovery, which only API-capable roles run; the gateway role never does.",
+  "WEB_CONCURRENCY": "Deferred: uvicorn starts this many worker processes when it is set, and stops on a non-integer. The Rust binary is one multi-threaded process, so the worker count is a process-slice decision (parity-audit.md section 2)."
 }

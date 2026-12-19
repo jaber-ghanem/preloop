@@ -60,7 +60,20 @@ Observable unless noted.
 - **Config slice 1 done** (branch `feat/gateway-rust-config-parity`): A1 (`t`, and the per-field spellings), A2 (bounds, including pydantic's finite-number rule), padded pydantic booleans, numeric syntax (underscores, other scripts' digits, integers of any size, pydantic's `5.0`), `HSTS_MAX_AGE` forms and its exact printing, `PORT` forms. Each is a recorded Python case replayed in Rust and mutation-checked. `int()` and `float()` do not strip U+001C to U+001F (unlike `str.strip`), which the older parsers got wrong.
 - **Scrubber and classifier done** (branch `feat/gateway-rust-scrub-parity`): A3 and the §4 regex items. The patterns are rebuilt from tables of Python's own `\s`, `\w`, `\d` and `(?i)` folds (`backend/tests/gateway_http/pyclasses.py` writes `rust/crates/gateway-core/src/pyclasses.rs`; a test fails when the table is stale or the image's Python moves), `\b` is checked by hand with Python's word characters, and the fuzz generators now emit those characters. Mutations (the crate's `\s`, `\w`, `\d`, no `(?i)` extras, no leading or trailing `\b`) each fail the corpus.
 - **Error detail done** (branch `feat/gateway-rust-detail-parity`): the embedded-JSON reader is now Python's grammar (`NaN`, `Infinity`, `1e400`, integers of any size up to Python's 4300-digit limit, repeated keys, strictness), `repr` escapes what `str.isprintable` rejects (table from Python 3.11 in `pyclasses.rs`), floats print as `repr` does (`1e-05`, `1e+16`, `inf`), and `Retry-After` and status strings are read with `str.strip` and `int()` (underscores, signs, other scripts' digits). Mutation checks fail the corpus for each. Two gaps stay on purpose: nesting beyond 900 levels reads as not JSON (Python 3.11 raises `RecursionError` from about 1000, less its own stack depth, which cannot be reproduced) and a lone surrogate escape reads as U+FFFD (Python's cannot be encoded for the client). A `Retry-After` above `i64` is held at the maximum where Python prints every digit.
-- Still open in config: case-insensitive implicit names, `.env`, CIDR forms, the `null` price list, pool-size warnings, role and arguments.
+- **Config slice 2 done** (branch `feat/gateway-rust-config-parity2`):
+  - Settings that pydantic fills (the 101 fields `from_env` does not pass, listed in `config/implicit.rs` and checked against `config.py` by a Python test) match their variable in any case, and the later of two spellings wins.
+  - The working directory's `.env` fills those fields below the environment. It is read with a port of python-dotenv 1.2.3, covering `export`, quotes, escapes, comments, bad lines and `${VAR:-default}` expanded from earlier lines before the environment. Fields read with `os.getenv` ignore both.
+  - `MODEL_ENDPOINT_ALLOWED_CIDRS` takes netmask and hostmask forms and IPv6 scope ids. A scope id is kept only when no host bits were cleared.
+  - `MODEL_PRICE_REFRESH_ALLOWED_MODELS` is decoded with Python's JSON grammar, and `null` reads as unset.
+  - `LOG_LEVEL` and `ROOT_LOG_LEVEL` must be level names after `str.upper()`; startup fails otherwise.
+  - The pool-size fallbacks log Python's warnings, in Python's read order.
+  - The `not_ported.json` and `inert_env.json` reasons from A6 are corrected. `FORWARDED_ALLOW_IPS` and `WEB_CONCURRENCY` are now declared as uvicorn reads, and deferred.
+  - Each item is a recorded case, and mutations of each fail a test.
+- Found while doing it, not yet matched:
+  - `create_app` imports `preloop.sync.config`, which calls `load_dotenv()`. That loads the first `.env` found walking up from the installed package directory (`/app/backend/preloop/sync` in the image) into `os.environ`, for every variable not already set. Every reader that runs after `create_app` then sees it, `os.getenv` readers included. The Rust binary has no package directory to start that walk from, so this needs a ruling. In the image both walks reach `/app/.env`, the working directory, which `.dockerignore` keeps out of the build.
+  - python-dotenv logs "could not parse statement" for a bad line through the `dotenv.main` logger. Rust skips the line silently.
+  - A lone surrogate escape in the price list reads as U+FFFD, the same gap as the error detail.
+- Still open in config: role and arguments, and the warning and error output format (process slice).
 
 ## 7. Proposed order of fixes
 

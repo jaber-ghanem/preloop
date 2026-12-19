@@ -10,17 +10,13 @@ use axum::{
     response::Response,
     routing::get,
 };
+use gateway_core::config::Env;
 use gateway_http::layer::with_gateway_middleware;
 use gateway_http::middleware::GatewayMiddleware;
 use tower::ServiceExt;
 
 fn app(env: &'static [(&'static str, &'static str)]) -> Router {
-    let lookup = |name: &str| {
-        env.iter()
-            .find(|(k, _)| *k == name)
-            .map(|(_, v)| (*v).to_owned())
-    };
-    let settings = GatewayMiddleware::from_env(&lookup).unwrap();
+    let settings = GatewayMiddleware::from_env(&Env::from_pairs(env.iter().copied())).unwrap();
     let router = Router::new().route("/ok", get(|| async { "ok" })).route(
         "/own-hsts",
         get(|| async {

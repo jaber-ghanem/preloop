@@ -9,7 +9,7 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
-use gateway_core::config::{ServerConfig, Validated, validate};
+use gateway_core::config::{Env, ServerConfig, Validated, validate};
 use gateway_core::scrub::scrub_secrets;
 use gateway_http::layer::with_gateway_middleware;
 use gateway_http::middleware::GatewayMiddleware;
@@ -19,12 +19,10 @@ use gateway_http::serve::{Drain, serve_until, wait_for_signal};
 /// Unset means no cap, like uvicorn.
 const DRAIN_CAP_ENV: &str = "GATEWAY_DRAIN_CAP_SECONDS";
 
-fn env(name: &str) -> Option<String> {
-    std::env::var(name).ok()
-}
-
 async fn run() -> Result<u8, String> {
-    let lookup = |name: &str| env(name);
+    // Python's settings import reads the working directory's `.env` and
+    // fails when it cannot.
+    let lookup = Env::from_process().map_err(|e| format!(".env: {e}"))?;
     // Report every mistake at once: the readers, then the pieces this binary
     // builds itself.
     let mut problems = Vec::new();
@@ -47,7 +45,7 @@ async fn run() -> Result<u8, String> {
     for warning in &validated.warnings {
         eprintln!("warning: {}", scrub_secrets(warning));
     }
-    let drain_cap = match env(DRAIN_CAP_ENV) {
+    let drain_cap = match lookup.get(DRAIN_CAP_ENV) {
         Some(raw) => Some(Duration::from_secs(
             raw.trim()
                 .parse()

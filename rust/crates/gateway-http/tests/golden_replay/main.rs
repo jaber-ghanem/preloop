@@ -91,7 +91,7 @@ fn blocker(fixture: &Value) -> &'static str {
 /// must read the injected clock rather than the wall clock.
 fn app() -> axum::Router {
     let clock = std::sync::Arc::new(|| UNIX_EPOCH + Duration::from_secs(1_766_142_896));
-    let settings = GatewayMiddleware::from_env(&|_| None).unwrap();
+    let settings = GatewayMiddleware::from_env(&gateway_core::config::Env::default()).unwrap();
     with_gateway_middleware(router_with_clock(clock), settings)
 }
 

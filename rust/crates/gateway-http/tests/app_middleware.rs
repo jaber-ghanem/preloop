@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use gateway_core::config::Env;
 use gateway_http::cors::{EXPOSED_HEADER, Origins};
 use gateway_http::middleware::{GATEWAY_MIDDLEWARE, GatewayMiddleware};
 use serde_json::{Value, json};
@@ -55,7 +56,10 @@ fn app_middleware_matches_the_python_corpus() {
     let mut checked = 0;
     for case in reader["cases"].as_array().unwrap() {
         let env = case["env"].as_object().unwrap();
-        let lookup = |name: &str| env.get(name).and_then(Value::as_str).map(str::to_owned);
+        let lookup = Env::from_pairs(
+            env.iter()
+                .filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_owned()))),
+        );
         let got = GatewayMiddleware::from_env(&lookup);
         match (case.get("error").and_then(Value::as_str), got) {
             (Some(class), Err(e)) => assert_eq!(class, e.python_class(), "{env:?}"),

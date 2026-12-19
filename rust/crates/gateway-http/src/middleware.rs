@@ -5,7 +5,7 @@
 //! builds the two that read the environment (HSTS and CORS) from the same
 //! variables Python does; the other two take no settings.
 
-use gateway_core::config::{ConfigError, HstsSettings};
+use gateway_core::config::{ConfigError, Env, HstsSettings};
 
 use crate::cors::CorsPolicy;
 
@@ -28,8 +28,8 @@ pub struct GatewayMiddleware {
 
 /// `os.getenv(name, "false").lower() == "true"`, as `create_app` reads
 /// `DEV_MODE` and `ALLOW_ALL_ORIGINS` (no strip).
-fn is_true(lookup: &dyn Fn(&str) -> Option<String>, name: &str) -> bool {
-    lookup(name).is_some_and(|v| v.to_lowercase() == "true")
+fn is_true(lookup: &Env, name: &str) -> bool {
+    lookup.get(name).is_some_and(|v| v.to_lowercase() == "true")
 }
 
 impl GatewayMiddleware {
@@ -38,7 +38,7 @@ impl GatewayMiddleware {
     ///
     /// # Errors
     /// The HSTS validation error, which stops startup in Python too.
-    pub fn from_env(lookup: &dyn Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
+    pub fn from_env(lookup: &Env) -> Result<Self, ConfigError> {
         Ok(Self {
             hsts: HstsSettings::from_env(lookup)?,
             cors: CorsPolicy::from_flags(

@@ -128,6 +128,94 @@ def exception_cases() -> list[tuple[str, Descriptor]]:
             exc("RateLimitError", "slow down", status_code=429, retry_after=" 3 "),
         ),
         (
+            "rate limit with underscored Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="1_0"),
+        ),
+        (
+            "rate limit with signed Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="+5"),
+        ),
+        (
+            "rate limit with padded with unit separators Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="\x1f7\x1f"),
+        ),
+        (
+            "rate limit with padded with em spaces Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="\u20037\u2003"),
+        ),
+        (
+            "rate limit with full-width Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="\uff11\uff12"),
+        ),
+        (
+            "rate limit with Arabic-Indic Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="\u0663\u0664"),
+        ),
+        (
+            "rate limit with a float Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="5.0"),
+        ),
+        (
+            "rate limit with an exponent Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="1e3"),
+        ),
+        (
+            "rate limit with hex Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="0x10"),
+        ),
+        (
+            "rate limit with double underscore Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="1__0"),
+        ),
+        (
+            "rate limit with trailing underscore Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="10_"),
+        ),
+        (
+            "rate limit with zero Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="0"),
+        ),
+        (
+            "rate limit with negative zero Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="-0"),
+        ),
+        (
+            "rate limit with a next-line pad Retry-After",
+            exc("RateLimitError", "slow down", status_code=429, retry_after="\x853\x85"),
+        ),
+        (
+            "status string that is underscored",
+            exc("Boom", "x", attrs={"status_code": "4_29"}),
+        ),
+        (
+            "status string that is full-width",
+            exc("Boom", "x", attrs={"status_code": "\uff14\uff12\uff19"}),
+        ),
+        (
+            "status string that is padded",
+            exc("Boom", "x", attrs={"status_code": " 429 "}),
+        ),
+        (
+            "status string that is a float",
+            exc("Boom", "x", attrs={"status_code": "429.0"}),
+        ),
+        (
+            "status string that is signed",
+            exc("Boom", "x", attrs={"status_code": "+429"}),
+        ),
+        (
+            "status string that is unit-separator padded",
+            exc("Boom", "x", attrs={"status_code": "\x1f429"}),
+        ),
+        (
+            "status string that is em-space padded",
+            exc("Boom", "x", attrs={"status_code": "\u2003429\u2003"}),
+        ),
+        (
+            "status string that is huge",
+            exc("Boom", "x", attrs={"status_code": "99999999999999999999999"}),
+        ),
+        (
             "too many requests class",
             exc("TooManyRequests", "x", mro=["TooManyRequests"]),
         ),

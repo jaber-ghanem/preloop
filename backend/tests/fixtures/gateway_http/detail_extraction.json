@@ -1,7 +1,7 @@
 {
   "id": "detail_extraction",
   "description": "Lifting the provider's own message out of a litellm-wrapped error text.",
-  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
+  "recorded_at_revision": "b701253e7fc3af54d21f5614e03ba3103d3e0f24",
   "cases": [
     {
       "raw": "",
@@ -819,6 +819,536 @@
         "message": "big",
         "provider_detail": null,
         "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 1e400}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": -1e400}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": NaN}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": Infinity, \"k\": -Infinity}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 1E5, \"k\": 1.5e-3, \"z\": -0, \"y\": 0.0}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 123456789012345678901234567890}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 01}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": 01}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 1.}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": 1.}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": .5}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": .5}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": +1}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": +1}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": 1e}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": 1e}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": nan}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": nan}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\ud800\"}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\ud800\\ud83d\\ude00\"}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\ud83d\\ude00\"}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"a\tb\"}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": \"a\tb\"}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\x41\"}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\x41\"}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\u00G1\"}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\u00G1\"}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"n\": \"\\/\"}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"},}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"},}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"} \"x\": 1}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"} \"x\": 1}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}} trailing text",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{ \"error\": {\"message\": \"m\"}}",
+      "expect": {
+        "message": "{ \"error\": {\"message\": \"m\"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\u000b\"error\": {\"message\": \"m\"}}",
+      "expect": {
+        "message": "{\u000b\"error\": {\"message\": \"m\"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{ \"error\": {\"message\": \"m\"}}",
+      "expect": {
+        "message": "{ \"error\": {\"message\": \"m\"}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\":\n\t\r {\"message\": \"m\"}}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"first\", \"message\": \"last\"}}",
+      "expect": {
+        "message": "last",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"error\": {\"message\": \"again\"}}",
+      "expect": {
+        "message": "again",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+      "expect": {
+        "message": "{\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\"",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"x\": [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "expect": {
+        "message": "m",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "{\"error\": {\"message\": \"m\"}, \"x\": {{{{{}}}}}",
+      "expect": {
+        "message": "{\"error\": {\"message\": \"m\"}, \"x\": {{{{{}}}}}",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "﻿{\"error\": {\"message\": \"bom first\"}}",
+      "expect": {
+        "message": "bom first",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [-0, 1e-5, 1e16]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 0, 1e-05, 1e+16)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [1E5, 123456789012345678901234, 0.1]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 100000.0, 123456789012345678901234, 0.1)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [1.0, -0.0, 100000000000000000.0]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 1.0, -0.0, 1e+17)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [1e22, 1e-7, 5e-324]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 1e+22, 1e-07, 5e-324)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [1.5, 2.25, 1e300]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 1.5, 2.25, 1e+300)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [0.0001, 0.00001, 123456789.123456789]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 0.0001, 1e-05, 123456789.12345679)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [0.1, 0.30000000000000004, 1.7976931348623157e308]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: 0.1, 0.30000000000000004, 1.7976931348623157e+308)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [true, false, null]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: True, False, None)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"a\": 1.0}, [1e16, \"x\"], \"s\"]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'a': 1.0}, [1e+16, 'x'], s)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [NaN, Infinity, -Infinity]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: nan, inf, -inf)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [1e400, -1e400, 2]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: inf, -inf, 2)",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{}, [], {\"a\": []}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {}, [], {'a': []})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [\"it's\", \"say \\\"hi\\\"\", \"both ' and \\\"\"]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: it's, say \"hi\", both ' and \")",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u00a0\"}, [\"\\u200b\"], {\"\\u2028\": \"\\u007f\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': '\\xa0'}, ['\\u200b'], {'\\u2028': '\\x7f'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u0378\"}, [\"\\ud83d\\ude00\"], {\"x\": \"\\ue000\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': '\\u0378'}, ['😀'], {'x': '\\ue000'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u00ad\"}, [\"\\u0301\"], {\"x\": \"\\ufffd\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': '\\xad'}, ['́'], {'x': '�'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u1680\"}, [\"\\u3000\"], {\"x\": \"\\u0085\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': '\\u1680'}, ['\\u3000'], {'x': '\\x85'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"é\": \"日本\"}, [\"\\u00e9\"], {\"\\u0000\": \"\\u001f\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'é': '日本'}, ['é'], {'\\x00': '\\x1f'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u061c\"}, [\"\\u2060\"], {\"x\": \"\\ufeff\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': '\\u061c'}, ['\\u2060'], {'x': '\\ufeff'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [{\"k\": \"\\u10ff\"}, [\"\\u0000\"], {\"x\": \"\\udbff\\udfff\"}]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: {'k': 'ჿ'}, ['\\x00'], {'x': '\\U0010ffff'})",
+        "provider_name": "openrouter",
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "OpenrouterException - {\"error\": {\"message\": \"Provider returned error\", \"metadata\": {\"requested_providers\": [\"\\\\\", \"\\n\", \"\\t\\r\"]}}}",
+      "expect": {
+        "message": "Provider returned error",
+        "provider_detail": "openrouter (requested_providers: \\, \n, \t\r)",
+        "provider_name": "openrouter",
         "error_type": null,
         "code": null
       }

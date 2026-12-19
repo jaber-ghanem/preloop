@@ -1,7 +1,7 @@
 {
   "id": "exceptions",
   "description": "Classification, retryability and passthrough retry of one exception, by descriptor.",
-  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
+  "recorded_at_revision": "b701253e7fc3af54d21f5614e03ba3103d3e0f24",
   "cases": [
     {
       "name": "hosted credit reserved carries its own retry hint",
@@ -462,6 +462,658 @@
           "terminal": false
         },
         "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with underscored Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "1_0",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 10,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with signed Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "+5",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 5,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with padded with unit separators Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "\u001f7\u001f",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 7,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with padded with em spaces Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": " 7 ",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 7,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with full-width Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "１２",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 12,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with Arabic-Indic Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "٣٤",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 34,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with a float Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "5.0",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with an exponent Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "1e3",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with hex Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "0x10",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with double underscore Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "1__0",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with trailing underscore Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "10_",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with zero Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "0",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 0,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with negative zero Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "-0",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 0,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "rate limit with a next-line pad Retry-After",
+      "descriptor": {
+        "mro": [
+          "RateLimitError"
+        ],
+        "str": "slow down",
+        "retry_after": "3",
+        "attrs": {
+          "status_code": 429,
+          "message": "slow down"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": 3,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is underscored",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "4_29",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is full-width",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "４２９",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is padded",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": " 429 ",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is a float",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "429.0",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is signed",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "+429",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is unit-separator padded",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "\u001f429",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is em-space padded",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": " 429 ",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_rate_limited",
+          "status_code": 429,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": true,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "status string that is huge",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "x",
+        "attrs": {
+          "status_code": "99999999999999999999999",
+          "message": "x"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_error",
+          "status_code": 502,
+          "retry_after_seconds": null,
+          "terminal": false
+        },
+        "retryable": false,
         "translation_error": false,
         "passthrough_retryable": {
           "no_headers": false,

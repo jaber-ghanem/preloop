@@ -6,6 +6,8 @@ import json
 from itertools import product
 from typing import Any
 
+from .json_cases import DETAIL_JSON
+
 PROVIDERS = ("openai", "anthropic", "gemini")
 STATUSES = (400, 401, 402, 403, 404, 418, 429, 500, 503, 529)
 EXAMPLE_KEY = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1"  # synthetic, shaped like a key
@@ -144,6 +146,7 @@ DETAIL_MESSAGES: list[str] = [
     '{"error": {"message": "dup", "message": "last wins"}}',
     '{"error": {"message": "big", "code": 123456789012345678901234567890}}',
 ]
+DETAIL_MESSAGES += DETAIL_JSON
 
 ORIGIN_PROVIDERS = (None, "", "openrouter", "azure")
 ORIGIN_STATUSES = (400, 401, 402, 403, 404, 500)

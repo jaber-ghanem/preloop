@@ -39,6 +39,10 @@ DETAIL_MESSAGES: list[str] = [
     "litellm.\u0663Error: an Arabic digit is",
     "OpenAIException\x1c-\x1cinvalid request",
     "OpenAI\u0131Exception - dotless i",
+    "litellm.Foo\u0345Error: a Greek ypogegrammeni is alphabetic to Unicode only",
+    "litellm.Foo\u05b0Error: a Hebrew point is too",
+    "litellm.Foo\u0903Error: a Devanagari sign is too",
+    "litellm.Foo\u24b6Error: a circled letter is too",
     "Exception - bare marker word",
     "litellm.BadRequestError: AzureException - " + _blob("bad deployment", type="x"),
     _blob("Quota exceeded", type="insufficient_quota", code="insufficient_quota"),
@@ -181,6 +185,9 @@ LABEL_TEXTS: list[Any] = [
     "The upstream provider returned HTTP \uff14\uff10\uff11 for this request. "
     "Provider message: x. This error came from the upstream provider, not from "
     "Preloop.",
+    "The upstream provider returned HTTP \U00010d40\U00010d41\U00010d42 for this "
+    "request. Provider message: x. This error came from the upstream provider, not "
+    "from Preloop.",
 ]
 
 ALERT_BODIES: list[Any] = [
@@ -786,6 +793,12 @@ SCRUB_TEXTS: list[Any] = [
     "\u00b2sk-ant-" + "api03-abcdefgh12345678",
     "\u00b2preloop_" + "abcdefgh12345678xyz",
     "\u00b2github_pat_" + "A1b2C3d4E5f6G7h8I9j0K1",
+    "\u0345" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u05b0" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u0903" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "\u24b6" + "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2",
+    "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p" + "\u0345",
+    "AIza" + "SyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p" + "\u24b6",
 ]
 
 CORS_CASES: list[dict[str, Any]] = []

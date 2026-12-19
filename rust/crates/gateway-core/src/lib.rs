@@ -11,7 +11,9 @@
 
 pub mod config;
 pub mod errors;
+mod pyclasses;
 mod pynum;
+pub mod pyre;
 mod pystr;
 pub mod scrub;
 

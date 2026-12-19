@@ -1,7 +1,7 @@
 {
   "id": "exceptions",
   "description": "Classification, retryability and passthrough retry of one exception, by descriptor.",
-  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
+  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
   "cases": [
     {
       "name": "hosted credit reserved carries its own retry hint",
@@ -1548,6 +1548,118 @@
         "str": "code: 402‿",
         "attrs": {
           "message": "code: 402‿"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a Greek mark",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402ͅ",
+        "attrs": {
+          "message": "code: 402ͅ"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a Hebrew point",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402ְ",
+        "attrs": {
+          "message": "code: 402ְ"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a circled letter",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402Ⓐ",
+        "attrs": {
+          "message": "code: 402Ⓐ"
+        }
+      },
+      "expect": {
+        "classify": {
+          "error_class": "upstream_quota_exhausted",
+          "status_code": 402,
+          "retry_after_seconds": null,
+          "terminal": true
+        },
+        "retryable": false,
+        "translation_error": false,
+        "passthrough_retryable": {
+          "no_headers": false,
+          "should_retry_false": false,
+          "should_retry_true": false,
+          "should_retry_false_padded": false
+        }
+      }
+    },
+    {
+      "name": "embedded 402 then a Devanagari sign",
+      "descriptor": {
+        "mro": [
+          "Boom"
+        ],
+        "str": "code: 402ः",
+        "attrs": {
+          "message": "code: 402ः"
         }
       },
       "expect": {

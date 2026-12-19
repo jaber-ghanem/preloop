@@ -1,7 +1,7 @@
 {
   "id": "detail_extraction",
   "description": "Lifting the provider's own message out of a litellm-wrapped error text.",
-  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
+  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
   "cases": [
     {
       "raw": "",
@@ -207,6 +207,46 @@
       "raw": "OpenAIıException - dotless i",
       "expect": {
         "message": "OpenAIıException - dotless i",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooͅError: a Greek ypogegrammeni is alphabetic to Unicode only",
+      "expect": {
+        "message": "litellm.FooͅError: a Greek ypogegrammeni is alphabetic to Unicode only",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooְError: a Hebrew point is too",
+      "expect": {
+        "message": "litellm.FooְError: a Hebrew point is too",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooःError: a Devanagari sign is too",
+      "expect": {
+        "message": "litellm.FooःError: a Devanagari sign is too",
+        "provider_detail": null,
+        "provider_name": null,
+        "error_type": null,
+        "code": null
+      }
+    },
+    {
+      "raw": "litellm.FooⒶError: a circled letter is too",
+      "expect": {
+        "message": "litellm.FooⒶError: a circled letter is too",
         "provider_detail": null,
         "provider_name": null,
         "error_type": null,

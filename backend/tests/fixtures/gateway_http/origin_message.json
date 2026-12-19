@@ -1,7 +1,7 @@
 {
   "id": "origin_message",
   "description": "The origin-labelled client message, its inverse, and the label parser.",
-  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
+  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
   "cases": [
     {
       "provider_name": null,
@@ -1813,6 +1813,12 @@
       "label_text": "The upstream provider returned HTTP ４０１ for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
       "expect": {
         "message": "x."
+      }
+    },
+    {
+      "label_text": "The upstream provider returned HTTP 𐵀𐵁𐵂 for this request. Provider message: x. This error came from the upstream provider, not from Preloop.",
+      "expect": {
+        "message": "The upstream provider returned HTTP 𐵀𐵁𐵂 for this request. Provider message: x. This error came from the upstream provider, not from Preloop."
       }
     }
   ]

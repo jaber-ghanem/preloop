@@ -10,6 +10,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::pyre;
+
 use super::facts::{Base, ErrorFacts};
 use super::markers;
 use super::taxonomy::{self as t, UpstreamErrorClass};
@@ -21,13 +23,12 @@ fn contains(text: &str, markers: &[&str]) -> bool {
 /// A provider status written inside a wrapped error body, such as
 /// `{"error": {"code": 402}}` relayed by litellm with no HTTP status.
 static EMBEDDED_TERMINAL_STATUS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"["']?(?:code|status|status_code)["']?\s*[:=]\s*["']?(40[123])\b"#)
-        .expect("static pattern")
+    // Python ends this with `\b`; it is checked in `terminal_provider_status`.
+    pyre::compile(r#"["']?(?:code|status|status_code)["']?[⟦s⟧]*[:=][⟦s⟧]*["']?(40[123])"#)
 });
 
-static CONTENT_FILTER_CODE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"["']code["']\s*:\s*["']content_filter["']"#).expect("static pattern")
-});
+static CONTENT_FILTER_CODE: LazyLock<Regex> =
+    LazyLock::new(|| pyre::compile(r#"["']code["'][⟦s⟧]*:[⟦s⟧]*["']content_filter["']"#));
 
 fn terminal_provider_status(text: &str, status: Option<u16>) -> Option<u16> {
     if matches!(status, Some(401..=403)) {
@@ -36,7 +37,7 @@ fn terminal_provider_status(text: &str, status: Option<u16>) -> Option<u16> {
     if status.is_some_and(|s| s < 500) {
         return None;
     }
-    if let Some(found) = EMBEDDED_TERMINAL_STATUS.captures(text) {
+    if let Some(found) = pyre::finditer(&EMBEDDED_TERMINAL_STATUS, text, false, true).first() {
         return found[1].parse().ok();
     }
     contains(text, markers::BILLING).then_some(402)

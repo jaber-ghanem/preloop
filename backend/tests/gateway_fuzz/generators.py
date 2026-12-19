@@ -55,6 +55,13 @@ def sanitize_header(r: random.Random) -> dict[str, Any]:
 # --- scrubber ---------------------------------------------------------------
 
 _ALNUM = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+#: Characters where Python's ``re`` and the Rust ``regex`` crate disagree:
+#: whitespace only Python counts, word characters only one side counts.
+_EXOTIC = [
+    "\x1c", "\x1f", "\x85", "\u2003", "\u3000",
+    "\u00b2", "\u00bd", "\u0663", "\u0301", "\u0345", "\u200d", "\u203f",
+    "\u24b6", "\u05b0",
+]  # fmt: skip
 _TOKCH = _ALNUM + "_-"
 
 
@@ -63,6 +70,16 @@ def _run(r: random.Random, alphabet: str, lo: int, hi: int) -> str:
 
 
 def _token(r: random.Random) -> str:
+    token = _plain_token(r)
+    roll = r.random()
+    if roll < 0.12:
+        return r.choice(_EXOTIC) + token
+    if roll < 0.2:
+        return token + r.choice(_EXOTIC)
+    return token
+
+
+def _plain_token(r: random.Random) -> str:
     kind = r.randrange(9)
     if kind == 0:
         return "github_pat_" + _run(r, _ALNUM + "_", 18, 23)
@@ -133,6 +150,10 @@ def _query(r: random.Random) -> str:
             "keys",
             "monkey",
             "token",
+            "ap\u0131_key",
+            "AP\u0130_KEY",
+            "\u212aey",
+            "acce\u017f\u017f_token",
         ]
     )
     value = r.choice(
@@ -155,7 +176,7 @@ def _header(r: random.Random) -> str:
             "é",
         ]
     )
-    gap = r.choice(["", " ", "  ", "\t", " \u00a0"])
+    gap = r.choice(["", " ", "  ", "\t", " \u00a0", "\x1c", "\x85", " \u2003"])
     if kind == 0:
         scheme = r.choice(
             ["Bearer", "bearer", "Token", "token", "Basic", "BASIC", "Digest", "bEARER"]
@@ -190,6 +211,10 @@ _GLUE = [
     "日本",
     "\u00a0",
     "\u2028",
+    "\x1c",
+    "\x85",
+    "\u00b2",
+    "\u0301",
     "(",
     ")",
     ".",
@@ -234,12 +259,17 @@ _PREFIXES = [
     "litellm.BadRequestError: ",
     "litellm.RateLimitError: ",
     "litellm.exceptions.APIError: ",
+    "litellm.Foo\u0301Error: ",
+    "litellm.\u00b2Error: ",
+    "litellm.Foo\x1cError: ",
+    "litellm.FooError:\x1c",
     "Error code: 400 - ",
 ]
 _MARKERS = [
     "", "OpenAIException - ", "AzureException - ", "OpenrouterException-", "Exception - ",
     "VertexAIException - ", "AnthropicException -", "DeepseekException - ", "BedrockException - ",
     "OpenAIException-", "openaiexception - ", "XException -  ",
+    "OpenAIException\x1c-\x1c", "OpenAIException\x85- ", "Open\u00b2Exception - ",
 ]  # fmt: skip
 _TEXTS = [
     "Quota exceeded",
@@ -398,6 +428,9 @@ def recorded(r: random.Random, fragments: list[str]) -> dict[str, Any]:
                 detail.title(),
                 f"  {detail}  ",
                 f"x{detail}y",
+                detail.replace(" ", r.choice(["\x1c", "\x85", "\u2003"])),
+                detail + r.choice(["\u00b2", "\u0301", "\u0663", "\u200d"]),
+                detail.replace(": ", ":" + r.choice(["\x1c", "\x85"])),
             ]
         )
     else:

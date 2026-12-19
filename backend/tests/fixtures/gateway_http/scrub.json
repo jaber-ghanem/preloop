@@ -1,7 +1,7 @@
 {
   "id": "scrub",
   "description": "Secret redaction of free text, with the rule counts.",
-  "recorded_at_revision": "8e7b2e4a0af430b6bd4634cd6e22c9682d5c629d",
+  "recorded_at_revision": "3bcc0e3d80b63113df3ccb79341a5126b634fc90",
   "cases": [
     {
       "text": null,
@@ -805,6 +805,56 @@
         "counts": {
           "github_fine_grained_pat": 1
         }
+      }
+    },
+    {
+      "text": "ͅghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "ͅghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "ְghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "ְghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "ःghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "ःghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "Ⓐghp_A1b2C3d4E5f6G7h8I9j0K1l2",
+      "expect": {
+        "text": "Ⓐghp_[REDACTED]",
+        "counts": {
+          "github_token": 1
+        }
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5pͅ",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5pͅ",
+        "counts": {}
+      }
+    },
+    {
+      "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5pⒶ",
+      "expect": {
+        "text": "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5pⒶ",
+        "counts": {}
       }
     }
   ]

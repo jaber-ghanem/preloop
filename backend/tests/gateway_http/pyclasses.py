@@ -43,6 +43,20 @@ def _ranges(pattern: re.Pattern[str]) -> list[tuple[int, int]]:
     return out
 
 
+def _folds() -> dict[str, list[int]]:
+    """Every character that ``(?i)`` lets stand in for an ASCII letter."""
+    out: dict[str, list[int]] = {}
+    for letter in "abcdefghijklmnopqrstuvwxyz":
+        pattern = re.compile(letter, re.IGNORECASE)
+        # The ASCII pair itself is spelled out in Rust.
+        out[letter] = [
+            code
+            for code in range(0x110000)
+            if pattern.fullmatch(chr(code)) and chr(code) not in (letter, letter.upper())
+        ]
+    return out
+
+
 def render() -> str:
     """The Rust source for the current interpreter."""
     lines = [
@@ -50,16 +64,26 @@ def render() -> str:
         "//! Python `re`'s `\\s`, `\\w` and `\\d` as code point ranges.",
         "",
         "/// The `unicodedata` version these tables were read from.",
-        f'pub const UNICODE_VERSION: &str = "{unicodedata.unidata_version}";',
+        f'pub(crate) const UNICODE_VERSION: &str = "{unicodedata.unidata_version}";',
         "",
     ]
     for name, pattern in _CLASSES.items():
         ranges = _ranges(pattern)
-        lines.append(f"pub const {name}: &[(u32, u32)] = &[")
+        lines.append(f"pub(crate) const {name}: &[(u32, u32)] = &[")
         for first, last in ranges:
             lines.append(f"    (0x{first:04X}, 0x{last:04X}),")
         lines.append("];")
         lines.append("")
+    lines.append(
+        "/// Non-ASCII characters `(?i)` treats as the given lower-case letter."
+    )
+    lines.append("pub(crate) const FOLDS: &[(char, &[u32])] = &[")
+    for letter, codes in _folds().items():
+        if codes:
+            listed = ", ".join(f"0x{c:04X}" for c in codes)
+            lines.append(f"    ('{letter}', &[{listed}]),")
+    lines.append("];")
+    lines.append("")
     return "\n".join(lines)
 
 

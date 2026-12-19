@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::Value;
 
+use crate::pyre;
 use crate::pystr::{is_truthy, py_splitlines, py_str, py_strip, take_chars};
 use crate::scrub::scrub_secrets;
 
@@ -20,19 +21,17 @@ pub const MAX_ALERT_UPSTREAM_BODY_CHARS: usize = 300;
 pub const ORIGIN_LABELLED_UPSTREAM_STATUSES: [i64; 4] = [401, 402, 403, 404];
 
 static LITELLM_PREFIX: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:litellm\.\w+(?:Error|Exception):\s*)+").expect("regex"));
-static PROVIDER_MARKER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?P<name>[A-Za-z][A-Za-z0-9_]*)Exception\s*-\s*").expect("regex")
-});
+    LazyLock::new(|| pyre::compile(r"^(?:litellm\.[⟦w⟧]+(?:Error|Exception):[⟦s⟧]*)+"));
+static PROVIDER_MARKER: LazyLock<Regex> =
+    LazyLock::new(|| pyre::compile(r"^(?P<name>[A-Za-z][A-Za-z0-9_]*)Exception[⟦s⟧]*-[⟦s⟧]*"));
 static ORIGIN_LABEL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(concat!(
-        r"(?s)^(?:Upstream provider \S+|The upstream provider) ",
-        r"(?:rejected the provider credential configured for this model \(HTTP \d{3}\)",
-        r"|returned HTTP \d{3} for this request)\. Provider message: (?P<message>.*?) ",
+    pyre::compile(concat!(
+        r"(?s)^(?:Upstream provider [^⟦s⟧]+|The upstream provider) ",
+        r"(?:rejected the provider credential configured for this model \(HTTP [⟦d⟧]{3}\)",
+        r"|returned HTTP [⟦d⟧]{3} for this request)\. Provider message: (?P<message>.*?) ",
         r"(?:This is not a rejection of your Preloop credentials",
         r"|This error came from the upstream provider, not from Preloop)\.$"
     ))
-    .expect("regex")
 });
 
 /// The upstream provider's own message, scrubbed and capped.

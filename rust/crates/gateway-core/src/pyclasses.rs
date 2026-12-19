@@ -2,9 +2,9 @@
 //! Python `re`'s `\s`, `\w` and `\d` as code point ranges.
 
 /// The `unicodedata` version these tables were read from.
-pub const UNICODE_VERSION: &str = "14.0.0";
+pub(crate) const UNICODE_VERSION: &str = "14.0.0";
 
-pub const SPACE: &[(u32, u32)] = &[
+pub(crate) const SPACE: &[(u32, u32)] = &[
     (0x0009, 0x000D),
     (0x001C, 0x0020),
     (0x0085, 0x0085),
@@ -17,7 +17,7 @@ pub const SPACE: &[(u32, u32)] = &[
     (0x3000, 0x3000),
 ];
 
-pub const WORD: &[(u32, u32)] = &[
+pub(crate) const WORD: &[(u32, u32)] = &[
     (0x0030, 0x0039),
     (0x0041, 0x005A),
     (0x005F, 0x005F),
@@ -754,7 +754,7 @@ pub const WORD: &[(u32, u32)] = &[
     (0x30000, 0x3134A),
 ];
 
-pub const DIGIT: &[(u32, u32)] = &[
+pub(crate) const DIGIT: &[(u32, u32)] = &[
     (0x0030, 0x0039),
     (0x0660, 0x0669),
     (0x06F0, 0x06F9),
@@ -818,3 +818,7 @@ pub const DIGIT: &[(u32, u32)] = &[
     (0x1E950, 0x1E959),
     (0x1FBF0, 0x1FBF9),
 ];
+
+/// Non-ASCII characters `(?i)` treats as the given lower-case letter.
+pub(crate) const FOLDS: &[(char, &[u32])] =
+    &[('i', &[0x0130, 0x0131]), ('k', &[0x212A]), ('s', &[0x017F])];

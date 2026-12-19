@@ -12,7 +12,9 @@
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-use regex::{Captures, NoExpand, Regex};
+use regex::{Captures, Regex};
+
+use crate::pyre;
 
 const REDACTED: &str = "[REDACTED]";
 
@@ -20,19 +22,26 @@ const REDACTED: &str = "[REDACTED]";
 pub type RuleCounts = BTreeMap<String, usize>;
 
 fn rx(pattern: &str) -> Regex {
-    Regex::new(pattern).expect("scrub pattern compiles")
+    pyre::compile(pattern)
 }
 
+/// A token format. Python writes `\b` in front of most of them (and behind
+/// one); the crate's `\b` disagrees with Python's about non-ASCII word
+/// characters, so the boundary is checked by hand (see [`pyre::finditer`]).
 struct TokenRule {
     rule: &'static str,
     pattern: Regex,
     replacement: String,
+    start_boundary: bool,
+    end_boundary: bool,
 }
 
 static TOKEN_RULES: LazyLock<Vec<TokenRule>> = LazyLock::new(|| {
     let rule = |rule: &'static str, pattern: &str, replacement: String| TokenRule {
         rule,
-        pattern: rx(pattern),
+        start_boundary: pattern.starts_with(r"\b"),
+        end_boundary: pattern.ends_with(r"\b"),
+        pattern: rx(pattern.trim_start_matches(r"\b").trim_end_matches(r"\b")),
         replacement,
     };
     vec![
@@ -82,15 +91,17 @@ static TOKEN_RULES: LazyLock<Vec<TokenRule>> = LazyLock::new(|| {
 // The `tail` group stands in for Python's lookahead.
 static URL_WITH_PASSWORD: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r"(?P<scheme>[A-Za-z][A-Za-z0-9+.\-]{0,63}://)(?P<user>[^\s:/@]{1,256}):(?P<password>[^\s/@]{1,4096})(?P<tail>@[^\s/@]+)",
+        r"(?P<scheme>[A-Za-z][A-Za-z0-9+.\-]{0,63}://)(?P<user>[^⟦s⟧:/@]{1,256}):(?P<password>[^⟦s⟧/@]{1,4096})(?P<tail>@[^⟦s⟧/@]+)",
     )
 });
 static URL_TOKEN_ONLY: LazyLock<Regex> = LazyLock::new(|| {
-    rx(r"(?P<scheme>[A-Za-z][A-Za-z0-9+.\-]{0,63}://)(?P<user>[^\s:/@]{1,4096})(?P<tail>@[^\s/@]+)")
+    rx(
+        r"(?P<scheme>[A-Za-z][A-Za-z0-9+.\-]{0,63}://)(?P<user>[^⟦s⟧:/@]{1,4096})(?P<tail>@[^⟦s⟧/@]+)",
+    )
 });
 static QUERY_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     rx(
-        r#"(?P<prefix>[?&])(?P<param>(?i:key|api_key|access_token))(?P<eq>=)(?P<value>[^\s&"'<>]{1,4096})"#,
+        r#"(?P<prefix>[?&])(?P<param>⟦i:key⟧|⟦i:api_key⟧|⟦i:access_token⟧)(?P<eq>=)(?P<value>[^⟦s⟧&"'<>]{1,4096})"#,
     )
 });
 static AUTH_HEADERS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
@@ -98,16 +109,16 @@ static AUTH_HEADERS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
         (
             "authorization_header",
             rx(
-                r#"(?P<prefix>[Aa]uthorization:\s*(?:[Bb]earer|[Tt]oken|[Bb]asic)\s+)(?P<secret>[^\s"']+)"#,
+                r#"(?P<prefix>[Aa]uthorization:[⟦s⟧]*(?:[Bb]earer|[Tt]oken|[Bb]asic)[⟦s⟧]+)(?P<secret>[^⟦s⟧"']+)"#,
             ),
         ),
         (
             "private_token_header",
-            rx(r#"(?P<prefix>PRIVATE-TOKEN:\s*)(?P<secret>[^\s"']+)"#),
+            rx(r#"(?P<prefix>PRIVATE-TOKEN:[⟦s⟧]*)(?P<secret>[^⟦s⟧"']+)"#),
         ),
         (
             "private_token_header",
-            rx(r#"(?P<prefix>[Xx]-[Gg]itlab-[Tt]oken:\s*)(?P<secret>[^\s"']+)"#),
+            rx(r#"(?P<prefix>[Xx]-[Gg]itlab-[Tt]oken:[⟦s⟧]*)(?P<secret>[^⟦s⟧"']+)"#),
         ),
     ]
 });
@@ -236,14 +247,26 @@ pub fn scrub_with_rule_counts(text: &str) -> (String, RuleCounts) {
     }
 
     for token in TOKEN_RULES.iter() {
-        let hits = token.pattern.find_iter(&scrubbed).count();
-        if hits > 0 {
-            scrubbed = token
-                .pattern
-                .replace_all(&scrubbed, NoExpand(&token.replacement))
-                .into_owned();
-            count(&mut counts, token.rule, hits);
+        let found = pyre::finditer(
+            &token.pattern,
+            &scrubbed,
+            token.start_boundary,
+            token.end_boundary,
+        );
+        if found.is_empty() {
+            continue;
         }
+        let mut out = String::with_capacity(scrubbed.len());
+        let mut last = 0;
+        for caps in &found {
+            let Some(whole) = caps.get(0) else { continue };
+            out.push_str(&scrubbed[last..whole.start()]);
+            out.push_str(&token.replacement);
+            last = whole.end();
+        }
+        out.push_str(&scrubbed[last..]);
+        count(&mut counts, token.rule, found.len());
+        scrubbed = out;
     }
     (scrubbed, counts)
 }

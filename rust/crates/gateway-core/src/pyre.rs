@@ -20,7 +20,7 @@ use crate::pyclasses::{DIGIT, FOLDS, SPACE, WORD};
 /// Python carries.
 pub const UNICODE_VERSION: &str = crate::pyclasses::UNICODE_VERSION;
 
-fn contains(table: &[(u32, u32)], c: char) -> bool {
+pub(crate) fn contains(table: &[(u32, u32)], c: char) -> bool {
     let c = u32::from(c);
     table
         .binary_search_by(|&(first, last)| {

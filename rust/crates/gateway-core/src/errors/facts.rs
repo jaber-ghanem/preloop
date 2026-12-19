@@ -5,6 +5,9 @@
 //! provider adapters, or the corpus replay (see
 //! `docs/architecture/gateway-migration/error-corpus.md`).
 
+use crate::pynum::py_int;
+use crate::pystr::py_strip;
+
 /// An attribute value as Python's `getattr` could return it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Attr {
@@ -36,7 +39,7 @@ impl Attr {
     fn as_status(&self) -> Option<u16> {
         let n = match self {
             Self::Int(n) => *n,
-            Self::Str(s) => s.trim().parse::<i64>().ok()?,
+            Self::Str(s) => py_int(s)?.to_i64()?,
         };
         u16::try_from(n).ok().filter(|n| (100..=599).contains(n))
     }
@@ -143,13 +146,11 @@ impl ErrorFacts {
     /// `_retry_after_seconds`: the header as whole non-negative seconds.
     #[must_use]
     pub fn retry_after_seconds(&self) -> Option<i64> {
-        let seconds = self
-            .retry_after_header
-            .as_ref()?
-            .trim()
-            .parse::<i64>()
-            .ok()?;
-        (seconds >= 0).then_some(seconds)
+        // `int(str(raw).strip())`: `str.strip`, then `int()`, which accepts
+        // underscores and other scripts' digits and has no size limit. A value
+        // above `i64` is held at the maximum.
+        let seconds = py_int(py_strip(self.retry_after_header.as_ref()?))?;
+        (!seconds.is_negative()).then(|| seconds.saturating_i64())
     }
 
     /// `_mro_contains`: any derived class name contains `fragment`.

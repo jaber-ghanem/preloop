@@ -13,6 +13,7 @@ pub mod config;
 pub mod errors;
 #[rustfmt::skip]
 mod pyclasses;
+mod pyjson;
 mod pynum;
 pub mod pyre;
 mod pystr;

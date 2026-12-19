@@ -57,9 +57,12 @@ impl RetryPolicy {
     /// [`Self::delay_seconds`] as a [`Duration`].
     #[must_use]
     pub fn delay(&self, attempt: u32, retry_after_seconds: Option<i64>, jitter: f64) -> Duration {
-        // A huge attempt number overflows the backoff to infinity (Python
-        // raises there); a sleep of `Duration::MAX` is as good as forever and
-        // does not panic.
+        // From attempt 1024 `2.0 ** attempt` overflows: Python raises
+        // `OverflowError`; here a positive base gives infinity (a sleep of
+        // `Duration::MAX`, as good as forever, which does not panic) and a base
+        // of 0 gives NaN, which `max(0.0)` turns into no wait. Reaching it
+        // takes `max_attempts` above 1024, so the difference is not one a
+        // client or the database can see.
         Duration::try_from_secs_f64(
             self.delay_seconds(attempt, retry_after_seconds, jitter)
                 .max(0.0),

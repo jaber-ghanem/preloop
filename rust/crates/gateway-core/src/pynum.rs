@@ -41,6 +41,23 @@ pub(crate) struct PyInt {
 }
 
 impl PyInt {
+    /// An optionally signed run of ASCII digits, normalized.
+    pub(crate) fn from_decimal(text: &str) -> Option<Self> {
+        let (negative, digits) = match text.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, text),
+        };
+        if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let trimmed = digits.trim_start_matches('0');
+        let digits = if trimmed.is_empty() { "0" } else { trimmed };
+        Some(Self {
+            negative: negative && digits != "0",
+            digits: digits.to_owned(),
+        })
+    }
+
     /// Whether the value is negative (zero is not).
     pub(crate) fn is_negative(&self) -> bool {
         self.negative

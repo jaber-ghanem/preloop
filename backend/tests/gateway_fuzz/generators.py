@@ -295,6 +295,15 @@ def _json_leaf(r: random.Random) -> Any:
             0,
             429,
             1.5,
+            float("inf"),
+            float("-inf"),
+            float("nan"),
+            1e16,
+            1e-5,
+            -0.0,
+            5e-324,
+            10**25,
+            "\u00a0\u200b\x7f",
             "429",
             "insufficient_quota",
             [],
@@ -341,7 +350,11 @@ def _body(r: random.Random) -> str:
     else:
         names = [
             r.choice(
-                ["openai", "azure", "p" * 70, "é" * 30, 3, None, ["n"], {"a": 1}, ""]
+                [
+                    "openai", "azure", "p" * 70, "é" * 30, 3, None, ["n"], {"a": 1}, "",
+                    1e16, 1e-5, 0.1, -0.0, 10**25, float("inf"), float("nan"),
+                    ["\u00a0"], {"\u2028": 1.0}, "it's", 'say "hi"',
+                ]
             )
             for _ in range(r.randint(0, 5))
         ]

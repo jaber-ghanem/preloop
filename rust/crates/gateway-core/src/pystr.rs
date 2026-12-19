@@ -63,18 +63,6 @@ pub(crate) fn py_splitlines(text: &str) -> Vec<&str> {
     lines
 }
 
-/// Python truthiness of a decoded JSON value.
-pub(crate) fn is_truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_none_or(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
-
 /// Python's `repr` of a string.
 pub(crate) fn py_repr_str(text: &str) -> String {
     let quote = if text.contains('\'') && !text.contains('"') {
@@ -94,12 +82,14 @@ pub(crate) fn py_repr_str(text: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if c.is_control() => {
+            c if !is_printable(c) => {
                 let code = c as u32;
                 if code < 0x100 {
                     let _ = write!(out, "\\x{code:02x}");
-                } else {
+                } else if code < 0x1_0000 {
                     let _ = write!(out, "\\u{code:04x}");
+                } else {
+                    let _ = write!(out, "\\U{code:08x}");
                 }
             }
             c => out.push(c),
@@ -109,12 +99,58 @@ pub(crate) fn py_repr_str(text: &str) -> String {
     out
 }
 
-fn py_float(f: f64) -> String {
-    if f.fract() == 0.0 && f.abs() < 1e16 {
-        format!("{f:.1}")
-    } else {
-        format!("{f}")
+/// Python's `str.isprintable` for one character.
+fn is_printable(c: char) -> bool {
+    crate::pyre::contains(crate::pyclasses::PRINTABLE, c)
+}
+
+/// Python's `repr(float)`: the shortest digits that round-trip, in fixed
+/// notation for exponents from -4 to 15 and in `1e-05` / `1.5e+16` form
+/// otherwise.
+pub(crate) fn py_float_repr(f: f64) -> String {
+    if f.is_nan() {
+        return "nan".to_owned();
     }
+    if f.is_infinite() {
+        return if f < 0.0 { "-inf" } else { "inf" }.to_owned();
+    }
+    let sign = if f.is_sign_negative() { "-" } else { "" };
+    if f == 0.0 {
+        return format!("{sign}0.0");
+    }
+    let scientific = format!("{:e}", f.abs());
+    let (mantissa, exponent) = scientific
+        .split_once('e')
+        .expect("`{:e}` always writes an exponent");
+    let exponent: i32 = exponent.parse().expect("an integer exponent");
+    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    if (-4..16).contains(&exponent) {
+        let point = usize::try_from(exponent + 1).unwrap_or(0);
+        if exponent < 0 {
+            let zeros = "0".repeat(usize::try_from(-exponent - 1).unwrap_or(0));
+            return format!("{sign}0.{zeros}{digits}");
+        }
+        return if digits.len() <= point {
+            format!("{sign}{digits}{}.0", "0".repeat(point - digits.len()))
+        } else {
+            format!("{sign}{}.{}", &digits[..point], &digits[point..])
+        };
+    }
+    let (first, rest) = digits.split_at(1);
+    let fraction = if rest.is_empty() {
+        String::new()
+    } else {
+        format!(".{rest}")
+    };
+    let exponent_sign = if exponent < 0 { '-' } else { '+' };
+    format!(
+        "{sign}{first}{fraction}e{exponent_sign}{:02}",
+        exponent.abs()
+    )
+}
+
+fn py_float(f: f64) -> String {
+    py_float_repr(f)
 }
 
 fn py_repr(value: &Value) -> String {

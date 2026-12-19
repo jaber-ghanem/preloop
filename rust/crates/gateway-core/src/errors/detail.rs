@@ -5,10 +5,10 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use serde_json::Value;
 
+use crate::pyjson::{PyDict, PyJson, raw_decode_object};
 use crate::pyre;
-use crate::pystr::{is_truthy, py_splitlines, py_str, py_strip, take_chars};
+use crate::pystr::{py_splitlines, py_strip, take_chars};
 use crate::scrub::scrub_secrets;
 
 const MAX_SURFACED_MESSAGE_CHARS: usize = 400;
@@ -50,33 +50,26 @@ pub struct UpstreamErrorDetail {
 }
 
 /// Python's `json.JSONDecoder().raw_decode` of the first `{`, as a dict.
-fn parse_embedded_json(text: &str) -> Option<serde_json::Map<String, Value>> {
+fn parse_embedded_json(text: &str) -> Option<PyDict> {
     let start = text.find('{')?;
-    let mut stream = serde_json::Deserializer::from_str(&text[start..]).into_iter::<Value>();
-    match stream.next()? {
-        Ok(Value::Object(map)) => Some(map),
-        _ => None,
-    }
+    raw_decode_object(&text[start..])
 }
 
-fn compact_hint(
-    provider_name: Option<&str>,
-    body: Option<&serde_json::Map<String, Value>>,
-) -> Option<String> {
+fn compact_hint(provider_name: Option<&str>, body: Option<&PyDict>) -> Option<String> {
     let mut fragments: Vec<String> = Vec::new();
     if let Some(name) = provider_name.filter(|n| !n.is_empty()) {
         fragments.push(name.to_owned());
     }
     if let Some(requested) = body
         .and_then(|b| b.get("error"))
-        .and_then(Value::as_object)
+        .and_then(PyJson::as_dict)
         .and_then(|e| e.get("metadata"))
-        .and_then(Value::as_object)
+        .and_then(PyJson::as_dict)
         .and_then(|m| m.get("requested_providers"))
-        .and_then(Value::as_array)
+        .and_then(PyJson::as_list)
         .filter(|list| !list.is_empty())
     {
-        let names: Vec<String> = requested.iter().take(3).map(py_str).collect();
+        let names: Vec<String> = requested.iter().take(3).map(PyJson::py_str).collect();
         fragments.push(format!("(requested_providers: {})", names.join(", ")));
     }
     if fragments.is_empty() {
@@ -106,29 +99,29 @@ pub fn extract_upstream_error_detail(raw_message: &str) -> UpstreamErrorDetail {
 
     let body = parse_embedded_json(text);
     let mut message = text.to_owned();
-    let mut error_type: Option<Value> = None;
-    let mut code: Option<Value> = None;
+    let mut error_type: Option<PyJson> = None;
+    let mut code: Option<PyJson> = None;
     if let Some(body) = &body {
         let error_obj = body
             .get("error")
             .cloned()
-            .unwrap_or_else(|| Value::Object(body.clone()));
-        let mut inner: Option<Value> = None;
+            .unwrap_or_else(|| PyJson::Dict(body.clone()));
+        let mut inner: Option<PyJson> = None;
         match &error_obj {
-            Value::Object(obj) => {
+            PyJson::Dict(obj) => {
                 inner = obj.get("message").cloned();
-                let tag = obj.get("type").filter(|v| is_truthy(v));
+                let tag = obj.get("type").filter(|v| v.is_truthy());
                 error_type = tag.or_else(|| obj.get("status")).cloned();
                 code = obj.get("code").cloned();
             }
-            Value::String(_) => inner = Some(error_obj.clone()),
+            PyJson::Str(_) => inner = Some(error_obj.clone()),
             _ => {
-                if let Some(m @ Value::String(_)) = body.get("message") {
+                if let Some(m @ PyJson::Str(_)) = body.get("message") {
                     inner = Some(m.clone());
                 }
             }
         }
-        if let Some(Value::String(s)) = inner
+        if let Some(PyJson::Str(s)) = inner
             && !py_strip(&s).is_empty()
         {
             py_strip(&s).clone_into(&mut message);
@@ -141,8 +134,8 @@ pub fn extract_upstream_error_detail(raw_message: &str) -> UpstreamErrorDetail {
     } else {
         &scrubbed
     };
-    let tag = |value: Option<Value>| match value {
-        Some(Value::String(s)) => {
+    let tag = |value: Option<PyJson>| match value {
+        Some(PyJson::Str(s)) => {
             Some(take_chars(&scrub_secrets(&s), MAX_ERROR_TAG_CHARS).to_owned())
         }
         _ => None,

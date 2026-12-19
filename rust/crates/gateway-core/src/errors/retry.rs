@@ -57,10 +57,14 @@ impl RetryPolicy {
     /// [`Self::delay_seconds`] as a [`Duration`].
     #[must_use]
     pub fn delay(&self, attempt: u32, retry_after_seconds: Option<i64>, jitter: f64) -> Duration {
-        Duration::from_secs_f64(
+        // A huge attempt number overflows the backoff to infinity (Python
+        // raises there); a sleep of `Duration::MAX` is as good as forever and
+        // does not panic.
+        Duration::try_from_secs_f64(
             self.delay_seconds(attempt, retry_after_seconds, jitter)
                 .max(0.0),
         )
+        .unwrap_or(Duration::MAX)
     }
 
     /// Whether another attempt is allowed after `attempts_made` attempts.

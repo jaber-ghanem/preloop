@@ -24,7 +24,13 @@ pub fn sanitize_header_value(value: &str, max_len: usize) -> String {
         })
         .collect();
     if cleaned.len() > max_len {
-        let keep = max_len.saturating_sub(3);
+        // Python slices `cleaned[: max_len - 3]`. A cap under three makes that
+        // index negative, which drops that many characters from the end
+        // instead of keeping none; no caller passes one, but the port agrees.
+        let keep = match max_len.checked_sub(3) {
+            Some(keep) => keep,
+            None => cleaned.len().saturating_sub(3 - max_len),
+        };
         format!("{}...", &cleaned[..keep])
     } else {
         cleaned

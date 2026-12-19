@@ -104,6 +104,11 @@ def bool_cases(name: str) -> tuple[EnvCase, ...]:
             "True",
             "1",
             "yes",
+            "t",
+            "T",
+            "y",
+            " true ",
+            "TRUE",
             "on",
             "false",
             "0",
@@ -116,12 +121,42 @@ def bool_cases(name: str) -> tuple[EnvCase, ...]:
 
 def int_cases(name: str, sample: str) -> tuple[EnvCase, ...]:
     """A valid value, zero, a negative value and a non-number."""
-    return tuple({name: value} for value in (sample, "0", "-1", "many", ""))
+    return tuple(
+        {name: value}
+        for value in (
+            sample,
+            "0",
+            "-1",
+            "many",
+            "",
+            " 7 ",
+            "+5",
+            "5.0",
+            "1_000",
+            "\uff11\uff12",
+            "99999999999999999999",
+        )
+    )
 
 
 def float_cases(name: str, sample: str) -> tuple[EnvCase, ...]:
     """A valid value, zero, a negative value and a non-number."""
-    return tuple({name: value} for value in (sample, "0", "-1", "many", ""))
+    return tuple(
+        {name: value}
+        for value in (
+            sample,
+            "0",
+            "-1",
+            "many",
+            "",
+            " 7 ",
+            "1_5",
+            "\uff11",
+            "inf",
+            "nan",
+            "1e3",
+        )
+    )
 
 
 def str_cases(name: str, sample: str) -> tuple[EnvCase, ...]:
@@ -136,6 +171,7 @@ def setting(
     *,
     attr: str | None = None,
     note: str = "",
+    extra: tuple[str, ...] = (),
 ) -> Reader:
     """A ``Settings`` field read from the variable ``name``.
 
@@ -146,6 +182,7 @@ def setting(
         attr: Attribute path into ``Settings``; defaults to ``name.lower()``,
             which is also the field pydantic reads implicitly.
         note: Port guidance.
+        extra: More values to try, for bounds the field enforces.
     """
     cases = {
         "bool": lambda: bool_cases(name),
@@ -153,6 +190,7 @@ def setting(
         "float": lambda: float_cases(name, sample),
         "str": lambda: str_cases(name, sample),
     }[kind]()
+    cases = cases + tuple({name: value} for value in extra)
     return Reader(
         env=(name,),
         reader=f"settings:{attr or name.lower()}",
@@ -413,9 +451,9 @@ CASES: tuple[ConfigCase, ...] = (
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS", "int", "5"),
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS", "float", "0.5"),
             setting("MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS", "float", "4"),
-            setting("RUNNER_MODEL_IDLE_SECONDS", "float", "30"),
-            setting("RUNNER_MODEL_SILENT_SECONDS", "float", "120"),
-            setting("RUNNER_MODEL_TOTAL_SECONDS", "float", "900"),
+            setting("RUNNER_MODEL_IDLE_SECONDS", "float", "30", extra=("10", "29.9", "30", "inf")),
+            setting("RUNNER_MODEL_SILENT_SECONDS", "float", "120", extra=("inf", "-inf", "nan")),
+            setting("RUNNER_MODEL_TOTAL_SECONDS", "float", "900", extra=("inf", "-inf", "nan")),
         ),
     ),
     ConfigCase(
@@ -434,7 +472,7 @@ CASES: tuple[ConfigCase, ...] = (
             setting("GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING", "int", "64"),
             setting("SESSION_SEARCH_INDEX_ENABLED", "bool"),
             setting("SESSION_SEARCH_BACKFILL_ENABLED", "bool"),
-            setting("SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS", "int", "600"),
+            setting("SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS", "int", "600", extra=("30", "59", "60", "61")),
             setting("SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS", "int", "100"),
             setting("SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT", "int", "10"),
             setting("SESSION_SEARCH_BACKFILL_MAX_SECONDS", "float", "5"),
@@ -602,7 +640,12 @@ CASES: tuple[ConfigCase, ...] = (
             "The default output budget for hosted reasoning models on the "
             "Responses route."
         ),
-        readers=(setting("GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS", "int", "4096"),),
+        readers=(setting(
+                "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS",
+                "int",
+                "4096",
+                extra=("100", "255", "256", "32768", "32769", "40000"),
+            ),),
     ),
     ConfigCase(
         id="gf.deploy.default_execution_limits",
@@ -1213,7 +1256,7 @@ CASES: tuple[ConfigCase, ...] = (
                     "JSON, and a comma-separated list stops startup."
                 ),
             ),
-            setting("MODEL_PRICE_REFRESH_INTERVAL_SECONDS", "int", "3600"),
+            setting("MODEL_PRICE_REFRESH_INTERVAL_SECONDS", "int", "3600", extra=("30", "59", "60", "61")),
             Reader(
                 env=("UNPRICED_MODEL_ALERT_COOLDOWN_HOURS",),
                 reader="const:preloop.services.unpriced_model_alert:ALERT_COOLDOWN_HOURS",

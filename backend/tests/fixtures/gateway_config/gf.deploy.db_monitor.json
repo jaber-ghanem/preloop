@@ -5,7 +5,7 @@
     "C8"
   ],
   "description": "The database pool monitor: the switch, its interval and warn ratio, and checkout hold diagnostics.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "DB_MONITORING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DB_MONITORING_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -128,6 +158,42 @@
           "warnings": [
             "Invalid DB_MONITORING_INTERVAL=''; using default 30"
           ]
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "DB_MONITORING_INTERVAL": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -180,6 +246,42 @@
           "warnings": [
             "Invalid DB_POOL_WARN_RATIO=''; using default 0.8"
           ]
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "DB_POOL_WARN_RATIO": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },

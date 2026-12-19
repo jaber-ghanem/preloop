@@ -5,7 +5,7 @@
     "C6"
   ],
   "description": "Core budget estimation, trial and free hosted caps, entitlement enforcement, the hosted-instance flag, and the EE caps read on the API side.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "BILLING_ENFORCE_ENTITLEMENTS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_ENFORCE_ENTITLEMENTS": "TRUE"
           },
           "result": true
         },
@@ -118,6 +148,42 @@
             "BILLING_TRIAL_DAYS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_DAYS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -152,6 +218,36 @@
         {
           "env": {
             "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_REQUIRES_PAYMENT_METHOD": "TRUE"
           },
           "result": true
         },
@@ -232,6 +328,42 @@
             "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -274,6 +406,42 @@
             "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -316,6 +484,42 @@
             "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -358,6 +562,42 @@
             "BILLING_BUDGET_CHARS_PER_TOKEN": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_CHARS_PER_TOKEN": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -400,6 +640,42 @@
             "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -442,6 +718,42 @@
             "BILLING_BUDGET_NOTIFICATION_WORKERS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_BUDGET_NOTIFICATION_WORKERS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -484,6 +796,42 @@
             "BILLING_SESSION_TITLE_DAILY_CAP_USD": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_SESSION_TITLE_DAILY_CAP_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -526,6 +874,42 @@
             "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -568,6 +952,42 @@
             "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -602,6 +1022,36 @@
         {
           "env": {
             "BILLING_PREPAID_CREDITS_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "BILLING_PREPAID_CREDITS_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -682,6 +1132,42 @@
             "BILLING_SUBSCRIPTION_RECONCILE_HOURS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -717,6 +1203,36 @@
         {
           "env": {
             "PRELOOP_HOSTED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_HOSTED": "TRUE"
           },
           "result": true
         },

@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "Content capture, interaction indexing and its queue, and the session search and embedding settings the indexer reads.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "MODEL_GATEWAY_CAPTURE_CONTENT": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CAPTURE_CONTENT": "TRUE"
           },
           "result": true
         },
@@ -115,6 +145,36 @@
         },
         {
           "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "MODEL_GATEWAY_AUTO_INDEX_INTERACTIONS": "on"
           },
           "result": false
@@ -182,6 +242,36 @@
         {
           "env": {
             "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_AUTO_INDEX_FAILED_INTERACTIONS": "TRUE"
           },
           "result": true
         },
@@ -262,6 +352,42 @@
             "MODEL_GATEWAY_MAX_PREVIEW_CHARS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -296,6 +422,36 @@
         {
           "env": {
             "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -376,6 +532,42 @@
             "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": ""
           },
           "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "5.0"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -410,6 +602,36 @@
         {
           "env": {
             "SESSION_SEARCH_INDEX_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_INDEX_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -482,6 +704,36 @@
         {
           "env": {
             "SESSION_SEARCH_BACKFILL_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -562,6 +814,66 @@
             "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": " 7 "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "+5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "5.0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "30"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "59"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "60"
+          },
+          "result": 60
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "61"
+          },
+          "result": 61
         }
       ]
     },
@@ -604,6 +916,42 @@
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "5.0"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -646,6 +994,42 @@
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "5.0"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -686,6 +1070,42 @@
         {
           "env": {
             "SESSION_SEARCH_BACKFILL_MAX_SECONDS": ""
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "1_5"
+          },
+          "result": 15
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "nan"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_SECONDS": "1e3"
           },
           "error": "ValidationError"
         }
@@ -730,6 +1150,42 @@
             "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "5.0"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -772,6 +1228,42 @@
             "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": ""
           },
           "result": 300.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "nan"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -814,6 +1306,42 @@
             "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": ""
           },
           "result": 256
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "5.0"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -848,6 +1376,36 @@
         {
           "env": {
             "SESSION_EMBEDDING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -920,6 +1478,36 @@
         {
           "env": {
             "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_WORKER_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -1000,6 +1588,42 @@
             "SESSION_EMBEDDING_BATCH_SIZE": ""
           },
           "result": 32
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "5.0"
+          },
+          "result": 32
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "1_000"
+          },
+          "result": 512
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_BATCH_SIZE": "99999999999999999999"
+          },
+          "result": 512
         }
       ]
     },
@@ -1042,6 +1666,42 @@
             "SESSION_EMBEDDING_QUEUE_MAX_PENDING": ""
           },
           "result": 128
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "5.0"
+          },
+          "result": 128
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -1084,6 +1744,42 @@
             "SESSION_EMBEDDING_MAX_ATTEMPTS": ""
           },
           "result": 3
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "5.0"
+          },
+          "result": 3
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_MAX_ATTEMPTS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -1126,6 +1822,42 @@
             "SESSION_EMBEDDING_TIMEOUT_SECONDS": ""
           },
           "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "nan"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_TIMEOUT_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -1168,6 +1900,42 @@
             "SESSION_EMBEDDING_DAILY_CAP_USD": ""
           },
           "result": 2.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "nan"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "SESSION_EMBEDDING_DAILY_CAP_USD": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },

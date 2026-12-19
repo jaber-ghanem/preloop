@@ -5,7 +5,7 @@
     "C9"
   ],
   "description": "Provider-facing environment: the OpenRouter usage flag, the client identity written for LiteLLM, the pinned local cost map, the price-map source and refresh settings, and the instance id sent upstream.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "OPENROUTER_USAGE_ACCOUNTING": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "OPENROUTER_USAGE_ACCOUNTING": "TRUE"
           },
           "result": true
         },
@@ -335,6 +365,36 @@
         },
         {
           "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "MODEL_PRICE_LIVE_LOOKUP_ENABLED": "on"
           },
           "result": true
@@ -468,6 +528,66 @@
             "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": " 7 "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "+5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "5.0"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "30"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "59"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "60"
+          },
+          "result": 60
+        },
+        {
+          "env": {
+            "MODEL_PRICE_REFRESH_INTERVAL_SECONDS": "61"
+          },
+          "result": 61
         }
       ]
     },

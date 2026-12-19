@@ -5,7 +5,7 @@
     "C6"
   ],
   "description": "The default output budget for hosted reasoning models on the Responses route.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -46,6 +46,78 @@
             "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": " 7 "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "+5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "99999999999999999999"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "100"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "255"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "256"
+          },
+          "result": 256
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "32768"
+          },
+          "result": 32768
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "32769"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_HOSTED_REASONING_MAX_OUTPUT_TOKENS": "40000"
+          },
+          "error": "ValidationError"
         }
       ]
     }

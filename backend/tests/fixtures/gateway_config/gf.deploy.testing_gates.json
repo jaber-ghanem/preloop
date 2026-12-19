@@ -5,7 +5,7 @@
     "C8"
   ],
   "description": "Switches that change what starts rather than what a request does: test mode, schema and seed data initialisation, execution recovery, RBAC, API key scope enforcement, the audit outbox and restricted runtime credentials.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -75,6 +75,36 @@
         {
           "env": {
             "DISABLE_RBAC": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DISABLE_RBAC": "TRUE"
           },
           "result": true
         },
@@ -200,6 +230,36 @@
         },
         {
           "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "t"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "T"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_AUDIT_OUTBOX_ENABLED": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "PRELOOP_AUDIT_OUTBOX_ENABLED": "on"
           },
           "result": true
@@ -269,6 +329,36 @@
             "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "yes"
           },
           "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "t"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "T"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_RESTRICTED_RUNTIME_CREDENTIALS": "TRUE"
+          },
+          "result": true
         },
         {
           "env": {

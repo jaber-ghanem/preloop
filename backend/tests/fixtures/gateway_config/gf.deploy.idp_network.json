@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "Customer IdP discovery: private issuers and the CA bundle used for JWKS fetches.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "GATEWAY_IDP_ALLOW_PRIVATE_ISSUERS": "TRUE"
           },
           "result": true
         },

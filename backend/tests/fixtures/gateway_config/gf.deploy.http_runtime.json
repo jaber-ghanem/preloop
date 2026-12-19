@@ -7,7 +7,7 @@
     "R13"
   ],
   "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
-  "recorded_at_revision": "3dc9f868112de0041bbb1c1da7c015bfedb92277",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -682,6 +682,42 @@
             "SERVER_PORT": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "SERVER_PORT": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "SERVER_PORT": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "SERVER_PORT": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "SERVER_PORT": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "SERVER_PORT": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "SERVER_PORT": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -718,6 +754,36 @@
             "DEBUG": "yes"
           },
           "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DEBUG": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "DEBUG": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "DEBUG": "TRUE"
+          },
+          "result": true
         },
         {
           "env": {
@@ -1000,6 +1066,42 @@
             "CI_AUTH_PASS_THROUGH_TTL_SECONDS": ""
           },
           "result": 60.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "nan"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -1046,6 +1148,42 @@
             "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": ""
           },
           "result": 600.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "nan"
+          },
+          "result": 0.0
+        },
+        {
+          "env": {
+            "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -1080,6 +1218,36 @@
         {
           "env": {
             "API_USAGE_LOGGING_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "API_USAGE_LOGGING_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -1176,6 +1344,45 @@
           "warnings": [
             "Invalid API_USAGE_QUEUE_SIZE=''; using default 1000"
           ]
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "5.0"
+          },
+          "result": 1000,
+          "warnings": [
+            "Invalid API_USAGE_QUEUE_SIZE='5.0'; using default 1000"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "API_USAGE_QUEUE_SIZE": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -1234,6 +1441,45 @@
           "warnings": [
             "Invalid API_USAGE_WORKERS=''; using default 2"
           ]
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "5.0"
+          },
+          "result": 2,
+          "warnings": [
+            "Invalid API_USAGE_WORKERS='5.0'; using default 2"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "API_USAGE_WORKERS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -1292,6 +1538,45 @@
           "warnings": [
             "Invalid API_USAGE_BATCH_SIZE=''; using default 50"
           ]
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "5.0"
+          },
+          "result": 50,
+          "warnings": [
+            "Invalid API_USAGE_BATCH_SIZE='5.0'; using default 50"
+          ]
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "API_USAGE_BATCH_SIZE": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -1338,6 +1623,42 @@
             "API_TRAFFIC_FLUSH_SECONDS": ""
           },
           "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "nan"
+          },
+          "result": 10.0
+        },
+        {
+          "env": {
+            "API_TRAFFIC_FLUSH_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },

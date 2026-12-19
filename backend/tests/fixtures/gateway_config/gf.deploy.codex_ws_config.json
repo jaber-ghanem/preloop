@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "The Codex upstream WebSocket switch and its socket caps.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "CODEX_UPSTREAM_WEBSOCKET": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET": "TRUE"
           },
           "result": true
         },
@@ -118,6 +148,42 @@
             "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "5.0"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_MAX_SOCKETS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -160,6 +226,42 @@
             "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_IDLE_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -202,6 +304,42 @@
             "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "CODEX_UPSTREAM_WEBSOCKET_HTTP_ONLY_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },

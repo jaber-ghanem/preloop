@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "The upstream adapter and retry budget, and the runner hop's idle, silent and total deadlines.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -89,6 +89,42 @@
             "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -131,6 +167,42 @@
             "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -173,6 +245,42 @@
             "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "１"
+          },
+          "result": 1.0
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "inf"
+          },
+          "result": Infinity
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "nan"
+          },
+          "result": NaN
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "1e3"
+          },
+          "result": 1000.0
         }
       ]
     },
@@ -213,6 +321,66 @@
         {
           "env": {
             "RUNNER_MODEL_IDLE_SECONDS": ""
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": " 7 "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "1_5"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "nan"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "1e3"
+          },
+          "result": 1000.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "10"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "29.9"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "30"
+          },
+          "result": 30.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_IDLE_SECONDS": "inf"
           },
           "error": "ValidationError"
         }
@@ -257,6 +425,60 @@
             "RUNNER_MODEL_SILENT_SECONDS": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "nan"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "1e3"
+          },
+          "result": 1000.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "-inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_SILENT_SECONDS": "nan"
+          },
+          "error": "ValidationError"
         }
       ]
     },
@@ -297,6 +519,60 @@
         {
           "env": {
             "RUNNER_MODEL_TOTAL_SECONDS": ""
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": " 7 "
+          },
+          "result": 7.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "1_5"
+          },
+          "result": 15.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "１"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "nan"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "1e3"
+          },
+          "result": 1000.0
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "-inf"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNNER_MODEL_TOTAL_SECONDS": "nan"
           },
           "error": "ValidationError"
         }

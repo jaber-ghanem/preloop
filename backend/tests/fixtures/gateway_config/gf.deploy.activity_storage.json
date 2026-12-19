@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "Activity body caps and the compaction, retention and backfill switches for stored gateway activity.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -46,6 +46,42 @@
             "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -88,6 +124,42 @@
             "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -130,6 +202,42 @@
             "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -164,6 +272,36 @@
         {
           "env": {
             "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_COMPACTION_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -241,6 +379,36 @@
         },
         {
           "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "FLOW_LOG_GATEWAY_COMPACTION_ENABLED": "on"
           },
           "result": false
@@ -313,6 +481,36 @@
         },
         {
           "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "GATEWAY_ACTIVITY_BODY_RETENTION_ENABLED": "on"
           },
           "result": false
@@ -380,6 +578,36 @@
         {
           "env": {
             "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": " true "
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_SIZE_BACKFILL_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -460,6 +688,42 @@
             "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },
@@ -502,6 +766,42 @@
             "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     }

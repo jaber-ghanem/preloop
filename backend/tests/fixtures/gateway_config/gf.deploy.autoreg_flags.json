@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "Claude and Codex family autoregistration and the idle runtime session closer.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -38,6 +38,36 @@
         {
           "env": {
             "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -115,6 +145,36 @@
         },
         {
           "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "TRUE"
+          },
+          "result": true
+        },
+        {
+          "env": {
             "MODEL_GATEWAY_CLAUDE_FAMILY_AUTOREGISTER_VERIFY_UPSTREAM": "on"
           },
           "result": true
@@ -182,6 +242,36 @@
         {
           "env": {
             "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "y"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": " true "
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "MODEL_GATEWAY_CODEX_FAMILY_AUTOREGISTER_ENABLED": "TRUE"
           },
           "result": true
         },
@@ -262,6 +352,42 @@
             "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": ""
           },
           "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "5.0"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "１２"
+          },
+          "error": "ValidationError"
+        },
+        {
+          "env": {
+            "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     }

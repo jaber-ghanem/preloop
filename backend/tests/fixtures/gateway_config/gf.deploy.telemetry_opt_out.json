@@ -5,7 +5,7 @@
     "C7"
   ],
   "description": "Outbound instance telemetry: the opt-out, the CI detection that also suppresses it, the version-check interval and the installer timestamps. The gateway role registers no instance, so none of these change a gateway request.",
-  "recorded_at_revision": "810ad910cb8c8779d703e4b4b529613672fb72c3",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -39,6 +39,36 @@
         {
           "env": {
             "PRELOOP_DISABLE_TELEMETRY": "yes"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "t"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "T"
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "y"
+          },
+          "result": false
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": " true "
+          },
+          "result": true
+        },
+        {
+          "env": {
+            "PRELOOP_DISABLE_TELEMETRY": "TRUE"
           },
           "result": true
         },

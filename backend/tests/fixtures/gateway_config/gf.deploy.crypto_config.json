@@ -5,7 +5,7 @@
     "C3"
   ],
   "description": "Signing and encryption material: the placeholder-key gate per ENVIRONMENT, the encryption key, JWT algorithm and lifetimes, and the optional vault-compatible secret backend.",
-  "recorded_at_revision": "2c3f4343f903a6a3c79e27e7153b5dda3db372d9",
+  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
   "readers": [
     {
       "env": [
@@ -202,6 +202,42 @@
             "ACCESS_TOKEN_EXPIRE_MINUTES": ""
           },
           "error": "ValueError"
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": " 7 "
+          },
+          "result": 7
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "+5"
+          },
+          "result": 5
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "5.0"
+          },
+          "error": "ValueError"
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "1_000"
+          },
+          "result": 1000
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "１２"
+          },
+          "result": 12
+        },
+        {
+          "env": {
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "99999999999999999999"
+          },
+          "result": 99999999999999999999
         }
       ]
     },

@@ -7,7 +7,7 @@
     "R13"
   ],
   "description": "Bind address and logging, the middleware stack (HSTS, CORS, profiling, API usage tracking) as each switch shapes it, provider TLS verification, the restricted-CI auth cache, API usage recording, and the /version route's environment.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -717,7 +717,9 @@
           "env": {
             "SERVER_PORT": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1089,7 +1091,9 @@
           "env": {
             "CI_AUTH_PASS_THROUGH_TTL_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
@@ -1171,7 +1175,9 @@
           "env": {
             "CI_AUTH_PASS_THROUGH_STALE_TTL_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
@@ -1382,7 +1388,9 @@
           "env": {
             "API_USAGE_QUEUE_SIZE": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1479,7 +1487,9 @@
           "env": {
             "API_USAGE_WORKERS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1576,7 +1586,9 @@
           "env": {
             "API_USAGE_BATCH_SIZE": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1646,7 +1658,9 @@
           "env": {
             "API_TRAFFIC_FLUSH_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {

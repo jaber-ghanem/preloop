@@ -5,7 +5,7 @@
     "C5"
   ],
   "description": "Claude and Codex family autoregistration and the idle runtime session closer.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -387,7 +387,9 @@
           "env": {
             "RUNTIME_SESSION_IDLE_TIMEOUT_MINUTES": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     }

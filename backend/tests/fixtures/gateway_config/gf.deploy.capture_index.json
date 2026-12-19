@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "Content capture, interaction indexing and its queue, and the session search and embedding settings the indexer reads.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -387,7 +387,9 @@
           "env": {
             "MODEL_GATEWAY_MAX_PREVIEW_CHARS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -567,7 +569,9 @@
           "env": {
             "GATEWAY_USAGE_INDEX_QUEUE_MAX_PENDING": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -849,7 +853,9 @@
           "env": {
             "SESSION_SEARCH_BACKFILL_INTERVAL_SECONDS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         },
         {
           "env": {
@@ -951,7 +957,9 @@
           "env": {
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_PASS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1029,7 +1037,9 @@
           "env": {
             "SESSION_SEARCH_BACKFILL_MAX_ROWS_PER_ACCOUNT": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1185,7 +1195,9 @@
           "env": {
             "SESSION_SEARCH_BACKFILL_MAX_AGE_DAYS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1251,7 +1263,9 @@
           "env": {
             "SESSION_SEARCH_QUERY_EMBEDDING_TTL_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
@@ -1341,7 +1355,9 @@
           "env": {
             "SESSION_SEARCH_QUERY_EMBEDDING_CACHE_SIZE": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1701,7 +1717,9 @@
           "env": {
             "SESSION_EMBEDDING_QUEUE_MAX_PENDING": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1779,7 +1797,9 @@
           "env": {
             "SESSION_EMBEDDING_MAX_ATTEMPTS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -1845,7 +1865,9 @@
           "env": {
             "SESSION_EMBEDDING_TIMEOUT_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
@@ -1923,7 +1945,9 @@
           "env": {
             "SESSION_EMBEDDING_DAILY_CAP_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {

@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "Activity body caps and the compaction, retention and backfill switches for stored gateway activity.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -81,7 +81,9 @@
           "env": {
             "MODEL_GATEWAY_ACTIVITY_MAX_BODY_CHARS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -159,7 +161,9 @@
           "env": {
             "MODEL_GATEWAY_ACTIVITY_MAX_STORED_BYTES": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -237,7 +241,9 @@
           "env": {
             "MODEL_GATEWAY_ACTIVITY_TRUNCATE_KEEP_CHARS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -723,7 +729,9 @@
           "env": {
             "GATEWAY_ACTIVITY_MAINTENANCE_BATCH_SIZE": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -801,7 +809,9 @@
           "env": {
             "GATEWAY_ACTIVITY_MAINTENANCE_MAX_BATCHES": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     }

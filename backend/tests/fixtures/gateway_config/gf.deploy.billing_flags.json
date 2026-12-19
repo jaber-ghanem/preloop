@@ -5,7 +5,7 @@
     "C6"
   ],
   "description": "Core budget estimation, trial and free hosted caps, entitlement enforcement, the hosted-instance flag, and the EE caps read on the API side.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -183,7 +183,9 @@
           "env": {
             "BILLING_TRIAL_DAYS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -351,13 +353,17 @@
           "env": {
             "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_TRIAL_HOSTED_MODEL_HARD_CAP_USD": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -429,13 +435,17 @@
           "env": {
             "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_FREE_HOSTED_MODEL_HARD_CAP_USD": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -519,7 +529,9 @@
           "env": {
             "BILLING_BUDGET_DEFAULT_ESTIMATED_OUTPUT_TOKENS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -585,13 +597,17 @@
           "env": {
             "BILLING_BUDGET_CHARS_PER_TOKEN": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_BUDGET_CHARS_PER_TOKEN": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -675,7 +691,9 @@
           "env": {
             "BILLING_BUDGET_NOTIFICATION_QUEUE_SIZE": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -753,7 +771,9 @@
           "env": {
             "BILLING_BUDGET_NOTIFICATION_WORKERS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -819,13 +839,17 @@
           "env": {
             "BILLING_SESSION_TITLE_DAILY_CAP_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_SESSION_TITLE_DAILY_CAP_USD": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -897,13 +921,17 @@
           "env": {
             "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_SESSION_OPTIMIZATION_DAILY_CAP_USD": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -975,13 +1003,17 @@
           "env": {
             "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "BILLING_DEFAULT_EXTRA_CREDIT_PRICE_PER_USD": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -1167,7 +1199,9 @@
           "env": {
             "BILLING_SUBSCRIPTION_RECONCILE_HOURS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },

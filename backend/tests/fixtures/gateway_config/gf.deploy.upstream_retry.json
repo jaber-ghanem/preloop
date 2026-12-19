@@ -5,7 +5,7 @@
     "C4"
   ],
   "description": "The upstream adapter and retry budget, and the runner hop's idle, silent and total deadlines.",
-  "recorded_at_revision": "0efd42bbac3b8fe2a4d0937618874f41697470c3",
+  "recorded_at_revision": "ac801d72e3cf9439c17fe103141228fbfa2c20c9",
   "readers": [
     {
       "env": [
@@ -124,7 +124,9 @@
           "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS": "99999999999999999999"
           },
-          "result": 99999999999999999999
+          "result": {
+            "$int": "99999999999999999999"
+          }
         }
       ]
     },
@@ -190,13 +192,17 @@
           "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {
@@ -268,13 +274,17 @@
           "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "inf"
           },
-          "result": Infinity
+          "result": {
+            "$float": "inf"
+          }
         },
         {
           "env": {
             "MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS": "nan"
           },
-          "result": NaN
+          "result": {
+            "$float": "nan"
+          }
         },
         {
           "env": {

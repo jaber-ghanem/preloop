@@ -10,6 +10,7 @@ the error class, and any warnings) that came out.
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -152,6 +153,31 @@ def git_revision() -> str:
         return "unknown"
 
 
+_I64_MAX = 2**63 - 1
+
+
+def encode_numbers(value: Any) -> Any:
+    """Tag the numbers plain JSON cannot carry, so any parser reads them.
+
+    ``NaN`` and the infinities are not JSON, and integers beyond 64 bits lose
+    digits in most parsers. Both become one-key objects: ``{"$float": "inf"}``
+    (``"-inf"``, ``"nan"``) and ``{"$int": "<decimal digits>"}``.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float) and not math.isfinite(value):
+        return {
+            "$float": "nan" if math.isnan(value) else ("inf" if value > 0 else "-inf")
+        }
+    if isinstance(value, int) and abs(value) > _I64_MAX:
+        return {"$int": str(value)}
+    if isinstance(value, dict):
+        return {key: encode_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [encode_numbers(item) for item in value]
+    return value
+
+
 def record_case(case: ConfigCase, *, revision: str) -> dict[str, Any]:
     """Produce the fixture document for ``case``."""
     from . import drain, manifests
@@ -182,7 +208,8 @@ def record_case(case: ConfigCase, *, revision: str) -> dict[str, Any]:
         }
     if case.drain:
         document["drain"] = drain.observe(case.drain)
-    return document
+    encoded: dict[str, Any] = encode_numbers(document)
+    return encoded
 
 
 def fixture_path(fixture_id: str) -> Path:

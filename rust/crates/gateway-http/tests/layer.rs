@@ -1,7 +1,10 @@
-//! The HSTS and CORS layer over a router, checked against the behavior
+//! The middleware stack over a router, checked against the behavior
 //! `create_app` gives Python: HSTS only on HTTPS requests and never twice,
 //! HSTS also on a CORS preflight (it sits outside CORS), and the CORS
-//! decision applied to the route's own response.
+//! decision applied to the route's own response. The wire corpus replays
+//! the same stack end to end (`gateway-bin/tests/wire_corpus.rs`).
+
+use std::net::SocketAddr;
 
 use axum::{
     Router,
@@ -11,11 +14,13 @@ use axum::{
     routing::get,
 };
 use gateway_core::config::Env;
-use gateway_http::layer::with_gateway_middleware;
+use gateway_http::layer::Gateway;
 use gateway_http::middleware::GatewayMiddleware;
-use tower::ServiceExt;
+use gateway_http::proxy::TrustedHosts;
+use gateway_http::scope::Scope;
+use gateway_http::starlette::Route;
 
-fn app(env: &'static [(&'static str, &'static str)]) -> Router {
+fn app(env: &'static [(&'static str, &'static str)]) -> Gateway {
     let settings = GatewayMiddleware::from_env(&Env::from_pairs(env.iter().copied())).unwrap();
     let router = Router::new().route("/ok", get(|| async { "ok" })).route(
         "/own-hsts",
@@ -27,11 +32,32 @@ fn app(env: &'static [(&'static str, &'static str)]) -> Router {
                 .unwrap()
         }),
     );
-    with_gateway_middleware(router, settings)
+    let table = vec![
+        Route {
+            path: "/ok",
+            methods: &["GET"],
+        },
+        Route {
+            path: "/own-hsts",
+            methods: &["GET"],
+        },
+    ];
+    Gateway::new(router, table, settings)
 }
 
-async fn send(app: Router, req: Request<Body>) -> (StatusCode, axum::http::HeaderMap) {
-    let resp = app.oneshot(req).await.unwrap();
+async fn send(app: Gateway, req: Request<Body>) -> (StatusCode, axum::http::HeaderMap) {
+    let peer: SocketAddr = "127.0.0.1:40000".parse().unwrap();
+    let server: SocketAddr = "127.0.0.1:8000".parse().unwrap();
+    let scope = Scope::new(
+        req.method().as_str(),
+        req.uri(),
+        req.version(),
+        req.headers(),
+        peer,
+        server,
+        &TrustedHosts::default(),
+    );
+    let resp = app.call(&scope, req).await;
     (resp.status(), resp.headers().clone())
 }
 
@@ -131,8 +157,18 @@ async fn a_simple_request_gets_cors_headers_and_a_vary_origin() {
     assert_eq!(headers["access-control-allow-credentials"], "true");
     assert_eq!(headers["vary"], "Accept, Origin");
 
+    // Starlette 1.6 leaves a reply untouched when the request has no
+    // `Origin`, and adds no `Vary` for an origin it does not allow.
     let anonymous = Request::get("/ok").body(Body::empty()).unwrap();
     let (_, headers) = send(app(&[]), anonymous).await;
-    assert_eq!(headers["vary"], "Origin");
+    assert!(headers.get("vary").is_none());
     assert!(headers.get("access-control-allow-origin").is_none());
+    let stranger = Request::get("/ok")
+        .header("origin", "https://elsewhere.example.com")
+        .body(Body::empty())
+        .unwrap();
+    let (_, headers) = send(app(&[]), stranger).await;
+    assert!(headers.get("vary").is_none());
+    assert!(headers.get("access-control-allow-origin").is_none());
+    assert_eq!(headers["access-control-allow-credentials"], "true");
 }

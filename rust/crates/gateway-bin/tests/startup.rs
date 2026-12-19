@@ -115,10 +115,10 @@ fn production_without_a_secret_key_is_refused_naming_the_reader() {
 fn serves_with_hsts_and_dies_by_sigterm() {
     let port = free_port();
     let mut child = gateway(&port.to_string()).spawn().unwrap();
-    let plain = get(port, "/health", "");
+    let plain = get(port, "/api/v1/ping", "");
     assert!(plain.starts_with("HTTP/1.1 200"), "{plain}");
     assert!(!plain.to_lowercase().contains("strict-transport-security"));
-    let tls = get(port, "/health", "x-forwarded-proto: https\r\n");
+    let tls = get(port, "/api/v1/ping", "x-forwarded-proto: https\r\n");
     assert!(
         tls.to_lowercase()
             .contains("strict-transport-security: max-age=31536000"),

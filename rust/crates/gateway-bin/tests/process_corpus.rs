@@ -39,10 +39,11 @@ const EXIT: Duration = Duration::from_secs(30);
 
 /// The request Python holds open is `POST /openai/v1/chat/completions`,
 /// which reads its body. This binary has no chat route yet (T3.x), so it
-/// holds `POST /echo`, which also reads its body. The two paths and their
+/// holds `POST /__test/echo` (the `test-routes` feature), which also reads
+/// its body. The two paths and their
 /// final statuses (Python fails on the unreachable database) are masked.
 const PYTHON_HELD: &str = "/openai/v1/chat/completions";
-const RUST_HELD: &str = "/echo";
+const RUST_HELD: &str = "/__test/echo";
 const HELD_BODY: &[u8] = br#"{"model": "m", "messages": []}"#;
 
 /// Cases this binary handles differently by decision.

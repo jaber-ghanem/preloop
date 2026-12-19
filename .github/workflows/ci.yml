@@ -662,7 +662,9 @@ jobs:
       # Not published and not the release image: this proves the container
       # path works from the first commit. See rust/Dockerfile.
       - name: Build the gateway image
-        run: docker build --build-arg GIT_SHA="${GITHUB_SHA::12}" .
+        run: |
+          docker build --build-arg GIT_SHA="${GITHUB_SHA::12}" \
+            --build-arg RELEASE_VERSION="$(cat ../VERSION)" .
 
   fast:
     name: CI Fast

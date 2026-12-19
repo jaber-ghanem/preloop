@@ -1,63 +1,118 @@
-//! uvicorn's access log and its 500 for a cancelled request.
+//! One request through uvicorn's protocol layer: the checks llhttp makes,
+//! the scope, the application, the access line, the 500 for a request
+//! cancelled at shutdown, and uvicorn's default headers.
 //!
-//! uvicorn logs one `uvicorn.access` record per response, when the status
-//! line goes out: `client - "METHOD path HTTP/version" status`, the client
-//! as `host:port` (an IPv6 host unbracketed) and the path re-quoted from
-//! its percent-decoded form, with the raw query string after `?`.
+//! uvicorn logs one `uvicorn.access` record per reply, when its status line
+//! goes out: `client - "METHOD path HTTP/version" status`, the client as
+//! `host:port` after the proxy headers (an IPv6 host unbracketed) and the
+//! path re-quoted from its percent-decoded form, with the raw query string
+//! after `?`. Invalid requests get no access line.
 
-use std::fmt::Write as _;
 use std::net::SocketAddr;
+use std::sync::Arc;
 
-use axum::Router;
 use axum::body::Body;
-use axum::extract::{ConnectInfo, Request, State};
-use axum::http::{HeaderValue, StatusCode, Uri, Version, header};
-use axum::middleware::{Next, from_fn_with_state};
+use axum::http::{HeaderValue, Request, StatusCode, Version, header};
 use axum::response::Response;
 use gateway_core::pylog::{INFO, Logger};
 use tokio::sync::watch;
 
-use crate::serve::Client;
+use crate::layer::Gateway;
+use crate::proxy::TrustedHosts;
+use crate::scope::Scope;
+use crate::uvicorn::{self, Conn};
 
+/// What every request on every connection shares.
 #[derive(Clone)]
-struct AccessState {
+pub struct Service {
+    gateway: Gateway,
+    trusted: Arc<TrustedHosts>,
     logger: Logger,
     cancel: watch::Receiver<bool>,
 }
 
-/// Wrap `app` so every response is logged, and requests still waiting for
-/// a response when `cancel` is raised get uvicorn's 500.
-pub fn with_access_log(app: Router, logger: Logger, cancel: watch::Receiver<bool>) -> Router {
-    app.layer(from_fn_with_state(AccessState { logger, cancel }, access))
+impl Service {
+    /// The service for `gateway`; requests still waiting for a reply when
+    /// `cancel` is raised get uvicorn's 500.
+    #[must_use]
+    pub fn new(
+        gateway: Gateway,
+        trusted: TrustedHosts,
+        logger: Logger,
+        cancel: watch::Receiver<bool>,
+    ) -> Self {
+        Self {
+            gateway,
+            trusted: Arc::new(trusted),
+            logger,
+            cancel,
+        }
+    }
+
+    /// Answer one request from `peer` that arrived on `server`.
+    pub async fn handle<B>(
+        &self,
+        conn: &Arc<Conn>,
+        peer: SocketAddr,
+        server: SocketAddr,
+        request: Request<B>,
+    ) -> Response
+    where
+        B: http_body::Body<Data = bytes::Bytes> + Send + 'static,
+        B::Error: Into<axum::BoxError>,
+    {
+        conn.started();
+        if uvicorn::invalid(&request) {
+            conn.warn_invalid();
+            let mut response = uvicorn::invalid_reply();
+            track(conn, &mut response);
+            return response;
+        }
+        if request.method() == axum::http::Method::CONNECT {
+            conn.warn_unsupported_upgrade();
+        }
+        let close = uvicorn::asked_to_close(request.headers());
+        let http10 = request.version() == Version::HTTP_10;
+        let scope = Scope::new(
+            request.method().as_str(),
+            request.uri(),
+            request.version(),
+            request.headers(),
+            peer,
+            server,
+            &self.trusted,
+        );
+        let request = request.map(Body::new);
+        let mut cancel = self.cancel.clone();
+        let mut response = tokio::select! {
+            response = self.gateway.call(&scope, request) => response,
+            () = async {
+                if cancel.wait_for(|set| *set).await.is_err() {
+                    std::future::pending::<()>().await;
+                }
+            } => internal_server_error(),
+        };
+        if self.logger.enabled(INFO) {
+            self.logger.access(&access_message(
+                &scope.client,
+                &scope.method,
+                &scope.path_with_query(),
+                scope.http_version,
+                response.status().as_u16(),
+            ));
+        }
+        uvicorn::finish(&mut response, close);
+        if http10 {
+            conn.answering_http10();
+        }
+        track(conn, &mut response);
+        response
+    }
 }
 
-async fn access(State(state): State<AccessState>, request: Request, next: Next) -> Response {
-    let client = request
-        .extensions()
-        .get::<ConnectInfo<Client>>()
-        .map(|info| info.0.0);
-    let method = request.method().as_str().to_owned();
-    let path = access_path(request.uri());
-    let version = http_version(request.version());
-    let mut cancel = state.cancel.clone();
-    let response = tokio::select! {
-        response = next.run(request) => response,
-        () = async {
-            if cancel.wait_for(|set| *set).await.is_err() {
-                std::future::pending::<()>().await;
-            }
-        } => internal_server_error(),
-    };
-    if state.logger.enabled(INFO) {
-        state.logger.access(&access_message(
-            client,
-            &method,
-            &path,
-            version,
-            response.status().as_u16(),
-        ));
-    }
-    response
+fn track(conn: &Arc<Conn>, response: &mut Response) {
+    let body = std::mem::take(response.body_mut());
+    *response.body_mut() = conn.track(body);
 }
 
 /// uvicorn's `send_500_response`.
@@ -65,119 +120,41 @@ fn internal_server_error() -> Response {
     let mut response = Response::new(Body::from("Internal Server Error"));
     *response.status_mut() = StatusCode::INTERNAL_SERVER_ERROR;
     let headers = response.headers_mut();
-    headers.insert(
+    headers.append(
         header::CONTENT_TYPE,
         HeaderValue::from_static("text/plain; charset=utf-8"),
     );
-    headers.insert(header::CONTENT_LENGTH, HeaderValue::from_static("21"));
-    headers.insert(header::CONNECTION, HeaderValue::from_static("close"));
+    headers.append(header::CONTENT_LENGTH, HeaderValue::from_static("21"));
+    headers.append(header::CONNECTION, HeaderValue::from_static("close"));
     response
 }
 
-const fn http_version(version: Version) -> &'static str {
-    match version {
-        Version::HTTP_09 => "0.9",
-        Version::HTTP_10 => "1.0",
-        Version::HTTP_2 => "2",
-        Version::HTTP_3 => "3",
-        _ => "1.1",
-    }
-}
-
-/// The access line's message.
+/// The access line's message: `"%s:%d" % client`, then the request line
+/// and status.
 #[must_use]
 pub fn access_message(
-    client: Option<SocketAddr>,
+    client: &(String, String),
     method: &str,
     path: &str,
     version: &str,
     status: u16,
 ) -> String {
-    let client = client.map_or_else(String::new, |addr| format!("{}:{}", addr.ip(), addr.port()));
-    format!("{client} - \"{method} {path} HTTP/{version}\" {status}")
-}
-
-/// `get_path_with_query_string`: `quote(unquote(path))`, then `?query`
-/// when the query is not empty.
-#[must_use]
-pub fn access_path(uri: &Uri) -> String {
-    let mut out = quote(&unquote(uri.path()));
-    if let Some(query) = uri.query().filter(|q| !q.is_empty()) {
-        out.push('?');
-        out.push_str(query);
-    }
-    out
-}
-
-/// `urllib.parse.unquote`: `%XX` runs decoded as UTF-8, invalid bytes
-/// replaced.
-fn unquote(path: &str) -> String {
-    if !path.contains('%') {
-        return path.to_owned();
-    }
-    let bytes = path.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] == b'%'
-            && let Some(byte) = bytes
-                .get(index + 1..index + 3)
-                .and_then(|hex| std::str::from_utf8(hex).ok())
-                .and_then(|hex| u8::from_str_radix(hex, 16).ok())
-        {
-            out.push(byte);
-            index += 3;
-        } else {
-            out.push(bytes[index]);
-            index += 1;
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
-/// `urllib.parse.quote(text)`: UTF-8, everything but letters, digits,
-/// `_.-~` and `/` as `%XX`.
-fn quote(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        if byte.is_ascii_alphanumeric() || b"_.-~/".contains(&byte) {
-            out.push(char::from(byte));
-        } else {
-            let _ = write!(out, "%{byte:02X}");
-        }
-    }
-    out
+    format!(
+        "{}:{} - \"{method} {path} HTTP/{version}\" {status}",
+        client.0, client.1
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn path(target: &str) -> String {
-        access_path(&target.parse().unwrap())
-    }
-
-    #[test]
-    fn paths_are_requoted_like_uvicorn() {
-        assert_eq!(path("/api/v1/ping"), "/api/v1/ping");
-        assert_eq!(path("/a%20b?x=%20&y"), "/a%20b?x=%20&y");
-        assert_eq!(path("/a%2fb"), "/a/b");
-        assert_eq!(path("/%7euser/%e2%82%ac"), "/~user/%E2%82%AC");
-        assert_eq!(path("/bad%ff%zz"), "/bad%EF%BF%BD%25zz");
-        assert_eq!(path("/p?"), "/p");
-        assert_eq!(path("/x:y@z!"), "/x%3Ay%40z%21");
-    }
-
     #[test]
     fn the_client_is_host_colon_port() {
-        let v6: SocketAddr = "[::1]:5000".parse().unwrap();
+        let client = ("::1".to_owned(), "5000".to_owned());
         assert_eq!(
-            access_message(Some(v6), "GET", "/", "1.1", 200),
+            access_message(&client, "GET", "/", "1.1", 200),
             "::1:5000 - \"GET / HTTP/1.1\" 200"
-        );
-        assert_eq!(
-            access_message(None, "HEAD", "/", "1.0", 405),
-            " - \"HEAD / HTTP/1.0\" 405"
         );
     }
 }

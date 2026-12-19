@@ -1,11 +1,14 @@
 //! HTTP ingress for the Preloop Rust gateway.
 //!
-//! T2.1 ships the skeleton: a router with `/health` and an echo route (plus the
-//! liveness probe `/api/v1/ping`, the first recorded route), enough
-//! to prove the crate graph, the container and the CI lane. The three
-//! provider prefixes (`/openai/v1`, `/anthropic/v1`, `/gemini/v1beta`) are
-//! added by T2.3 and the provider tasks; until then they are not mounted, so
-//! nothing here can be mistaken for a served route.
+//! The process answers as uvicorn and Starlette answer for the gateway
+//! role ([`access`], [`uvicorn`], [`layer`], [`starlette`]). The one route
+//! ported so far is the liveness probe `/api/v1/ping`; the provider
+//! prefixes (`/openai/v1`, `/anthropic/v1`, `/gemini/v1beta`) come with the
+//! provider tasks, so nothing here can be mistaken for a served route.
+//!
+//! With the `test-routes` feature, which only test builds turn on,
+//! `POST /__test/echo` returns its body: the process tests hold it open to
+//! watch a drain.
 
 pub mod access;
 pub mod cors;
@@ -13,93 +16,52 @@ pub mod headers;
 pub mod layer;
 pub mod middleware;
 pub mod ping;
+pub mod proxy;
+pub mod scope;
 pub mod serve;
+pub mod starlette;
+pub mod uvicorn;
 
-use axum::{
-    Router,
-    routing::{get, post},
-};
-use gateway_core::build_info;
+use axum::Router;
 
-/// Router for the gateway process, on the wall clock.
-pub fn router() -> Router {
-    router_with_clock(ping::system_clock())
+use crate::starlette::Route;
+
+/// The test route's path, outside anything Python serves.
+#[cfg(feature = "test-routes")]
+pub const TEST_ECHO: &str = "/__test/echo";
+
+/// The routes and the router that serves them.
+pub struct App {
+    /// The handlers.
+    pub router: Router,
+    /// What the router matches, as Starlette lists it.
+    pub routes: Vec<Route>,
 }
 
-/// The router with an injected clock, for tests that fix the time.
-pub fn router_with_clock(clock: ping::Clock) -> Router {
-    Router::new()
-        .route("/health", get(health))
-        .route("/echo", post(echo))
-        .merge(ping::routes(clock))
+/// The gateway's routes, on the wall clock.
+#[must_use]
+pub fn app() -> App {
+    app_with_clock(ping::system_clock())
 }
 
-async fn health() -> String {
-    // Placeholder body: the real `/health` fields (gf.deploy.health.gateway)
-    // are matched in T2.3/T4.8.
-    format!("ok {}", build_info())
-}
-
-async fn echo(body: String) -> String {
-    body
-}
-
-#[cfg(test)]
-mod tests {
-    use super::router;
-    use axum::{
-        body::Body,
-        http::{Request, StatusCode},
+/// The routes with an injected clock, for tests that fix the time.
+#[must_use]
+pub fn app_with_clock(clock: ping::Clock) -> App {
+    #[allow(unused_mut)]
+    let mut app = App {
+        router: ping::routes(clock),
+        routes: vec![ping::ROUTE],
     };
-    use http_body_util::BodyExt;
-    use tower::ServiceExt;
-
-    async fn call(req: Request<Body>) -> (StatusCode, String) {
-        let resp = router().oneshot(req).await.unwrap();
-        let status = resp.status();
-        let bytes = resp.into_body().collect().await.unwrap().to_bytes();
-        (status, String::from_utf8(bytes.to_vec()).unwrap())
-    }
-
-    #[tokio::test]
-    async fn health_reports_build_info() {
-        let (status, body) = call(Request::get("/health").body(Body::empty()).unwrap()).await;
-        assert_eq!(status, StatusCode::OK);
-        assert!(body.starts_with("ok preloop-gateway "));
-    }
-
-    #[tokio::test]
-    async fn ping_reads_the_injected_clock() {
-        use std::time::{Duration, UNIX_EPOCH};
-        let clock = std::sync::Arc::new(|| UNIX_EPOCH + Duration::new(86_400, 250_000_000));
-        let resp = super::router_with_clock(clock)
-            .oneshot(Request::get("/api/v1/ping").body(Body::empty()).unwrap())
-            .await
-            .unwrap();
-        assert_eq!(resp.status(), StatusCode::OK);
-        assert_eq!(resp.headers()["content-type"], "application/json");
-        let bytes = resp.into_body().collect().await.unwrap().to_bytes();
-        assert_eq!(
-            String::from_utf8(bytes.to_vec()).unwrap(),
-            r#"{"status":"pong","timestamp":"1970-01-02T00:00:00.250000+00:00"}"#
+    #[cfg(feature = "test-routes")]
+    {
+        app.router = app.router.route(
+            TEST_ECHO,
+            axum::routing::post(|body: String| async { body }),
         );
+        app.routes.push(Route {
+            path: TEST_ECHO,
+            methods: &["POST"],
+        });
     }
-
-    #[tokio::test]
-    async fn echo_returns_body() {
-        let (status, body) = call(Request::post("/echo").body(Body::from("hi")).unwrap()).await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, "hi");
-    }
-
-    #[tokio::test]
-    async fn provider_prefixes_are_not_mounted_yet() {
-        let (status, _) = call(
-            Request::get("/openai/v1/models")
-                .body(Body::empty())
-                .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::NOT_FOUND);
-    }
+    app
 }

@@ -1,15 +1,24 @@
 //! `GET /api/v1/ping`, the liveness probe (`gf.deploy.ping`).
 //!
-//! Python answers `{"status": "pong", "timestamp": <now>}` with no
-//! credential and no database, so the probe stays answerable when the
-//! database is not. The timestamp is `datetime.now(UTC).isoformat()`.
+//! Python answers `{"status": "pong", "timestamp": <now>}` without reading
+//! the database, unless the request carries a credential: then the
+//! restricted CI check in front of every route reads it first (not ported
+//! yet; it waits for T1.x). The timestamp is `datetime.now(UTC).isoformat()`.
 
 use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use axum::{Router, extract::State, http::header, response::IntoResponse, routing::get};
+use axum::{
+    Router,
+    extract::State,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::get,
+};
 use serde_json::json;
+
+use crate::starlette::Route;
 
 /// Where "now" comes from, so a test can fix it.
 pub type Clock = Arc<dyn Fn() -> SystemTime + Send + Sync>;
@@ -58,19 +67,26 @@ pub fn utc_isoformat(at: SystemTime) -> String {
     out
 }
 
-async fn ping(State(clock): State<Clock>) -> impl IntoResponse {
+/// The probe as Starlette lists it.
+pub const ROUTE: Route = Route {
+    path: "/api/v1/ping",
+    methods: &["GET"],
+};
+
+async fn ping(State(clock): State<Clock>) -> Response {
     let body = json!({"status": "pong", "timestamp": utc_isoformat(clock())});
-    (
-        [(header::CONTENT_TYPE, "application/json")],
-        body.to_string(),
+    crate::starlette::response(
+        StatusCode::OK,
+        &[],
+        &body.to_string(),
+        Some("application/json"),
     )
+    .into_response()
 }
 
 /// The probe route, reading time from `clock`.
 pub fn routes(clock: Clock) -> Router {
-    Router::new()
-        .route("/api/v1/ping", get(ping))
-        .with_state(clock)
+    Router::new().route(ROUTE.path, get(ping)).with_state(clock)
 }
 
 #[cfg(test)]

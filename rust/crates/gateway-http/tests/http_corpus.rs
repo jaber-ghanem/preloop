@@ -55,22 +55,30 @@ fn answer(case: &Value) -> Value {
             headers,
             body,
         } => {
-            let map: BTreeMap<String, String> = headers
+            let mut map: BTreeMap<String, String> = headers
                 .into_iter()
                 .map(|(k, v)| (k.to_lowercase(), v))
                 .collect();
+            // `PlainTextResponse` adds its media type.
+            map.insert(
+                "content-type".to_owned(),
+                "text/plain; charset=utf-8".to_owned(),
+            );
             json!({ "status": status, "headers": map, "body": body })
         }
-        CorsDecision::Simple { set } => {
+        CorsDecision::Simple { set, origin } => {
             let mut headers = downstream();
             for (name, value) in set {
                 headers.insert(name.to_lowercase(), value);
             }
-            let vary = match headers.get("vary") {
-                Some(existing) => format!("{existing}, Origin"),
-                None => "Origin".to_owned(),
-            };
-            headers.insert("vary".to_owned(), vary);
+            if let Some(origin) = origin {
+                headers.insert("access-control-allow-origin".to_owned(), origin);
+                let vary = match headers.get("vary") {
+                    Some(existing) => format!("{existing}, Origin"),
+                    None => "Origin".to_owned(),
+                };
+                headers.insert("vary".to_owned(), vary);
+            }
             json!({ "status": 200, "headers": headers, "body": "{\"ok\":true}" })
         }
     }

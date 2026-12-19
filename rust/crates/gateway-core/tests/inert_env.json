@@ -1,7 +1,7 @@
 {
   "AWS_*": "Read by the provider SDK, not by gateway code; a Bedrock model with no stored key needs the ambient AWS credential chain (gf.provider.bedrock.ambient_key), which the Rust Bedrock adapter must honour (T3.x).",
   "AZURE_*": "Read by the provider SDK, not by gateway code; the Azure adapter takes credentials from the stored key or the SDK's ambient chain (T3.x).",
-  "FORWARDED_ALLOW_IPS": "Deferred: uvicorn trusts X-Forwarded-For and X-Forwarded-Proto from these peers (default 127.0.0.1), which sets the client address and scheme the app sees, HSTS included. The Rust listener has no proxy-header handling yet (parity-audit.md section 2).",
+  "FORWARDED_ALLOW_IPS": "Not a settings reader: uvicorn's proxy-header middleware reads it from os.environ (default 127.0.0.1) to trust X-Forwarded-For and X-Forwarded-Proto. gateway-bin reads it the same way and gateway_http::proxy applies it; the wire corpus (gw.proxy.*) replays it.",
   "HOST": "Not a settings reader: start_server binds uvicorn to it (default 0.0.0.0). gateway-bin reads it in ServerConfig::from_env; how each spelling binds (empty, ::, localhost, [::1]) is still open in parity-audit.md section 2.",
   "INIT_DB": "Creates the schema at startup; schema ownership stays with the Python control plane.",
   "INIT_TEST_DATA": "Seeds demo data on the API role only; the gateway role never does.",

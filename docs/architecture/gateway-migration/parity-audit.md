@@ -53,7 +53,7 @@ Observable unless noted.
 
 ## 6. Doc comments that are now false
 
-`cors.rs` ("a tower layer wraps it when routes are wired"), `middleware.rs` ("the other two take no settings": they are not mounted), `ping.rs` ("no credential and no database"), `serve.rs` ("does the same" as uvicorn), `sse.rs` ("semantics follow `parse_sse`", "as `SseFrame.encode` does"), `relay.rs` ("closes the client channel, then bookkeeping" overstates flushing), `retry.rs` (the saturation comment misses the base-0 case), and the `not_ported.json` and `inert_env.json` reasons listed in A6.
+Fixed in the HTTP surface slice: `cors.rs`, `middleware.rs`, `ping.rs`, `serve.rs`. Still false: `sse.rs` ("semantics follow `parse_sse`", "as `SseFrame.encode` does"), `relay.rs` ("closes the client channel, then bookkeeping" overstates flushing), `retry.rs` (the saturation comment misses the base-0 case), and the `not_ported.json` and `inert_env.json` reasons listed in A6.
 
 ## Status
 
@@ -92,6 +92,26 @@ Observable unless noted.
   - **Startup warnings, not first-use warnings.** Python logs the CIDR, sample-rate and execution-limit warnings when a request first reads the value; the binary logs them once at startup under the same logger name. The pool-size warnings (loguru, at pool creation) wait for the Rust database pool.
   - **`asctime` is UTC.** Python uses local time; the image sets no time zone, so both print UTC there.
   - Not reproduced: Python's tracebacks for exceptions inside the application or asyncio (`Exception in ASGI application`, `CancelledError`), whose frames are Python's; `HEAD` on GET routes (HTTP-surface slice).
+- **HTTP surface slice done** (branches `feat/gateway-wire-cases` and `feat/gateway-rust-wire-parity`): the [wire corpus](wire-corpus.md) sends raw bytes to the real server once per case (59 cases) and `gateway-bin/tests/wire_corpus.rs` replays each against the binary. This covers §2 and A5, except the CI-auth step (A4, which needs the database).
+  - Serving: hyper's HTTP/1 connection under a uvicorn layer (`gateway_http::uvicorn`) replaces `axum::serve`. Every reply starts with `date` and `server: uvicorn`, and gets `connection: close` only when the request sent exactly `close`. An HTTP/1.0 reply still says `HTTP/1.1`. An idle connection closes 5 s after its last reply. What llhttp refuses (unknown or lower-case methods, `Content-Length` with `Transfer-Encoding`, an authority-form target, raw non-ASCII bytes in the path, garbage, the HTTP/2 preface) gets uvicorn's `Invalid HTTP request received.` reply and warning, with no access line. `CONNECT` logs `Unsupported upgrade request.` and is then served.
+  - Routing as Starlette and FastAPI do it (`gateway_http::starlette`): JSON 404 and 405 (`allow: GET`), no automatic `HEAD`, the 307 to the path without its trailing slashes (or with one added), with a location built from a valid `Host` or else the bound address, and percent-decoded paths, including the route pattern's `$` matching before a final newline.
+  - Middleware in Python's order (`gateway_http::layer`): CORS as Starlette 1.6.0 does it (production's pin: no `QUERY`, preflight `vary: Origin`, `vary` only for an allowed origin, latin-1 values, the first of repeated headers), then HSTS (the first `X-Forwarded-Proto` from any peer), then `preloop-server-version` on `/api/v1` and below. The version is the `VERSION` file, stamped at image build and normalized as `normalize_release_version` does.
+  - Proxy headers as uvicorn reads them (`gateway_http::proxy`): `FORWARDED_ALLOW_IPS` (`*`, addresses, networks, literals), the last `X-Forwarded-Proto` and the first untrusted `X-Forwarded-For` entry, from a trusted peer only. They set the scheme (for redirects) and the access-log client.
+  - Routes: `/health` is gone. `POST /__test/echo` exists only with the `test-routes` feature, which only gateway-bin's tests turn on. A release build serves neither (checked).
+  - `gateway_http/cors.json` and `gf.http.cors` had been recorded under Starlette 1.11 (a newer dev environment). The first is re-recorded under 1.6.0, and the corpus test now skips that group when the installed Starlette is not the pinned one. The golden case needs PostgreSQL, so its one differing value was corrected by hand to what 1.6.0 sends (as `gw.cors.preflight_allowed` shows).
+  - Mutations (an empty 404 body, `HEAD` allowed, no 307, no `server` header, `server` before `date`, the first `X-Forwarded-Proto`, keep-alive never closing) each fail the replay.
+- Gaps left in this slice (`KNOWN_GAPS` in the replay; each must still differ, so a fix forces taking it off the list):
+  - **LiteLLM's access-log filter.** Python's access line is scrubbed by LiteLLM: credentials in the request line become `REDACTED`, lines over 512 characters are truncated, and `LITELLM_DISABLE_ACCESS_LOG_PATHS` drops records. The Rust access line is unfiltered, so a credential in a query string reaches the Rust log in the clear. **Security relevant; proposed as the next slice.** (`gw.logs.access_redaction`, `access_long_target`, `access_disabled_paths`.)
+  - **What only a hand-written HTTP/1 parser would match**, each an edge case a normal client does not send:
+    - a request line without a version (llhttp serves it as HTTP/0.9) or `HTTP/2.0` (served as HTTP/1.1); hyper refuses both (`gw.invalid.no_version`, `gw.invalid.versions`);
+    - `Connection: Close` in another spelling: uvicorn keeps the connection, hyper closes it (`gw.headers.connection_close`);
+    - HTTP/1.0 with `Connection: keep-alive`: uvicorn closes anyway, hyper keeps it (`gw.headers.http10`);
+    - `Transfer-Encoding: gzip`: uvicorn runs the app before refusing, hyper refuses the head (`gw.invalid.framing`);
+    - a request whose body the app never read: uvicorn keeps the connection and discards the body, hyper closes it (`gw.headers.expect_continue`);
+    - a target of exactly 65535 bytes: llhttp takes it, the `http` crate stops at 65534 (`gw.path.long_target`);
+    - a websocket upgrade: uvicorn hands it to the websockets library, which answers its own 403 (`gw.invalid.upgrade`).
+  - **Header limits (ruling needed).** llhttp sets none (10000 headers and a 1 MiB value pass). The binary allows 1000 headers and a 16 MiB head; more gets the invalid-request reply (`gw.headers.many`).
+  - `/api/v1/health` and `/api/v1/version` read the database, so they wait for T1.x with the CI-auth step. `/api/v1/openapi.json`, `/api/v1/spec`, `/docs/*` and `/static/*` are not ported.
 
 ## 7. Proposed order of fixes
 
@@ -99,7 +119,7 @@ One branch per area, each starting with Python cases recorded into the matching 
 1. Config: booleans with `t`, bounds, numeric syntax (underscores, Unicode digits, big ints), case-insensitive implicit fields, CIDR forms, `null` price list, the pool-size warnings, `.env`, role and arguments.
 2. Scrubber and classifier: a Python-compatible `\s`, `\w`/`\b` and case folding (hand-written matchers or a small preprocessing step, not the `regex` defaults), with the fuzz generators extended to these characters.
 3. Error detail: depth and `inf` JSON, number and `repr` rendering, `Retry-After` and status attribute integers.
-4. HTTP: JSON 404 and 405, HEAD, slash redirect, path decoding, `server` and `preloop-server-version` headers and header order, CORS non-ASCII and `Allow`, HSTS forwarded proto, the missing routes, the CI-auth step (needs a database call, so it waits for T1.x), keep-alive timeout, malformed request bodies, header limits.
+4. HTTP: JSON 404 and 405, HEAD, slash redirect, path decoding, `server` and `preloop-server-version` headers and header order, CORS non-ASCII and `Allow`, HSTS forwarded proto, the missing routes, the CI-auth step (needs a database call, so it waits for T1.x), keep-alive timeout, malformed request bodies, header limits. **Done** except CI auth, the database routes and the listed gaps; see Status.
 5. Process: arguments, second-signal force exit, `HOST` binding, access and lifecycle logs in Python's JSON shape. **Done**, see Status.
 
 Items under "unknown" wait for a ruling; they are not touched.

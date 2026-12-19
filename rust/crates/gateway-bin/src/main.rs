@@ -27,8 +27,9 @@ use gateway_core::config::{
     ConfigError, Env, Port, ServerConfig, StartupError, Validated, service_role, validate,
 };
 use gateway_core::pylog::{self, CRITICAL, ERROR, INFO, Logger, WARNING};
-use gateway_http::layer::with_gateway_middleware;
+use gateway_http::layer::Gateway;
 use gateway_http::middleware::GatewayMiddleware;
+use gateway_http::proxy::TrustedHosts;
 use gateway_http::serve::{Signal, Signals, bind, serve};
 
 use args::{Exit, HELP, USAGE};
@@ -263,8 +264,14 @@ async fn run(
             "Uvicorn running on \u{1b}[1m{url}\u{1b}[0m (Press CTRL+C to quit)"
         )),
     );
-    let app = with_gateway_middleware(gateway_http::router(), settings.middleware);
-    match serve(bound, app, signals, logger, settings.drain_cap).await {
+    let routes = gateway_http::app();
+    let gateway = Gateway::new(routes.router, routes.routes, settings.middleware);
+    // uvicorn reads `os.environ`, not `.env`.
+    let trusted = TrustedHosts::parse(
+        &env.get("FORWARDED_ALLOW_IPS")
+            .unwrap_or_else(|| "127.0.0.1".to_owned()),
+    );
+    match serve(bound, gateway, trusted, signals, logger, settings.drain_cap).await {
         // `--debug` runs uvicorn's reloader, which exits 0 on a signal.
         Ok(_) if debug => ExitCode::SUCCESS,
         Ok(stopped) => exit_after(&stopped.signals),

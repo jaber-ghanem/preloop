@@ -107,3 +107,22 @@ diffs it against its fixture.
 The CORS group of the [HTTP corpus](http-corpus.md) had been recorded under
 Starlette 1.11; it is re-recorded under the pinned 1.6.0 and now compares
 only under that version.
+The golden case `gf.http.cors` carried the same 1.11 value; recording it
+needs PostgreSQL, so that one value is corrected by hand to what 1.6.0
+sends.
+
+## Rust replay
+
+`rust/crates/gateway-bin/tests/wire_corpus.rs` starts the binary once per
+case with the case's environment, sends the same bytes, reads with the same
+timeouts and masks, and compares the replies and the kept log records.
+`KNOWN_GAPS` in that file names each case the binary still answers
+differently, with the reason; a listed case must keep differing, so a fix
+has to take it off the list. The gaps and the rulings they wait on are in
+the [parity audit](parity-audit.md#status).
+
+```bash
+cd rust
+cargo test --locked -p gateway-bin --test wire_corpus
+WIRE_CASE=gw.path cargo test --locked -p gateway-bin --test wire_corpus
+```

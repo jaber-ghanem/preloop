@@ -6,7 +6,8 @@
 //! - [`bind`] resolves the host as asyncio's `create_server` does and
 //!   listens on every address it names, IPv6 sockets IPv6-only: `0.0.0.0`
 //!   is IPv4 only, `::` is IPv6 only, `''` and `localhost` are both.
-//! - [`serve`] runs until the first SIGTERM or SIGINT, then stops
+//! - [`serve`] answers as uvicorn's httptools protocol does (see
+//!   [`crate::uvicorn`]) until the first SIGTERM or SIGINT, then stops
 //!   accepting, lets requests in flight finish and logs uvicorn's shutdown
 //!   lines. A second SIGINT ends the wait at once; in-flight requests that
 //!   have not started a response then get uvicorn's plain 500. A second
@@ -23,19 +24,33 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use axum::Router;
-use axum::extract::connect_info::Connected;
-use axum::serve::{IncomingStream, Listener};
+use std::convert::Infallible;
+
 use gateway_core::pylog::{ERROR, INFO, Logger};
+use hyper::server::conn::http1;
+use hyper_util::rt::TokioIo;
 use socket2::{Domain, Protocol, Socket, Type};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, watch};
+use tokio::task::JoinSet;
 
-use crate::access;
+use crate::access::Service;
+use crate::layer::Gateway;
+use crate::proxy::TrustedHosts;
+use crate::uvicorn::{Conn, Wire};
 
 /// uvicorn's default `backlog`.
 const BACKLOG: i32 = 2048;
+
+/// The most headers a request may have. llhttp sets no limit (10000 pass in
+/// Python); hyper sizes a buffer by this for every request, so it is
+/// bounded well above what any client sends.
+const MAX_HEADERS: usize = 1000;
+
+/// The largest request head hyper buffers. llhttp sets no limit; a head
+/// beyond this gets uvicorn's invalid-request reply.
+const MAX_HEAD: usize = 16 * 1024 * 1024;
 
 /// How long uvicorn sleeps after asking connections to close, before it
 /// counts the ones still open.
@@ -291,10 +306,6 @@ pub async fn bind(host: &str, port: u16) -> Result<Bound, String> {
     Ok(Bound { listeners })
 }
 
-/// The peer of a connection, for `ConnectInfo`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Client(pub SocketAddr);
-
 /// A connection that counts itself open until dropped.
 pub struct Tracked {
     stream: TcpStream,
@@ -347,64 +358,87 @@ impl AsyncWrite for Tracked {
     }
 }
 
-/// Every bound socket, accepted from as one listener.
-struct Listeners {
-    listeners: Vec<TcpListener>,
-    open: Arc<AtomicUsize>,
-}
-
-impl Listener for Listeners {
-    type Io = Tracked;
-    type Addr = SocketAddr;
-
-    async fn accept(&mut self) -> (Self::Io, Self::Addr) {
-        loop {
-            let accepted = std::future::poll_fn(|cx| {
-                for listener in &self.listeners {
-                    if let Poll::Ready(result) = listener.poll_accept(cx) {
-                        return Poll::Ready(result);
-                    }
+/// The next connection on any of the sockets.
+async fn accept(listeners: &[TcpListener]) -> (TcpStream, SocketAddr) {
+    loop {
+        let accepted = std::future::poll_fn(|cx| {
+            for listener in listeners {
+                if let Poll::Ready(result) = listener.poll_accept(cx) {
+                    return Poll::Ready(result);
                 }
-                Poll::Pending
-            })
-            .await;
-            match accepted {
-                Ok((stream, addr)) => {
-                    self.open.fetch_add(1, Ordering::SeqCst);
-                    let open = Arc::clone(&self.open);
-                    return (Tracked { stream, open }, addr);
-                }
-                Err(error) => {
-                    // As axum's own listener: drop a failed handshake, and
-                    // back off when the process is out of descriptors.
-                    if !matches!(
-                        error.kind(),
-                        io::ErrorKind::ConnectionRefused
-                            | io::ErrorKind::ConnectionAborted
-                            | io::ErrorKind::ConnectionReset
-                    ) {
-                        tokio::time::sleep(Duration::from_secs(1)).await;
-                    }
+            }
+            Poll::Pending
+        })
+        .await;
+        match accepted {
+            Ok(accepted) => return accepted,
+            Err(error) => {
+                // Drop a failed handshake, and back off when the process is
+                // out of descriptors.
+                if !matches!(
+                    error.kind(),
+                    io::ErrorKind::ConnectionRefused
+                        | io::ErrorKind::ConnectionAborted
+                        | io::ErrorKind::ConnectionReset
+                ) {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
                 }
             }
         }
     }
-
-    fn local_addr(&self) -> io::Result<Self::Addr> {
-        self.listeners
-            .first()
-            .ok_or_else(|| io::Error::other("no listener"))?
-            .local_addr()
-    }
 }
 
-impl Connected<IncomingStream<'_, Listeners>> for Client {
-    fn connect_info(stream: IncomingStream<'_, Listeners>) -> Self {
-        Self(*stream.remote_addr())
+/// Serve connections until `stop` is raised, then let each finish its
+/// request in flight (idle ones close at once) and return.
+async fn accept_loop(
+    listeners: Vec<TcpListener>,
+    service: Service,
+    open: Arc<AtomicUsize>,
+    logger: Logger,
+    mut stop: watch::Receiver<bool>,
+) -> io::Result<()> {
+    let mut connections = JoinSet::new();
+    loop {
+        let (stream, peer) = tokio::select! {
+            accepted = accept(&listeners) => accepted,
+            () = raised(&mut stop) => break,
+        };
+        let local = stream.local_addr().unwrap_or(peer);
+        open.fetch_add(1, Ordering::SeqCst);
+        let io = Tracked {
+            stream,
+            open: Arc::clone(&open),
+        };
+        let conn = Conn::new(logger);
+        let service = service.clone();
+        let mut stop = stop.clone();
+        connections.spawn(async move {
+            let for_requests = Arc::clone(&conn);
+            let handler = hyper::service::service_fn(move |request| {
+                let service = service.clone();
+                let conn = Arc::clone(&for_requests);
+                async move { Ok::<_, Infallible>(service.handle(&conn, peer, local, request).await) }
+            });
+            let http = http1::Builder::new()
+                .max_headers(MAX_HEADERS)
+                .max_buf_size(MAX_HEAD)
+                .serve_connection(TokioIo::new(Wire::new(io, conn)), handler);
+            let mut http = std::pin::pin!(http);
+            tokio::select! {
+                _ = http.as_mut() => {}
+                () = raised(&mut stop) => {
+                    http.as_mut().graceful_shutdown();
+                    let _ = http.await;
+                }
+            }
+        });
     }
+    drop(listeners);
+    while connections.join_next().await.is_some() {}
+    Ok(())
 }
 
-/// Serve `app` on `bound` until a stop signal, then drain.
+/// Serve `gateway` on `bound` until a stop signal, then drain.
 ///
 /// Requests are logged as uvicorn's access lines. After the first signal
 /// the sockets close and `Shutting down` is logged; requests in flight may
@@ -416,27 +450,25 @@ impl Connected<IncomingStream<'_, Listeners>> for Client {
 /// The I/O error if serving fails before a signal.
 pub async fn serve(
     bound: Bound,
-    app: Router,
+    gateway: Gateway,
+    trusted: TrustedHosts,
     signals: Signals,
     logger: Logger,
     drain_cap: Option<Duration>,
 ) -> io::Result<Stopped> {
     let open = Arc::new(AtomicUsize::new(0));
-    let listeners = Listeners {
-        listeners: bound.listeners,
-        open: Arc::clone(&open),
-    };
     let (cancel_tx, cancel_rx) = watch::channel(false);
-    let app = access::with_access_log(app, logger, cancel_rx);
+    let service = Service::new(gateway, trusted, logger, cancel_rx);
     let mut should_exit = signals.should_exit.clone();
     let mut force_exit = signals.force_exit.clone();
-    let mut stop = signals.should_exit.clone();
-    let server = axum::serve(
-        listeners,
-        app.into_make_service_with_connect_info::<Client>(),
-    )
-    .with_graceful_shutdown(async move { raised(&mut stop).await });
-    let mut server = std::pin::pin!(server.into_future());
+    let server = accept_loop(
+        bound.listeners,
+        service,
+        Arc::clone(&open),
+        logger,
+        signals.should_exit.clone(),
+    );
+    let mut server = std::pin::pin!(server);
 
     // The serve future must not be polled once it has finished, and when
     // nothing is open it finishes as soon as it sees the signal.

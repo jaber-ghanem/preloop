@@ -1,4 +1,4 @@
-//! T0.3 golden wire corpus, replayed in-process against the Rust router.
+//! T0.3 golden wire corpus, replayed in-process against the Rust gateway.
 //!
 //! Every fixture in `backend/tests/fixtures/gateway_golden/` is either
 //! replayed here and must match, or named in `golden_unported.json`, which
@@ -15,13 +15,14 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use axum::body::Body;
 use axum::http::Request;
-use gateway_http::layer::with_gateway_middleware;
+use gateway_http::app_with_clock;
+use gateway_http::layer::Gateway;
 use gateway_http::middleware::GatewayMiddleware;
-use gateway_http::router_with_clock;
+use gateway_http::proxy::TrustedHosts;
+use gateway_http::scope::Scope;
 use http_body_util::BodyExt;
 use normalize::Normalizer;
 use serde_json::{Map, Value, json};
-use tower::ServiceExt;
 
 /// Response headers that carry gateway contract (`corpus.HEADER_ALLOWLIST`);
 /// an entry ending in `*` is a prefix.
@@ -89,10 +90,11 @@ fn blocker(fixture: &Value) -> &'static str {
 
 /// A fixed clock: the answer's timestamp is normalized anyway, but the route
 /// must read the injected clock rather than the wall clock.
-fn app() -> axum::Router {
+fn app() -> Gateway {
     let clock = std::sync::Arc::new(|| UNIX_EPOCH + Duration::from_secs(1_766_142_896));
     let settings = GatewayMiddleware::from_env(&gateway_core::config::Env::default()).unwrap();
-    with_gateway_middleware(router_with_clock(clock), settings)
+    let app = app_with_clock(clock);
+    Gateway::new(app.router, app.routes, settings)
 }
 
 async fn replay(fixture: &Value) -> Value {
@@ -108,7 +110,17 @@ async fn replay(fixture: &Value) -> Value {
         Value::String(text) => Body::from(text.clone()),
         other => Body::from(other.to_string()),
     };
-    let response = app().oneshot(builder.body(body).unwrap()).await.unwrap();
+    let request = builder.body(body).unwrap();
+    let scope = Scope::new(
+        request.method().as_str(),
+        request.uri(),
+        request.version(),
+        request.headers(),
+        "127.0.0.1:40000".parse().unwrap(),
+        "127.0.0.1:8000".parse().unwrap(),
+        &TrustedHosts::default(),
+    );
+    let response = app().call(&scope, request).await;
     let status = response.status().as_u16();
     let mut headers = BTreeMap::new();
     for (name, value) in response.headers() {

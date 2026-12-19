@@ -1,9 +1,13 @@
 //! The middleware the gateway role mounts (`create_app`, role `gateway`).
 //!
 //! Python adds four middlewares to a dedicated gateway, outermost first:
-//! HSTS, restricted CI auth, CORS and the CLI check-in release. This module
-//! builds the two that read the environment (HSTS and CORS) from the same
-//! variables Python does; the other two take no settings.
+//! HSTS, restricted CI auth, CORS and the CLI check-in release (the
+//! server-version header sits outside all four). This module builds the two
+//! configured from the environment (HSTS and CORS) from the same variables
+//! Python reads. Restricted CI auth reads the database and waits for T1.x;
+//! the check-in release only rewrites a 200 from `POST
+//! /api/v1/cli/version-check`, a route the gateway does not serve yet.
+//! [`crate::layer`] runs them.
 
 use gateway_core::config::{ConfigError, Env, HstsSettings};
 

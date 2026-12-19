@@ -8,8 +8,6 @@
 //! `const:<module>:<NAME>`) and is replayed against the recorded cases by
 //! `tests/config_corpus.rs`, warnings included.
 
-use std::net::{Ipv4Addr, Ipv6Addr};
-
 use super::{ConfigError, Env, Outcome, Value};
 use crate::pyjson::{PyJson, loads};
 use crate::pynum::{py_float, py_int};
@@ -772,81 +770,10 @@ fn execution_default(lookup: &Env, env: &str, usd: bool) -> Outcome {
     }
 }
 
-/// `_prefix_from_prefix_string`: ASCII digits only, no sign, at most `max`.
-fn prefix_length(text: &str, max: u32) -> Option<u32> {
-    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let digits = text.trim_start_matches('0');
-    if digits.len() > 3 {
-        return None;
-    }
-    let n = if digits.is_empty() {
-        0
-    } else {
-        digits.parse().ok()?
-    };
-    (n <= max).then_some(n)
-}
-
-/// `_prefix_from_ip_int`: the length of a mask that is ones then zeros.
-fn mask_length(mask: u32) -> Option<u32> {
-    let length = 32 - mask.trailing_zeros().min(32);
-    let ones = if length == 0 {
-        0
-    } else {
-        u32::MAX << (32 - length)
-    };
-    (mask == ones).then_some(length)
-}
-
-/// An IPv4 mask: a prefix length, else a netmask (`255.255.0.0`), else a
-/// hostmask (`0.0.255.255`), as `IPv4Network._make_netmask` tries them.
-fn ipv4_prefix(text: &str) -> Option<u32> {
-    if let Some(n) = prefix_length(text, 32) {
-        return Some(n);
-    }
-    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
-        return None;
-    }
-    let mask = u32::from(text.parse::<Ipv4Addr>().ok()?);
-    mask_length(mask).or_else(|| mask_length(!mask))
-}
-
 /// An IPv4 or IPv6 network as Python's `ip_network(token, strict=False)`
-/// prints it: host bits cleared, IPv4 masks in any of their three forms,
-/// IPv6 prefixes as a length only. An IPv6 scope id (`%eth0`) is kept only
-/// when no host bits had to be cleared, because Python builds a fresh
-/// address otherwise.
+/// prints it.
 fn parse_network(token: &str) -> Option<String> {
-    let (addr, mask) = match token.split_once('/') {
-        Some((_, rest)) if rest.contains('/') => return None,
-        Some((a, m)) => (a, Some(m)),
-        None => (token, None),
-    };
-    if addr.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
-        let ip = addr.parse::<Ipv4Addr>().ok()?;
-        let len = mask.map_or(Some(32), ipv4_prefix)?;
-        let bits = if len == 0 { 0 } else { u32::MAX << (32 - len) };
-        return Some(format!("{}/{len}", Ipv4Addr::from(u32::from(ip) & bits)));
-    }
-    let (addr, scope) = match addr.split_once('%') {
-        Some((_, scope)) if scope.is_empty() || scope.contains('%') => return None,
-        Some((a, scope)) => (a, Some(scope)),
-        None => (addr, None),
-    };
-    let ip = addr.parse::<Ipv6Addr>().ok()?;
-    let len = mask.map_or(Some(128), |m| prefix_length(m, 128))?;
-    let bits = if len == 0 {
-        0
-    } else {
-        u128::MAX << (128 - len)
-    };
-    let network = u128::from(ip) & bits;
-    Some(match scope {
-        Some(scope) if network == u128::from(ip) => format!("{ip}%{scope}/{len}"),
-        _ => format!("{}/{len}", Ipv6Addr::from(network)),
-    })
+    crate::pyip::ip_network(token, false).map(|network| network.to_string())
 }
 
 /// `_allowed_endpoint_networks`, which reads the pydantic-filled setting.

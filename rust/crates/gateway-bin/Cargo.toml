@@ -15,6 +15,10 @@ signal-hook = { version = "0.3", default-features = false }
 tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "net"] }
 
 [dev-dependencies]
+# Builds the binary with `POST /__test/echo` for the process tests only:
+# Cargo unifies dev-dependency features just while tests are being built,
+# so `cargo build` and the image never have the route.
+gateway-http = { version = "0.0.0", path = "../gateway-http", features = ["test-routes"] }
 regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case", "perf"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 

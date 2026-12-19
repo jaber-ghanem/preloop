@@ -10,8 +10,13 @@ use axum::{
     response::Response,
     routing::get,
 };
+use gateway_core::config::Env;
 use gateway_core::pylog::{Levels, Logger};
+use gateway_http::layer::Gateway;
+use gateway_http::middleware::GatewayMiddleware;
+use gateway_http::proxy::TrustedHosts;
 use gateway_http::serve::{Drain, Signal, Signals, bind, serve};
+use gateway_http::starlette::Route;
 use http_body_util::channel::Channel;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -19,9 +24,27 @@ use tokio::sync::{Mutex, mpsc, oneshot};
 
 type Slot<T> = std::sync::Arc<Mutex<Option<T>>>;
 
+/// The gateway serving `router`'s routes, with default settings.
+fn gateway(handlers: Router, table: Vec<Route>) -> Gateway {
+    let settings = GatewayMiddleware::from_env(&Env::default()).unwrap();
+    Gateway::new(handlers, table, settings)
+}
+
+/// A route that reads its whole body; a request that never finishes its
+/// body stays open.
+fn echo_app() -> Gateway {
+    gateway(
+        Router::new().route("/echo", axum::routing::post(|body: String| async { body })),
+        vec![Route {
+            path: "/echo",
+            methods: &["POST"],
+        }],
+    )
+}
+
 /// A route that sends one frame, waits for `release`, then sends another.
-fn stream_app(release: Slot<oneshot::Receiver<()>>) -> Router {
-    Router::new().route(
+fn stream_app(release: Slot<oneshot::Receiver<()>>) -> Gateway {
+    let router = Router::new().route(
         "/stream",
         get(move || {
             let release = release.clone();
@@ -42,6 +65,13 @@ fn stream_app(release: Slot<oneshot::Receiver<()>>) -> Router {
                     .unwrap()
             }
         }),
+    );
+    gateway(
+        router,
+        vec![Route {
+            path: "/stream",
+            methods: &["GET"],
+        }],
     )
 }
 
@@ -75,6 +105,7 @@ async fn an_open_stream_finishes_after_the_signal_and_new_connections_are_refuse
     let server = tokio::spawn(serve(
         bound,
         app,
+        TrustedHosts::default(),
         Signals::from_channel(signal_rx),
         SILENT,
         None,
@@ -124,6 +155,7 @@ async fn a_stream_that_never_ends_is_cut_at_the_drain_cap() {
     let server = tokio::spawn(serve(
         bound,
         app,
+        TrustedHosts::default(),
         Signals::from_channel(signal_rx),
         SILENT,
         Some(Duration::from_millis(200)),
@@ -151,7 +183,8 @@ async fn a_second_interrupt_forces_the_exit_and_the_open_request_gets_a_500() {
     let (signal_tx, signal_rx) = mpsc::unbounded_channel();
     let server = tokio::spawn(serve(
         bound,
-        gateway_http::router(),
+        echo_app(),
+        TrustedHosts::default(),
         Signals::from_channel(signal_rx),
         SILENT,
         None,

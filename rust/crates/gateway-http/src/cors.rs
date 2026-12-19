@@ -1,22 +1,21 @@
 //! The gateway's CORS answers (T2.3).
 //!
-//! Python mounts Starlette's `CORSMiddleware` with fixed settings (see
-//! `create_app`): credentials allowed, every method and header, one exposed
-//! header, a 600 second preflight cache, and an origin list that is the two
-//! local console origins unless `DEV_MODE` or `ALLOW_ALL_ORIGINS` is set. This
-//! module is that middleware's decision logic for exactly those settings,
-//! without HTTP types so the recorded corpus can replay it; a tower layer
-//! wraps it when routes are wired.
+//! Python mounts Starlette's `CORSMiddleware` (1.6.0, the version production
+//! pins) with fixed settings (see `create_app`): credentials allowed, every
+//! method and header, one exposed header, a 600 second preflight cache, and
+//! an origin list that is the two local console origins unless `DEV_MODE` or
+//! `ALLOW_ALL_ORIGINS` is set. This module is that middleware's decision
+//! logic for exactly those settings, without HTTP types so the recorded
+//! corpus can replay it; [`crate::layer`] applies it to replies.
 
 /// The two console origins allowed when no switch is set.
 pub const DEFAULT_ORIGINS: [&str; 2] = ["http://localhost:5173", "http://127.0.0.1:5173"];
 /// The one response header browser adapters may read.
 pub const EXPOSED_HEADER: &str = "X-Preloop-Runtime-Session-Id";
-/// The methods Starlette's `allow_methods=["*"]` expands to.
-pub const ALL_METHODS: [&str; 8] = [
-    "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "QUERY",
-];
-const PREFLIGHT_VARY: &str = "Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network";
+/// The methods Starlette 1.6's `allow_methods=["*"]` expands to.
+pub const ALL_METHODS: [&str; 7] = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"];
+/// Credentials are allowed, so preflights name the origin and vary on it.
+const PREFLIGHT_VARY: &str = "Origin";
 const MAX_AGE: &str = "600";
 
 /// Which origins may call the gateway from a browser.
@@ -36,16 +35,21 @@ pub enum CorsDecision {
         /// `200`, or `400` when the origin, method, headers or private-network
         /// request is refused.
         status: u16,
-        /// Response headers, lower-case names not guaranteed: as Starlette writes them.
+        /// The headers given to `PlainTextResponse`, in order, before its
+        /// `content-length` and `content-type`.
         headers: Vec<(String, String)>,
         /// `OK` or `Disallowed CORS <failures>`.
         body: String,
     },
-    /// Let the route answer, then set these headers on its response and
-    /// append `Origin` to `Vary`.
+    /// Let the route answer, then set `set` on its reply (each replacing
+    /// a header of the same name in place, else appended) and, when
+    /// `origin` is given, set `Access-Control-Allow-Origin` to it and add
+    /// `Origin` to `Vary`.
     Simple {
-        /// Headers to set (replacing any of the same name).
+        /// Headers to set, in order.
         set: Vec<(String, String)>,
+        /// The origin to echo.
+        origin: Option<String>,
     },
 }
 
@@ -93,14 +97,17 @@ impl CorsPolicy {
     pub fn decide(&self, method: &str, header: &dyn Fn(&str) -> Option<String>) -> CorsDecision {
         let origin = header("origin");
         let Some(origin) = origin else {
-            return self.simple(None);
+            return CorsDecision::Simple {
+                set: Vec::new(),
+                origin: None,
+            };
         };
         if method == "OPTIONS"
             && let Some(requested_method) = header("access-control-request-method")
         {
             return self.preflight(&origin, &requested_method, header);
         }
-        self.simple(Some(&origin))
+        self.simple(&origin)
     }
 
     fn preflight(
@@ -140,7 +147,6 @@ impl CorsPolicy {
         } else {
             (400, format!("Disallowed CORS {}", failures.join(", ")))
         };
-        headers.push(("content-type".into(), "text/plain; charset=utf-8".into()));
         CorsDecision::Preflight {
             status,
             headers,
@@ -148,23 +154,22 @@ impl CorsPolicy {
         }
     }
 
-    fn simple(&self, origin: Option<&str>) -> CorsDecision {
+    /// `simple_response`: the simple headers always; the origin echoed
+    /// when every origin is allowed (credentials forbid `*`) or this one is
+    /// listed.
+    fn simple(&self, origin: &str) -> CorsDecision {
         let mut set = Vec::new();
-        if let Some(origin) = origin {
-            if self.origins == Origins::All {
-                set.push(("Access-Control-Allow-Origin".into(), "*".into()));
-            }
-            set.push(("Access-Control-Allow-Credentials".into(), "true".into()));
-            set.push((
-                "Access-Control-Expose-Headers".into(),
-                EXPOSED_HEADER.into(),
-            ));
-            // Credentials are allowed, so the origin is echoed, never `*`.
-            if self.is_allowed(origin) {
-                set.retain(|(k, _)| k != "Access-Control-Allow-Origin");
-                set.push(("Access-Control-Allow-Origin".into(), origin.to_owned()));
-            }
+        if self.origins == Origins::All {
+            set.push(("Access-Control-Allow-Origin".into(), "*".into()));
         }
-        CorsDecision::Simple { set }
+        set.push(("Access-Control-Allow-Credentials".into(), "true".into()));
+        set.push((
+            "Access-Control-Expose-Headers".into(),
+            EXPOSED_HEADER.into(),
+        ));
+        CorsDecision::Simple {
+            set,
+            origin: self.is_allowed(origin).then(|| origin.to_owned()),
+        }
     }
 }

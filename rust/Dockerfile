@@ -21,6 +21,12 @@ WORKDIR /src
 ARG GIT_SHA=""
 ENV PRELOOP_GATEWAY_GIT_SHA=${GIT_SHA}
 
+# The release in the repository's VERSION file, sent on `/api/v1` replies as
+# `Preloop-Server-Version` the way the Python package reports its own. The
+# build context is rust/, so the file is passed in rather than copied.
+ARG RELEASE_VERSION=""
+ENV PRELOOP_RELEASE_VERSION=${RELEASE_VERSION}
+
 # rust-toolchain.toml pins the compiler. Copy it first so the image fails on a
 # toolchain mismatch before it spends time on the source tree.
 COPY rust-toolchain.toml ./

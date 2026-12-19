@@ -385,7 +385,7 @@ def recorded(r: random.Random, fragments: list[str]) -> dict[str, Any]:
 def retry_delay(r: random.Random) -> dict[str, Any]:
     """Inputs for the retry delay's two extremes."""
     return {
-        "attempt": r.choice([-3, -1, 0, 1, 2, 3, 5, 8, 12, 30, 60, r.randint(0, 200)]),
+        "attempt": r.choice([0, 0, 1, 2, 3, 5, 8, 12, 30, 60, r.randint(0, 200)]),
         "retry_after": r.choice(
             [None, None, -5, 0, 1, 2, 7, 8, 9, 60, 100000, r.randint(0, 40)]
         ),

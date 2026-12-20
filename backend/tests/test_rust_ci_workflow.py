@@ -179,3 +179,29 @@ def test_container_build_is_reproducible() -> None:
     builds = [line.strip() for line in dockerfile.splitlines() if "cargo build" in line]
     assert builds, "rust/Dockerfile does not build the binary"
     assert all("--locked" in line for line in builds), builds
+
+
+def test_release_image_ships_the_release_binary() -> None:
+    """The release image builds the gateway with rust/Dockerfile's toolchain
+    image, from the lockfile, without the test-only features."""
+    rust_base = next(
+        line.split()[1]
+        for line in (RUST_DIR / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        if line.startswith("FROM ")
+    )
+    release = (RUST_DIR.parent / "Dockerfile").read_text(encoding="utf-8")
+    stage = next(
+        line for line in release.splitlines() if line.endswith(" AS rust-gateway")
+    )
+    assert rust_base in stage.split()
+    assert "--platform=$BUILDPLATFORM" in stage
+    builds = [line.strip() for line in release.splitlines() if "cargo build" in line]
+    assert len(builds) == 1, builds
+    assert "--locked" in builds[0] and "--release" in builds[0]
+    assert "--features" not in builds[0] and "--all-features" not in builds[0]
+    assert (
+        "COPY --from=rust-gateway /preloop-gateway /usr/local/bin/preloop-gateway"
+        in release
+    )
+    ignored = (RUST_DIR.parent / ".dockerignore").read_text(encoding="utf-8")
+    assert "rust/target/" in ignored.splitlines()

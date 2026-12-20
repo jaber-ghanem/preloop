@@ -112,8 +112,21 @@ client ──► Rust gateway ──same request + internal key──► Python 
    reaches the native Responses passthrough over HTTP: that path is held by
    `test_gateway_native_handoff.py`, `test_gateway_rust_e2e.py` and the Rust
    tests, not by this suite.
-4. **Deployment.** Rust image in the `gateway` slot in Compose and Helm;
-   the Python gateway runs as an internal service behind it.
+4. **Deployment.** Done ([rust-gateway.md](../../operations/rust-gateway.md)).
+   The release image builds `preloop-gateway` in a `rust-gateway` stage. The
+   stage cross-compiles on the build platform, so the arm64 image doesn't
+   compile Rust under emulation. The binary ships at
+   `/usr/local/bin/preloop-gateway`.
+   - Helm: `gateway.rust.enabled` (off by default, on in `values-ci.yaml`)
+     makes Rust the gateway pod's main container. Python becomes a native
+     sidecar on `127.0.0.1:8001`, so it starts first and stops last. Both
+     containers render from one env list. With the switch off, the chart
+     renders the same manifests as before for every values profile.
+   - Compose: `gateway` runs Rust in front of a new `gateway-backend`
+     service (Python, no published port). `PRELOOP_GATEWAY_RUST=false`
+     falls back.
+   - The release Compose file and the production values stay on Python
+     until task 5 confirms the saving.
 5. **Cost check.** Re-run the T0.1 profile against the new topology and
    record the result next to the baseline.
 

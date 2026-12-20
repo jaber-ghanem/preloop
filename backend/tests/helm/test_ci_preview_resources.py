@@ -35,7 +35,10 @@ def test_preview_render_bounds_workloads_database_and_autoscaling() -> None:
     for component, (cpu, memory) in expected.items():
         deployment = deployments[component]
         assert deployment["spec"].get("replicas", 1) == 1
-        container = deployment["spec"]["template"]["spec"]["containers"][0]
+        pod = deployment["spec"]["template"]["spec"]
+        # Previews run the Rust gateway: the Python gateway is the sidecar.
+        main = pod["initContainers"] if component == "gateway" else pod["containers"]
+        container = main[0]
         assert container["resources"]["limits"] == {"cpu": cpu, "memory": memory}
     hpa = next(doc for doc in documents if doc["kind"] == "HorizontalPodAutoscaler")
     assert hpa["spec"]["minReplicas"] == hpa["spec"]["maxReplicas"] == 1

@@ -362,6 +362,24 @@ gateway:
   # is not a valid value unless you run a combined process there.
   # See docs/operations/model-gateway-url.md.
   inClusterUrl: ""
+  # Run the Rust gateway in front of the Python gateway in each gateway pod
+  # (docs/operations/rust-gateway.md). The Rust container takes the gateway
+  # port, Service and probes; Python moves to a native sidecar listening on
+  # 127.0.0.1:backendPort only, so its internal routes are never reachable
+  # from outside the pod. Needs Kubernetes 1.29 or later (native sidecars).
+  # Off renders the single-container pod exactly as before; turning it off
+  # again is the rollback.
+  rust:
+    enabled: false
+    backendPort: 8001
+    # The Rust container only relays bytes; gateway.resources stays the
+    # Python container's budget.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
   # Pin a Codex session to one gateway pod (#1454). With
   # CODEX_UPSTREAM_WEBSOCKET on, each pod keeps a warm upstream socket per
   # (account, session-id); a call that lands on another pod still works but

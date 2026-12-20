@@ -237,6 +237,7 @@ nav:
       - Overview: guide/providers/index.md
       - Which gateway URL an agent calls: operations/model-gateway-url.md
       - Gateway Rust migration baseline: operations/gateway-migration-baseline.md
+      - Rust gateway in front of Python: operations/rust-gateway.md
       - Local and OpenAI-compatible models: guide/providers/local-models.md
       - OpenRouter: guide/providers/openrouter.md
       - Amazon Bedrock: guide/providers/bedrock.md

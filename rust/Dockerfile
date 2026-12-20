@@ -1,11 +1,12 @@
 # Container build for the Rust gateway binary.
 #
-# This image is not published and is not the Preloop release image. It exists
-# so the container path is exercised by CI from the first commit: the pinned
-# toolchain resolves inside a container, the locked build works with no
-# network beyond the registry fetch, and the binary runs on a slim base with
-# no Rust toolchain in the final layer. Folding the binary into the release
-# image lands with T2.1/Phase 5, when there is a server to ship.
+# This image is not published. The release image builds the same binary in
+# the `rust-gateway` stage of the repository's top-level Dockerfile and ships
+# it at /usr/local/bin/preloop-gateway (docs/operations/rust-gateway.md).
+# This one stays for the Rust CI lane: it checks that the pinned toolchain
+# resolves inside a container, that the locked build works with no network
+# beyond the registry fetch, and that the binary runs on a slim base with no
+# Rust toolchain in the final layer.
 #
 # Build from the `rust/` directory:
 #   docker build --build-arg GIT_SHA="$(git rev-parse --short HEAD)" rust/

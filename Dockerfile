@@ -2,6 +2,41 @@ FROM python:3.11-slim@sha256:db3ff2e1800a8581e2c48a27c3995339d47bdf046da21c7627a
 
 FROM ghcr.io/astral-sh/uv:0.11.26@sha256:3d868e555f8f1dbc324afa005066cd11e1053fc4743b9808ca8025283e65efa5 AS uv
 
+# The Rust model gateway (rust/, docs/architecture/gateway-migration). It runs
+# in front of the Python gateway when a deployment turns it on (Helm
+# gateway.rust.enabled, Compose PRELOOP_GATEWAY_RUST); the image carries it
+# either way so one release image serves both topologies. Same pinned
+# toolchain image as rust/Dockerfile; release profile, default features only
+# (the test-only upstream redirect is never compiled in).
+#
+# The stage runs on the build machine's platform and cross-compiles for the
+# target one: the release builds linux/amd64 and linux/arm64, and compiling
+# Rust (and aws-lc's C) under QEMU emulation takes many times longer.
+FROM --platform=$BUILDPLATFORM rust:1.100.1-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS rust-gateway
+ARG TARGETARCH
+WORKDIR /src
+RUN case "$TARGETARCH" in \
+      amd64) echo x86_64-unknown-linux-gnu > /tmp/rust-target; cross="gcc-x86-64-linux-gnu libc6-dev-amd64-cross" ;; \
+      arm64) echo aarch64-unknown-linux-gnu > /tmp/rust-target; cross="gcc-aarch64-linux-gnu libc6-dev-arm64-cross" ;; \
+      *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends $cross \
+    && rm -rf /var/lib/apt/lists/*
+COPY rust/rust-toolchain.toml ./
+RUN rustup show active-toolchain && rustup target add "$(cat /tmp/rust-target)"
+COPY VERSION /tmp/VERSION
+COPY rust/Cargo.toml rust/Cargo.lock ./
+COPY rust/crates/ crates/
+RUN target="$(cat /tmp/rust-target)" \
+    && cc="$(echo "$target" | sed 's/-unknown-linux-gnu$//')-linux-gnu-gcc" \
+    && env_target="$(echo "$target" | tr 'a-z-' 'A-Z_')" \
+    && export "CC_$(echo "$target" | tr '-' '_')=$cc" \
+              "CARGO_TARGET_${env_target}_LINKER=$cc" \
+              PRELOOP_RELEASE_VERSION="$(cat /tmp/VERSION)" \
+    && cargo build --locked --release --bin preloop-gateway --target "$target" \
+    && cp "target/$target/release/preloop-gateway" /preloop-gateway
+
 FROM python-base AS dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
@@ -33,6 +68,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=dependencies /install/ /usr/local/
+COPY --from=rust-gateway /preloop-gateway /usr/local/bin/preloop-gateway
 COPY requirements/docker-build.txt requirements/runtime.txt requirements/
 COPY pyproject.toml VERSION ./
 

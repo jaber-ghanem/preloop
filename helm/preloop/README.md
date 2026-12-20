@@ -462,6 +462,9 @@ The `pre-upgrade` hook runs against the pods that are still serving. See
 | `environment.logFormat`        | Log format                                            | `json`      |
 | `environment.skipExecutionRecovery` | Skip recovering orphaned executions on startup  | `false`     |
 | `gateway.inClusterUrl`         | In-cluster gateway URL for agents and workers (`PRELOOP_MODEL_GATEWAY_URL_K8S`). Empty means the gateway Service this chart deploys | `""` |
+| `gateway.rust.enabled`         | Run the Rust gateway in front of the Python gateway in each gateway pod; Python becomes a loopback-only native sidecar. Needs Kubernetes 1.29+. See [docs/operations/rust-gateway.md](../../docs/operations/rust-gateway.md) | `false` |
+| `gateway.rust.backendPort`     | Loopback port of the Python sidecar when `gateway.rust.enabled` | `8001` |
+| `gateway.rust.resources`       | Resources for the Rust container; `gateway.resources` stays the Python container's | 50m / 64Mi requests, 256Mi limit |
 
 ### OTLP parameters
 

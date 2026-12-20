@@ -1,3 +1,228 @@
+{{- /*
+The gateway container env, shared by the Python gateway and, when
+gateway.rust.enabled, the Rust gateway in front of it: both read the same
+settings, so they get one list and cannot drift. HOST and PORT sit between
+the two halves and differ per container.
+*/ -}}
+{{- define "preloop.gatewayEnvHead" }}
+{{- include "preloop.executionEnv" . | nindent 0 }}
+# Runner requests use the same default flow budget as the workers.
+- name: FLOW_EXECUTION_MAX_WAIT_SECONDS
+  value: {{ .Values.flowExecution.maxWaitSeconds | default 3600 | quote }}
+- name: PRELOOP_URL
+  value: {{ .Values.environment.preloopUrl | quote }}
+{{- end }}
+{{- define "preloop.gatewayEnvTail" }}
+- name: DEBUG
+  value: {{ .Values.environment.debug | quote }}
+- name: PRELOOP_SERVICE_ROLE
+  value: "gateway"
+- name: MODEL_GATEWAY_CAPTURE_CONTENT
+  value: {{ .Values.environment.modelGatewayCaptureContent | quote }}
+- name: MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS
+  value: {{ .Values.environment.modelGatewayUpstreamRetry.maxAttempts | default 3 | quote }}
+- name: MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS
+  value: {{ .Values.environment.modelGatewayUpstreamRetry.baseSeconds | default 0.2 | quote }}
+- name: MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS
+  value: {{ .Values.environment.modelGatewayUpstreamRetry.retryAfterCapSeconds | default 8 | quote }}
+{{- with .Values.environment.gatewayErrorAlertIntervalSeconds }}
+- name: GATEWAY_ERROR_ALERT_INTERVAL_SECONDS
+  value: {{ . | quote }}
+{{- end }}
+{{- include "preloop.databaseUrlEnv" . | nindent 0 }}
+- name: DATABASE_POOL_SIZE
+  value: {{ .Values.database.pool.gateway.size | quote }}
+- name: DATABASE_MAX_OVERFLOW
+  value: {{ .Values.database.pool.gateway.maxOverflow | quote }}
+- name: MALLOC_ARENA_MAX
+  value: {{ .Values.environment.mallocArenaMax | quote }}
+- name: PRELOOP_API_SERVICE_HTTP_ENDPOINT
+  value: "http://{{ include "preloop.fullname" . }}-api:80"
+# Keep launched Jobs aligned with the namespace LimitRange.
+- name: AGENT_MEMORY_LIMIT
+  value: {{ .Values.agentExecution.limitRange.container.defaultMemory | quote }}
+- name: AGENT_MEMORY_REQUEST
+  value: {{ .Values.agentExecution.limitRange.container.defaultRequestMemory | quote }}
+- name: AGENT_EXECUTION_NAMESPACE
+  value: {{ include "preloop.executionNamespace" . | quote }}
+{{- if .Values.agentExecution.runtimeClassName }}
+- name: AGENT_RUNTIME_CLASS_NAME
+  value: {{ .Values.agentExecution.runtimeClassName | quote }}
+{{- end }}
+{{- if .Values.agentExecution.nodeSelector }}
+- name: AGENT_NODE_SELECTOR
+  value: {{ .Values.agentExecution.nodeSelector | toJson | quote }}
+{{- end }}
+{{- if .Values.agentExecution.tolerations }}
+- name: AGENT_TOLERATIONS
+  value: {{ .Values.agentExecution.tolerations | toJson | quote }}
+{{- end }}
+- name: USE_KUBERNETES
+  value: "true"
+{{- if .Values.environment.skipExecutionRecovery }}
+- name: SKIP_EXECUTION_RECOVERY
+  value: "true"
+{{- end }}
+- name: SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: jwt-secret
+{{- if .Values.security.encryptionKey }}
+- name: SECURITY__ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: encryption-key
+{{- end }}
+- name: JWT_ALGORITHM
+  value: {{ .Values.environment.jwtAlgorithm | quote }}
+- name: ACCESS_TOKEN_EXPIRE_MINUTES
+  value: {{ .Values.environment.jwtExpireMinutes | quote }}
+- name: LOG_LEVEL
+  value: "INFO"
+- name: LOG_FORMAT
+  value: "json"
+{{- if .Values.config.openai.apiKey }}
+- name: OPENAI_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: openai-api-key
+{{- end }}
+{{- if .Values.config.anthropic.apiKey }}
+- name: ANTHROPIC_API_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: anthropic-api-key
+{{- end }}
+{{- if .Values.config.smtp.host }}
+- name: SMTP_HOST
+  value: {{ .Values.config.smtp.host | quote }}
+- name: SMTP_PORT
+  value: {{ .Values.config.smtp.port | quote }}
+- name: SMTP_USERNAME
+  value: {{ .Values.config.smtp.username | quote }}
+{{- include "preloop.smtpPasswordEnv" $ | nindent 0 }}
+- name: SMTP_FROM
+  value: {{ .Values.config.smtp.from | quote }}
+- name: SMTP_FROM_NAME
+  value: {{ .Values.config.smtp.fromName | quote }}
+- name: SMTP_SECURITY
+  value: {{ .Values.config.smtp.security | default "starttls" | quote }}
+{{- end }}
+- name: NATS_URL
+  value: {{ $.Values.nats.url | default (printf "nats://%s-nats:4222" $.Release.Name) }}
+{{- if $.Values.sentry.enabled }}
+- name: SENTRY_DSN
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" $ }}
+      key: sentry-dsn
+{{- end }}
+- name: PROFILING_ENABLED
+  value: {{ .Values.profiling.enabled | quote }}
+- name: STRIPE_SECRET_KEY
+  value: {{ .Values.stripe.secretKey | quote }}
+- name: STRIPE_WEBHOOK_SECRET
+  value: {{ .Values.stripe.webhookSecret | quote }}
+{{- include "preloop.pushEnv" . | nindent 0 }}
+{{- if .Values.notifications.productTeamEmail }}
+- name: PRODUCT_TEAM_EMAIL
+  value: {{ .Values.notifications.productTeamEmail | quote }}
+{{- end }}
+{{- if .Values.notifications.slackWebhookUrl }}
+- name: SLACK_WEBHOOK_URL
+  value: {{ .Values.notifications.slackWebhookUrl | quote }}
+{{- end }}
+{{- if .Values.notifications.mattermostWebhookUrl }}
+- name: MATTERMOST_WEBHOOK_URL
+  value: {{ .Values.notifications.mattermostWebhookUrl | quote }}
+{{- end }}
+{{- if .Values.githubApp.enabled }}
+- name: GITHUB_APP_ID
+  value: {{ .Values.githubApp.appId | quote }}
+- name: GITHUB_APP_CLIENT_ID
+  value: {{ .Values.githubApp.clientId | quote }}
+- name: GITHUB_APP_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: github-app-client-secret
+- name: GITHUB_APP_PRIVATE_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: github-app-private-key
+- name: GITHUB_APP_WEBHOOK_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: github-app-webhook-secret
+- name: GITHUB_APP_SLUG
+  value: {{ .Values.githubApp.slug | quote }}
+{{- end }}
+{{- if .Values.bitbucketOauth.enabled }}
+- name: BITBUCKET_OAUTH_CLIENT_ID
+  value: {{ .Values.bitbucketOauth.clientId | quote }}
+- name: BITBUCKET_OAUTH_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: bitbucket-oauth-client-secret
+{{- if .Values.bitbucketOauth.callbackUrl }}
+- name: BITBUCKET_OAUTH_CALLBACK_URL
+  value: {{ .Values.bitbucketOauth.callbackUrl | quote }}
+{{- end }}
+{{- if .Values.bitbucketOauth.scopes }}
+- name: BITBUCKET_OAUTH_SCOPES
+  value: {{ .Values.bitbucketOauth.scopes | quote }}
+{{- end }}
+{{- end }}
+{{- if .Values.atlassianOauth.enabled }}
+- name: ATLASSIAN_OAUTH_CLIENT_ID
+  value: {{ .Values.atlassianOauth.clientId | quote }}
+- name: ATLASSIAN_OAUTH_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: atlassian-oauth-client-secret
+{{- if .Values.atlassianOauth.callbackUrl }}
+- name: ATLASSIAN_OAUTH_CALLBACK_URL
+  value: {{ .Values.atlassianOauth.callbackUrl | quote }}
+{{- end }}
+{{- if .Values.atlassianOauth.scopes }}
+- name: ATLASSIAN_OAUTH_SCOPES
+  value: {{ .Values.atlassianOauth.scopes | quote }}
+{{- end }}
+{{- end }}
+{{- if .Values.googleOauth.enabled }}
+- name: GOOGLE_OAUTH_CLIENT_ID
+  value: {{ .Values.googleOauth.clientId | quote }}
+- name: GOOGLE_OAUTH_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: google-oauth-client-secret
+{{- end }}
+{{- if .Values.gitlabOauth.enabled }}
+- name: GITLAB_OAUTH_CLIENT_ID
+  value: {{ .Values.gitlabOauth.clientId | quote }}
+- name: GITLAB_OAUTH_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "preloop.secretName" . }}
+      key: gitlab-oauth-client-secret
+- name: GITLAB_OAUTH_BASE_URL
+  value: {{ .Values.gitlabOauth.baseUrl | quote }}
+{{- end }}
+{{- include "preloop.hstsEnv" . | nindent 0 }}
+{{- include "preloop.extraEnv" . | nindent 0 }}
+{{- with include "preloop.otlpEnv" . }}
+{{- . | nindent 0 }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -51,240 +276,50 @@ spec:
       serviceAccountName: {{ include "preloop.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- $rust := .Values.gateway.rust.enabled }}
+      {{- $backendPort := int .Values.gateway.rust.backendPort }}
+      {{- if $rust }}
+      # gateway.rust.enabled: the Python gateway runs as a native sidecar
+      # (an init container with restartPolicy Always, Kubernetes 1.29+) on
+      # the pod's loopback only. Kubernetes starts it, and waits for its
+      # startupProbe, before the Rust container below; on shutdown it stops
+      # it only after the Rust container has exited, so the Python side
+      # outlives the last stream Rust drains and its final record call.
+      initContainers:
+        - name: {{ .Chart.Name }}
+          restartPolicy: Always
+      {{- else }}
       containers:
         - name: {{ .Chart.Name }}
+      {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            {{- include "preloop.executionEnv" . | nindent 12 }}
-            # Runner requests use the same default flow budget as the workers.
-            - name: FLOW_EXECUTION_MAX_WAIT_SECONDS
-              value: {{ .Values.flowExecution.maxWaitSeconds | default 3600 | quote }}
-            - name: PRELOOP_URL
-              value: {{ .Values.environment.preloopUrl | quote }}
+            {{- include "preloop.gatewayEnvHead" . | trim | nindent 12 }}
+            {{- if $rust }}
+            - name: HOST
+              value: "127.0.0.1"
+            - name: PORT
+              value: {{ $backendPort | quote }}
+            {{- else }}
             - name: HOST
               value: "0.0.0.0"
             - name: PORT
               value: "8000"
-            - name: DEBUG
-              value: {{ .Values.environment.debug | quote }}
-            - name: PRELOOP_SERVICE_ROLE
-              value: "gateway"
-            - name: MODEL_GATEWAY_CAPTURE_CONTENT
-              value: {{ .Values.environment.modelGatewayCaptureContent | quote }}
-            - name: MODEL_GATEWAY_UPSTREAM_RETRY_MAX_ATTEMPTS
-              value: {{ .Values.environment.modelGatewayUpstreamRetry.maxAttempts | default 3 | quote }}
-            - name: MODEL_GATEWAY_UPSTREAM_RETRY_BASE_SECONDS
-              value: {{ .Values.environment.modelGatewayUpstreamRetry.baseSeconds | default 0.2 | quote }}
-            - name: MODEL_GATEWAY_UPSTREAM_RETRY_AFTER_CAP_SECONDS
-              value: {{ .Values.environment.modelGatewayUpstreamRetry.retryAfterCapSeconds | default 8 | quote }}
-            {{- with .Values.environment.gatewayErrorAlertIntervalSeconds }}
-            - name: GATEWAY_ERROR_ALERT_INTERVAL_SECONDS
-              value: {{ . | quote }}
             {{- end }}
-            {{- include "preloop.databaseUrlEnv" . | nindent 12 }}
-            - name: DATABASE_POOL_SIZE
-              value: {{ .Values.database.pool.gateway.size | quote }}
-            - name: DATABASE_MAX_OVERFLOW
-              value: {{ .Values.database.pool.gateway.maxOverflow | quote }}
-            - name: MALLOC_ARENA_MAX
-              value: {{ .Values.environment.mallocArenaMax | quote }}
-            - name: PRELOOP_API_SERVICE_HTTP_ENDPOINT
-              value: "http://{{ include "preloop.fullname" . }}-api:80"
-            # Keep launched Jobs aligned with the namespace LimitRange.
-            - name: AGENT_MEMORY_LIMIT
-              value: {{ .Values.agentExecution.limitRange.container.defaultMemory | quote }}
-            - name: AGENT_MEMORY_REQUEST
-              value: {{ .Values.agentExecution.limitRange.container.defaultRequestMemory | quote }}
-            - name: AGENT_EXECUTION_NAMESPACE
-              value: {{ include "preloop.executionNamespace" . | quote }}
-            {{- if .Values.agentExecution.runtimeClassName }}
-            - name: AGENT_RUNTIME_CLASS_NAME
-              value: {{ .Values.agentExecution.runtimeClassName | quote }}
-            {{- end }}
-            {{- if .Values.agentExecution.nodeSelector }}
-            - name: AGENT_NODE_SELECTOR
-              value: {{ .Values.agentExecution.nodeSelector | toJson | quote }}
-            {{- end }}
-            {{- if .Values.agentExecution.tolerations }}
-            - name: AGENT_TOLERATIONS
-              value: {{ .Values.agentExecution.tolerations | toJson | quote }}
-            {{- end }}
-            - name: USE_KUBERNETES
-              value: "true"
-            {{- if .Values.environment.skipExecutionRecovery }}
-            - name: SKIP_EXECUTION_RECOVERY
-              value: "true"
-            {{- end }}
-            - name: SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: jwt-secret
-            {{- if .Values.security.encryptionKey }}
-            - name: SECURITY__ENCRYPTION_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: encryption-key
-            {{- end }}
-            - name: JWT_ALGORITHM
-              value: {{ .Values.environment.jwtAlgorithm | quote }}
-            - name: ACCESS_TOKEN_EXPIRE_MINUTES
-              value: {{ .Values.environment.jwtExpireMinutes | quote }}
-            - name: LOG_LEVEL
-              value: "INFO"
-            - name: LOG_FORMAT
-              value: "json"
-            {{- if .Values.config.openai.apiKey }}
-            - name: OPENAI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: openai-api-key
-            {{- end }}
-            {{- if .Values.config.anthropic.apiKey }}
-            - name: ANTHROPIC_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: anthropic-api-key
-            {{- end }}
-            {{- if .Values.config.smtp.host }}
-            - name: SMTP_HOST
-              value: {{ .Values.config.smtp.host | quote }}
-            - name: SMTP_PORT
-              value: {{ .Values.config.smtp.port | quote }}
-            - name: SMTP_USERNAME
-              value: {{ .Values.config.smtp.username | quote }}
-            {{- include "preloop.smtpPasswordEnv" $ | nindent 12 }}
-            - name: SMTP_FROM
-              value: {{ .Values.config.smtp.from | quote }}
-            - name: SMTP_FROM_NAME
-              value: {{ .Values.config.smtp.fromName | quote }}
-            - name: SMTP_SECURITY
-              value: {{ .Values.config.smtp.security | default "starttls" | quote }}
-            {{- end }}
-            - name: NATS_URL
-              value: {{ $.Values.nats.url | default (printf "nats://%s-nats:4222" $.Release.Name) }}
-            {{- if $.Values.sentry.enabled }}
-            - name: SENTRY_DSN
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" $ }}
-                  key: sentry-dsn
-            {{- end }}
-            - name: PROFILING_ENABLED
-              value: {{ .Values.profiling.enabled | quote }}
-            - name: STRIPE_SECRET_KEY
-              value: {{ .Values.stripe.secretKey | quote }}
-            - name: STRIPE_WEBHOOK_SECRET
-              value: {{ .Values.stripe.webhookSecret | quote }}
-            {{- include "preloop.pushEnv" . | nindent 12 }}
-            {{- if .Values.notifications.productTeamEmail }}
-            - name: PRODUCT_TEAM_EMAIL
-              value: {{ .Values.notifications.productTeamEmail | quote }}
-            {{- end }}
-            {{- if .Values.notifications.slackWebhookUrl }}
-            - name: SLACK_WEBHOOK_URL
-              value: {{ .Values.notifications.slackWebhookUrl | quote }}
-            {{- end }}
-            {{- if .Values.notifications.mattermostWebhookUrl }}
-            - name: MATTERMOST_WEBHOOK_URL
-              value: {{ .Values.notifications.mattermostWebhookUrl | quote }}
-            {{- end }}
-            {{- if .Values.githubApp.enabled }}
-            - name: GITHUB_APP_ID
-              value: {{ .Values.githubApp.appId | quote }}
-            - name: GITHUB_APP_CLIENT_ID
-              value: {{ .Values.githubApp.clientId | quote }}
-            - name: GITHUB_APP_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: github-app-client-secret
-            - name: GITHUB_APP_PRIVATE_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: github-app-private-key
-            - name: GITHUB_APP_WEBHOOK_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: github-app-webhook-secret
-            - name: GITHUB_APP_SLUG
-              value: {{ .Values.githubApp.slug | quote }}
-            {{- end }}
-            {{- if .Values.bitbucketOauth.enabled }}
-            - name: BITBUCKET_OAUTH_CLIENT_ID
-              value: {{ .Values.bitbucketOauth.clientId | quote }}
-            - name: BITBUCKET_OAUTH_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: bitbucket-oauth-client-secret
-            {{- if .Values.bitbucketOauth.callbackUrl }}
-            - name: BITBUCKET_OAUTH_CALLBACK_URL
-              value: {{ .Values.bitbucketOauth.callbackUrl | quote }}
-            {{- end }}
-            {{- if .Values.bitbucketOauth.scopes }}
-            - name: BITBUCKET_OAUTH_SCOPES
-              value: {{ .Values.bitbucketOauth.scopes | quote }}
-            {{- end }}
-            {{- end }}
-            {{- if .Values.atlassianOauth.enabled }}
-            - name: ATLASSIAN_OAUTH_CLIENT_ID
-              value: {{ .Values.atlassianOauth.clientId | quote }}
-            - name: ATLASSIAN_OAUTH_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: atlassian-oauth-client-secret
-            {{- if .Values.atlassianOauth.callbackUrl }}
-            - name: ATLASSIAN_OAUTH_CALLBACK_URL
-              value: {{ .Values.atlassianOauth.callbackUrl | quote }}
-            {{- end }}
-            {{- if .Values.atlassianOauth.scopes }}
-            - name: ATLASSIAN_OAUTH_SCOPES
-              value: {{ .Values.atlassianOauth.scopes | quote }}
-            {{- end }}
-            {{- end }}
-            {{- if .Values.googleOauth.enabled }}
-            - name: GOOGLE_OAUTH_CLIENT_ID
-              value: {{ .Values.googleOauth.clientId | quote }}
-            - name: GOOGLE_OAUTH_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: google-oauth-client-secret
-            {{- end }}
-            {{- if .Values.gitlabOauth.enabled }}
-            - name: GITLAB_OAUTH_CLIENT_ID
-              value: {{ .Values.gitlabOauth.clientId | quote }}
-            - name: GITLAB_OAUTH_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "preloop.secretName" . }}
-                  key: gitlab-oauth-client-secret
-            - name: GITLAB_OAUTH_BASE_URL
-              value: {{ .Values.gitlabOauth.baseUrl | quote }}
-            {{- end }}
-            {{- include "preloop.hstsEnv" . | nindent 12 }}
-            {{- include "preloop.extraEnv" . | nindent 12 }}
-            {{- with include "preloop.otlpEnv" . }}
-            {{- . | nindent 12 }}
-            {{- end }}
+            {{- include "preloop.gatewayEnvTail" . | trim | nindent 12 }}
           {{- with .Values.extraEnvFrom }}
           envFrom:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if not $rust }}
           ports:
             - name: http
               containerPort: 8000
               protocol: TCP
+          {{- end }}
           volumeMounts:
             {{- if .Values.agentExecution.kubeconfigSecret }}
             - name: execution-kubeconfig
@@ -300,6 +335,64 @@ spec:
             {{- end }}
           resources:
             {{- toYaml .Values.gateway.resources | nindent 12 }}
+          {{- if $rust }}
+          startupProbe:
+            httpGet:
+              path: /api/v1/ping
+              port: {{ $backendPort }}
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 90
+          livenessProbe:
+            httpGet:
+              path: /api/v1/ping
+              port: {{ $backendPort }}
+            periodSeconds: 15
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: {{ $backendPort }}
+            periodSeconds: 10
+            timeoutSeconds: 10
+            successThreshold: 1
+            failureThreshold: 6
+        {{- end }}
+      {{- if $rust }}
+      containers:
+        # The Rust gateway (docs/architecture/gateway-migration): it takes the
+        # gateway port, forwards every request to the Python sidecar, and
+        # makes the native Responses upstream calls Python hands back to it.
+        # Same image, same env as the Python container, so both validate the
+        # same settings and sign the internal key with the same SECRET_KEY.
+        - name: gateway
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/usr/local/bin/preloop-gateway"]
+          env:
+            {{- include "preloop.gatewayEnvHead" . | trim | nindent 12 }}
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "8000"
+            - name: PRELOOP_GATEWAY_BACKEND_URL
+              value: "http://127.0.0.1:{{ $backendPort }}"
+            {{- include "preloop.gatewayEnvTail" . | trim | nindent 12 }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.gateway.rust.resources | nindent 12 }}
+      {{- end }}
           # Delay SIGTERM so ingress/kube-proxy endpoint updates propagate
           # before the server stops accepting; avoids 502s during rollouts.
           # Long-lived SSE/streaming requests then drain during the rest of

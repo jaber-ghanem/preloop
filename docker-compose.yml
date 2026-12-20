@@ -10,6 +10,35 @@
 # (start from `.env.example`). Production installs use
 # docker-compose.release.yaml, which requires SECRET_KEY instead of
 # defaulting it.
+
+# The model gateway's settings, shared by the Rust gateway and the Python
+# gateway behind it so the two read the same values. Each service adds its
+# own HOST and PORT.
+x-gateway-env: &gateway-env
+  DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres/preloop
+  NATS_URL: nats://nats:4222
+  DEBUG: 'true'
+  # Strict-Transport-Security on HTTPS requests; see docs/operations/tls.md.
+  HSTS_ENABLED: ${HSTS_ENABLED:-true}
+  HSTS_MAX_AGE: ${HSTS_MAX_AGE:-31536000}
+  HSTS_INCLUDE_SUBDOMAINS: ${HSTS_INCLUDE_SUBDOMAINS:-false}
+  HSTS_PRELOAD: ${HSTS_PRELOAD:-false}
+  SECRET_KEY: ${SECRET_KEY:-development_secret_key_do_not_use_in_production}
+  SECURITY__ENCRYPTION_KEY: ${SECURITY__ENCRYPTION_KEY:-}
+  JWT_ALGORITHM: HS256
+  ACCESS_TOKEN_EXPIRE_MINUTES: 1440
+  LOG_LEVEL: DEBUG
+  INIT_TEST_DATA: 'true'
+  PRELOOP_SERVICE_ROLE: gateway
+  # OTLP export (traces + metrics). Off unless OTLP_ENABLED and
+  # OTLP_ENDPOINT are set in .env. See docs/guide/observability-otlp.md.
+  OTLP_ENABLED: ${OTLP_ENABLED:-false}
+  OTLP_ENDPOINT: ${OTLP_ENDPOINT:-}
+  OTLP_PROTOCOL: ${OTLP_PROTOCOL:-http/protobuf}
+  OTLP_HEADERS: ${OTLP_HEADERS:-}
+  OTLP_SERVICE_NAME: ${OTLP_SERVICE_NAME:-preloop}
+  OTLP_DEPLOYMENT_ENVIRONMENT: ${OTLP_DEPLOYMENT_ENVIRONMENT:-}
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -124,6 +153,11 @@ services:
       - .:/app
     command: python -m preloop.server --debug --init-test-data
 
+  # The model gateway. By default the Rust gateway (rust/) serves the port
+  # and forwards every request to gateway-backend, the Python gateway, which
+  # hands native Responses upstream calls back to it; see
+  # docs/operations/rust-gateway.md. PRELOOP_GATEWAY_RUST=false runs the
+  # Python gateway here instead, as before.
   gateway:
     build:
       context: .
@@ -138,37 +172,55 @@ services:
         condition: service_healthy
       nats:
         condition: service_healthy
+      gateway-backend:
+        condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres/preloop
-      NATS_URL: nats://nats:4222
+      <<: *gateway-env
       HOST: 0.0.0.0
       PORT: 8000
-      DEBUG: 'true'
-      # Strict-Transport-Security on HTTPS requests; see docs/operations/tls.md.
-      HSTS_ENABLED: ${HSTS_ENABLED:-true}
-      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-31536000}
-      HSTS_INCLUDE_SUBDOMAINS: ${HSTS_INCLUDE_SUBDOMAINS:-false}
-      HSTS_PRELOAD: ${HSTS_PRELOAD:-false}
-      SECRET_KEY: ${SECRET_KEY:-development_secret_key_do_not_use_in_production}
-      SECURITY__ENCRYPTION_KEY: ${SECURITY__ENCRYPTION_KEY:-}
-      JWT_ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: 1440
-      LOG_LEVEL: DEBUG
-      INIT_TEST_DATA: 'true'
-      PRELOOP_SERVICE_ROLE: gateway
-      # OTLP export (traces + metrics). Off unless OTLP_ENABLED and
-      # OTLP_ENDPOINT are set in .env. See docs/guide/observability-otlp.md.
-      OTLP_ENABLED: ${OTLP_ENABLED:-false}
-      OTLP_ENDPOINT: ${OTLP_ENDPOINT:-}
-      OTLP_PROTOCOL: ${OTLP_PROTOCOL:-http/protobuf}
-      OTLP_HEADERS: ${OTLP_HEADERS:-}
-      OTLP_SERVICE_NAME: ${OTLP_SERVICE_NAME:-preloop}
-      OTLP_DEPLOYMENT_ENVIRONMENT: ${OTLP_DEPLOYMENT_ENVIRONMENT:-}
+      PRELOOP_GATEWAY_RUST: ${PRELOOP_GATEWAY_RUST:-true}
+      PRELOOP_GATEWAY_BACKEND_URL: http://gateway-backend:8000
     ports:
       - "8001:8000"
     volumes:
       - .:/app
+    command:
+      - sh
+      - -c
+      - |
+        if [ "$$PRELOOP_GATEWAY_RUST" = "false" ]; then
+          exec python -m preloop.server --debug --init-test-data
+        fi
+        exec preloop-gateway
+
+  # The Python gateway behind the Rust one. No published port: only the
+  # Compose network reaches it, and /internal/* lives here.
+  gateway-backend:
+    image: preloop:dev
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    environment:
+      <<: *gateway-env
+      HOST: 0.0.0.0
+      PORT: 8000
+      # Only the gateway service connects here, so trust its X-Forwarded-For
+      # and the client's address reaches the Python side as before.
+      FORWARDED_ALLOW_IPS: '*'
+    volumes:
+      - .:/app
     command: python -m preloop.server --debug --init-test-data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
 
   scheduler:
     build:

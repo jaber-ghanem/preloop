@@ -14,6 +14,10 @@ gateway:
     limits:
       cpu: 500m
       memory: 2Gi
+  # Previews run the Rust gateway in front of Python, so the topology
+  # production will switch to is exercised before it does.
+  rust:
+    enabled: true
 worker:
   resources:
     limits:

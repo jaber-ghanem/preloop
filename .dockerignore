@@ -59,3 +59,6 @@ LICENSE
 
 # Test and demo fixtures (warehouse-sim MCP server); never in the image
 scripts/fixtures/
+
+# Rust build output (the image builds the gateway from source)
+rust/target/

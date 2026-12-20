@@ -1,17 +1,19 @@
 //! HTTP ingress for the Preloop Rust gateway.
 //!
 //! The process answers as uvicorn and Starlette answer for the gateway
-//! role ([`access`], [`uvicorn`], [`layer`], [`starlette`]). The one route
-//! ported so far is the liveness probe `/api/v1/ping`; the provider
-//! prefixes (`/openai/v1`, `/anthropic/v1`, `/gemini/v1beta`) come with the
-//! provider tasks, so nothing here can be mistaken for a served route.
+//! role ([`access`], [`uvicorn`], [`layer`], [`starlette`]). It serves the
+//! liveness probe `/api/v1/ping` itself and forwards every other request
+//! to the Python gateway ([`backend`]), making the native upstream calls
+//! Python hands back ([`handoff`]).
 //!
 //! With the `test-routes` feature, which only test builds turn on,
 //! `POST /__test/echo` returns its body: the process tests hold it open to
 //! watch a drain.
 
 pub mod access;
+pub mod backend;
 pub mod cors;
+pub mod handoff;
 pub mod headers;
 pub mod layer;
 pub mod middleware;

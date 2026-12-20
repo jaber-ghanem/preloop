@@ -307,6 +307,8 @@ def test_non_streamed_success(client, db_session, native_model, extra_headers):
     assert request["headers"] == sent["headers"]
     assert request["body"] == sent["json"]
     assert request["stream"] is False
+    # A custom endpoint: the operator's TLS override applies, as in process.
+    assert request["custom_tls"] is True
     answer = _record(
         client, _report_response(handoff["state"], _json_upstream(200, RESPONSE_OBJECT))
     )

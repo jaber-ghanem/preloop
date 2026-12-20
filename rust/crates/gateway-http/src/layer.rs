@@ -23,6 +23,7 @@ use axum::http::{HeaderName, HeaderValue, StatusCode, Uri};
 use axum::response::Response;
 use tower::ServiceExt as _;
 
+use crate::backend::{self, Backend};
 use crate::cors::CorsDecision;
 use crate::middleware::GatewayMiddleware;
 use crate::scope::Scope;
@@ -34,6 +35,7 @@ pub struct Gateway {
     router: Router,
     routes: Arc<Vec<Route>>,
     middleware: Arc<GatewayMiddleware>,
+    backend: Option<Arc<Backend>>,
 }
 
 /// A header value from latin-1 text, as Starlette encodes it.
@@ -64,11 +66,36 @@ impl Gateway {
             router: handlers,
             routes: Arc::new(table),
             middleware: Arc::new(middleware),
+            backend: None,
         }
+    }
+
+    /// Forward what this process does not serve to the Python gateway.
+    #[must_use]
+    pub fn with_backend(mut self, backend: Option<Arc<Backend>>) -> Self {
+        self.backend = backend;
+        self
+    }
+
+    /// Whether this process answers a request itself: a route it serves,
+    /// or anything at all when there is no backend. The Python gateway
+    /// answers the rest, middleware included.
+    fn serves_locally(&self, scope: &Scope) -> bool {
+        self.backend.is_none()
+            || !backend::is_forwarded(&scope.path)
+            || matches!(
+                starlette::resolve(&self.routes, &scope.method, &scope.path),
+                Resolved::Route(_) | Resolved::MethodNotAllowed(_)
+            )
     }
 
     /// Answer one request the way the Python stack does.
     pub async fn call(&self, scope: &Scope, request: Request) -> Response {
+        if let Some(backend) = &self.backend
+            && !self.serves_locally(scope)
+        {
+            return backend.forward(scope, request).await;
+        }
         let mut response = self.cors(scope, request).await;
         let hsts = &self.middleware.hsts;
         if hsts.enabled

@@ -21,12 +21,14 @@ mod args;
 
 use std::process::ExitCode;
 use std::string::FromUtf8Error;
+use std::sync::Arc;
 use std::time::Duration;
 
 use gateway_core::config::{
     ConfigError, Env, Port, ServerConfig, StartupError, Validated, service_role, validate,
 };
 use gateway_core::pylog::{self, CRITICAL, ERROR, INFO, Logger, WARNING};
+use gateway_http::backend::Backend;
 use gateway_http::layer::Gateway;
 use gateway_http::middleware::GatewayMiddleware;
 use gateway_http::proxy::TrustedHosts;
@@ -46,6 +48,7 @@ struct Settings {
     validated: Validated,
     middleware: GatewayMiddleware,
     drain_cap: Option<Duration>,
+    backend: Option<Arc<Backend>>,
 }
 
 /// The lines Python prints for an exception that escapes startup, frames
@@ -151,11 +154,16 @@ fn settings(env: &Env) -> Result<Settings, Vec<String>> {
             Some,
         )
     });
+    let backend = Backend::from_env(env)
+        .map_err(|e| problems.push(format!("ValueError: {}", e.0)))
+        .ok()
+        .flatten();
     match middleware {
         Some(middleware) if problems.is_empty() => Ok(Settings {
             validated,
             middleware,
             drain_cap,
+            backend,
         }),
         _ => Err(problems),
     }
@@ -265,7 +273,8 @@ async fn run(
         )),
     );
     let routes = gateway_http::app();
-    let gateway = Gateway::new(routes.router, routes.routes, settings.middleware);
+    let gateway = Gateway::new(routes.router, routes.routes, settings.middleware)
+        .with_backend(settings.backend);
     // uvicorn reads `os.environ`, not `.env`.
     let trusted = TrustedHosts::parse(
         &env.get("FORWARDED_ALLOW_IPS")

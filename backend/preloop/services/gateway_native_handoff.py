@@ -94,6 +94,10 @@ class NativeHandoff:
     body: Dict[str, Any]
     stream: bool
     state: str
+    #: The upstream is a custom endpoint, so the operator's TLS override
+    #: (``PRELOOP_SSL_VERIFY`` or a CA bundle) applies to it, as it does to
+    #: the in-process passthrough client.
+    custom_tls: bool = False
 
     def to_payload(self) -> Dict[str, Any]:
         """Return the JSON body Rust reads."""
@@ -104,6 +108,7 @@ class NativeHandoff:
                 "headers": self.headers,
                 "body": self.body,
                 "stream": self.stream,
+                "custom_tls": self.custom_tls,
             },
             "state": self.state,
         }
@@ -207,7 +212,12 @@ def offer_responses_handoff(
         )
         return None
     return NativeHandoff(
-        url=url, headers=headers, body=body, stream=stream, state=token
+        url=url,
+        headers=headers,
+        body=body,
+        stream=stream,
+        state=token,
+        custom_tls=bool(getattr(ai_model, "api_endpoint", None)),
     )
 
 

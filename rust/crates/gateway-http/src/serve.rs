@@ -422,7 +422,8 @@ async fn accept_loop(
             let http = http1::Builder::new()
                 .max_headers(MAX_HEADERS)
                 .max_buf_size(MAX_HEAD)
-                .serve_connection(TokioIo::new(Wire::new(io, conn)), handler);
+                .serve_connection(TokioIo::new(Wire::new(io, conn)), handler)
+                .with_upgrades();
             let mut http = std::pin::pin!(http);
             tokio::select! {
                 _ = http.as_mut() => {}

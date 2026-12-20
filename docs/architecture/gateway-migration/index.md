@@ -81,11 +81,21 @@ client ──► Rust gateway ──same request + internal key──► Python 
    `services/gateway_native_handoff.py`, `api/endpoints/gateway_internal.py`,
    tested in `tests/endpoints/test_gateway_native_handoff.py` against the
    in-process path). The Anthropic passthrough follows the same pattern.
-2. **Rust data plane.** Route the three prefixes. Send every request to
-   Python with the internal key on `/openai/v1/responses` only, relaying
-   any non-handoff answer as is. For a handoff, make the upstream call,
-   relay JSON or SSE with backpressure, and stop after the terminal event as
-   Python does. Report to `record` and follow its answer.
+2. **Rust data plane** (done: `rust/crates/gateway-http/src/backend.rs`
+   and `handoff.rs`, tested in `rust/crates/gateway-http/tests/handoff.rs`
+   against a fake Python and upstream, and end to end in
+   `backend/tests/endpoints/test_gateway_rust_e2e.py` against this app).
+   Rust serves `/api/v1/ping` and forwards every other request to the
+   Python gateway named by `PRELOOP_GATEWAY_BACKEND_URL`, bodies streamed
+   both ways and upgrades (the Codex WebSocket) tunnelled; `/internal/*` is
+   never forwarded. Only `POST /openai/v1/responses` carries the internal
+   key, and any copy a client sends is dropped. On a handoff it calls the
+   upstream (rustls; `PRELOOP_SSL_VERIFY` and the CA bundle variables apply
+   to custom endpoints, as in Python; 600 s connect and read timeouts),
+   relays JSON or whole SSE frames with backpressure, stops after the
+   terminal event, and reports each upstream answer to `record`, following
+   its `retry`, `respond`, `append` or `done`. A stream reports only the
+   frames `record` reads (created, text deltas, terminal events).
 3. **Acceptance harness.** Run the pre-migration gateway endpoint tests
    (rows of the [inventory](matrix.md); `backend/tests/endpoints/test_*gateway*`,
    `backend/tests/integration/test_gateway_e2e.py`) against the Rust process,

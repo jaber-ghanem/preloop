@@ -144,6 +144,24 @@ passes, an unchecked tarball still extracts, and a `Cargo.lock` added to
 `.gitignore` turns every `--locked` into a no-op. The test is what makes those
 edits visible.
 
+## The gateway tests through the Rust gateway
+
+The `rust-acceptance` job runs the gateway tests written before the
+migration with every request sent through the Rust binary (task 3 of the
+[migration plan](index.md)). It needs the build with the test-only upstream
+override, which a normal build never contains (`rust-fast` checks that):
+
+```bash
+cd rust && cargo build --locked --bin preloop-gateway --features gateway-http/test-routes
+cd ../backend && PRELOOP_RUST_GATEWAY_BIN=$PWD/../rust/target/debug/preloop-gateway \
+  pytest tests/endpoints tests/integration/test_gateway_e2e.py --gateway-via-rust
+```
+
+The flag selects the acceptance suite itself; the summary at the end says
+how many tests sent requests through Rust, how many handed-off upstream
+calls it made, and which tests are excluded. The job is advisory while the
+migration is in progress: the fast gate does not wait for it.
+
 ## Deliberately deferred
 
 - **Picker routing.** `rust-fast` stays on hosted runners until Rust CI time

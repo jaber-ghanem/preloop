@@ -34,6 +34,14 @@ from preloop.models.models.user import User
 # triggers the first import cannot leave the patch bound for later tests.
 import preloop.api.endpoints.mcp  # noqa: E402,F401
 
+# ``--gateway-via-rust``: the gateway tests through the Rust gateway.
+from tests.gateway_via_rust import (  # noqa: E402,F401
+    _gateway_via_rust,
+    pytest_addoption,
+    pytest_collection_modifyitems,
+    pytest_terminal_summary,
+)
+
 
 async def maybe_await(result):
     """Await the result if it's a coroutine, otherwise return it directly.

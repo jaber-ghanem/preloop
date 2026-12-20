@@ -656,6 +656,13 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets --all-features -- -D warnings
           cargo build --locked
+          # The test-only upstream override must never be in a normal build
+          # (it is compiled only with gateway-http/test-routes). Checked
+          # before `cargo test`, which rebuilds the binary with test features.
+          if grep -q PRELOOP_GATEWAY_TEST_UPSTREAM target/debug/preloop-gateway; then
+            echo "the test-only upstream override is in a normal build" >&2
+            exit 1
+          fi
           cargo test --locked
       - name: Check supply-chain policy
         run: cargo deny check
@@ -665,6 +672,91 @@ jobs:
         run: |
           docker build --build-arg GIT_SHA="${GITHUB_SHA::12}" \
             --build-arg RELEASE_VERSION="$(cat ../VERSION)" .
+
+  # The gateway tests written before the migration, sent through the Rust
+  # gateway (task 3 of docs/architecture/gateway-migration/index.md; see
+  # rust-ci.md). Advisory while the migration is in progress: it reports,
+  # and the fast gate does not wait for it yet.
+  rust-acceptance:
+    name: Rust Gateway Acceptance
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.changes.outputs.rust == 'true' || needs.changes.outputs.backend == 'true') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: postgres
+        ports: ['5432']
+        options: >-
+          --health-cmd "pg_isready -U test_user"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      CARGO_TERM_COLOR: always
+      OPENAI_API_KEY: mock_key
+      ANTHROPIC_API_KEY: mock_key
+      PGPASSWORD: test_password
+      PRELOOP_CI_POSTGRES_HOST: 127.0.0.1
+      PRELOOP_CI_POSTGRES_USER: test_user
+      PRELOOP_CI_POSTGRES_PASSWORD: test_password
+      PRELOOP_CI_MAINTENANCE_DB: postgres
+      PRELOOP_DISABLE_TELEMETRY: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        id: setup-python
+        uses: ./.github/actions/setup-ci-python
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        uses: ./.github/actions/install-ci-python-deps
+      - name: Install the pinned toolchain
+        working-directory: rust
+        run: |
+          rustup show active-toolchain
+          cargo --version
+      - name: Restore cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust/target
+          key: rust-acceptance-v1-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-acceptance-v1-${{ runner.os }}-
+      # The test build: with the upstream override the harness's bridge uses.
+      - name: Build the gateway for the harness
+        working-directory: rust
+        run: cargo build --locked --bin preloop-gateway --features gateway-http/test-routes
+      - name: Prepare Postgres
+        env:
+          PRELOOP_CI_POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: python scripts/ci_postgres.py prepare
+      - name: Restore initialised schema template
+        id: schema
+        run: python scripts/ci_postgres.py restore-template
+      - name: Initialize database
+        if: steps.schema.outputs.hit != 'true'
+        run: python scripts/init_db.py --force
+      - name: Run the gateway tests through the Rust gateway
+        working-directory: backend
+        env:
+          PRELOOP_RUST_GATEWAY_BIN: ${{ github.workspace }}/rust/target/debug/preloop-gateway
+        run: python -m pytest tests/endpoints tests/integration/test_gateway_e2e.py --gateway-via-rust -p no:cacheprovider -q
+      - name: Drop CI database
+        if: always() && steps.setup-python.outcome == 'success'
+        run: python scripts/ci_postgres.py drop
 
   fast:
     name: CI Fast

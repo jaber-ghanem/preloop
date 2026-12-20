@@ -96,13 +96,22 @@ client ──► Rust gateway ──same request + internal key──► Python 
    terminal event, and reports each upstream answer to `record`, following
    its `retry`, `respond`, `append` or `done`. A stream reports only the
    frames `record` reads (created, text deltas, terminal events).
-3. **Acceptance harness.** Run the pre-migration gateway endpoint tests
-   (rows of the [inventory](matrix.md); `backend/tests/endpoints/test_*gateway*`,
-   `backend/tests/integration/test_gateway_e2e.py`) against the Rust process,
-   with Python behind it, a real test database, and a fake upstream where a
-   test mocked `litellm` or an HTTP client. Each test keeps its requests and
-   assertions; only how the upstream is faked may change, and each such change
-   is listed in the harness.
+3. **Acceptance harness** (done: `backend/tests/gateway_via_rust.py`,
+   CI job `rust-acceptance`, advisory for now). `pytest --gateway-via-rust`
+   runs the pre-migration gateway tests (`backend/tests/endpoints/test_*gateway*`,
+   `backend/tests/integration/test_gateway_e2e.py`) with every `TestClient`
+   request sent through the Rust binary, in front of the test's own app on
+   uvicorn and the test database. No test is edited; the mocks still apply
+   because Python runs in the test process, and a handed-off upstream call
+   goes to a bridge that makes it on the test's own passthrough client.
+   Exclusions, each with its reason, go in
+   `backend/tests/gateway_via_rust_exclusions.py`; there are none. Result
+   (2026-12-20): every test that passes in process passes through Rust (277
+   tests sent requests through it; 60 call services or the ASGI app directly
+   and run in process). These tests pin `responses_api: transcode`, so none
+   reaches the native Responses passthrough over HTTP: that path is held by
+   `test_gateway_native_handoff.py`, `test_gateway_rust_e2e.py` and the Rust
+   tests, not by this suite.
 4. **Deployment.** Rust image in the `gateway` slot in Compose and Helm;
    the Python gateway runs as an internal service behind it.
 5. **Cost check.** Re-run the T0.1 profile against the new topology and

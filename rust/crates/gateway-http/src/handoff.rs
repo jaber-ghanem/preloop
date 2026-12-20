@@ -94,7 +94,18 @@ pub fn client_builder() -> reqwest::ClientBuilder {
 pub struct Upstreams {
     default: reqwest::Client,
     custom: reqwest::Client,
+    /// Test builds only: send every upstream call to this URL instead (see
+    /// [`TEST_UPSTREAM_ENV`]).
+    #[cfg(feature = "test-routes")]
+    test_upstream: Option<String>,
 }
+
+/// Test builds only: the URL of a bridge that answers every handed-off
+/// call on the test's behalf. The original URL goes with the call in
+/// `x-preloop-test-upstream-url`; the bridge names a transport failure in
+/// `x-preloop-test-transport-error`. Release builds do not read it.
+#[cfg(feature = "test-routes")]
+pub const TEST_UPSTREAM_ENV: &str = "PRELOOP_GATEWAY_TEST_UPSTREAM";
 
 impl Upstreams {
     /// Build both clients; `PRELOOP_SSL_VERIFY` and the CA bundle variables
@@ -135,6 +146,8 @@ impl Upstreams {
         Ok(Self {
             default: build(base())?,
             custom: build(custom)?,
+            #[cfg(feature = "test-routes")]
+            test_upstream: env.get(TEST_UPSTREAM_ENV).filter(|v| !v.is_empty()),
         })
     }
 
@@ -280,9 +293,21 @@ enum Attempt {
     },
 }
 
-async fn attempt(client: &reqwest::Client, handoff: &Handoff) -> Attempt {
-    let sent = client
-        .post(&handoff.url)
+async fn attempt(upstreams: &Upstreams, handoff: &Handoff) -> Attempt {
+    let client = upstreams.pick(handoff.custom_tls);
+    #[allow(unused_mut)]
+    let mut call = client.post(&handoff.url);
+    #[cfg(feature = "test-routes")]
+    if let Some(bridge) = &upstreams.test_upstream {
+        call = client
+            .post(bridge)
+            .header("x-preloop-test-upstream-url", &handoff.url)
+            .header(
+                "x-preloop-test-stream",
+                if handoff.stream { "1" } else { "0" },
+            );
+    }
+    let sent = call
         .headers(handoff.headers.clone())
         .body(handoff.body.clone())
         .send()
@@ -291,6 +316,15 @@ async fn attempt(client: &reqwest::Client, handoff: &Handoff) -> Attempt {
         Ok(response) => response,
         Err(error) => return Attempt::Report(transport_error(&error)),
     };
+    #[cfg(feature = "test-routes")]
+    if let Some(kind) = response.headers().get("x-preloop-test-transport-error") {
+        let kind = String::from_utf8_lossy(kind.as_bytes()).into_owned();
+        let message = response.text().await.unwrap_or_default();
+        let mut fields = Map::new();
+        fields.insert("transport_error".into(), json!(kind));
+        fields.insert("message".into(), json!(message));
+        return Attempt::Report(fields);
+    }
     let status = response.status().as_u16();
     if handoff.stream && status < 400 {
         loop {
@@ -392,8 +426,7 @@ pub(crate) async fn run(backend: Arc<Backend>, answer: reqwest::Response) -> Res
     };
     loop {
         let since = Instant::now();
-        let client = backend.upstream().pick(handoff.custom_tls).clone();
-        match attempt(&client, &handoff).await {
+        match attempt(backend.upstream(), &handoff).await {
             Attempt::Opened {
                 response,
                 first,

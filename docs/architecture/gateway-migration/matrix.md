@@ -1,7 +1,7 @@
 # Gateway Rust migration: feature and route inventory
 
 Status: Recorded 2026-12-14 for revision `c0c1226e6bbc6672943135735f6b7aaaa2e8d04c` (T0.2).
-Plan: [Gateway Rust migration](index.md). This inventory describes the Python gateway as it was before the migration; the Rust process handles part of it natively and forwards the rest to Python.
+Plan: [Gateway Rust migration](index.md). This inventory describes the Python gateway as it was before the migration. It is the checklist of what the Rust gateway must do to replace it (full migration, rewritten 2026-12-21): every row is covered by a contract-suite test (task 6) before the route that needs it is served by Rust. Contract tests name the row IDs they cover.
 
 This matrix is the inventory of the **dedicated model gateway process** (`PRELOOP_SERVICE_ROLE=gateway`). It records every mounted route, protocol transformation, authentication path, provider transport, governance check, persistence side effect, plugin hook, feature flag and deployment contract that the Rust replacement must preserve. The Python control plane (`api`), `all`-in-one mode, `chat` role, MCP server and API workers are **not** part of the Rust replacement; the boundary section at the end lists them explicitly so they are not mistaken for gateway features.
 
@@ -9,8 +9,8 @@ This matrix is the inventory of the **dedicated model gateway process** (`PRELOO
 
 - **Ownership:** `OSS` = implemented in this repository and active without any proprietary plugin; `OSS→hook` = OSS core call site with an optional plugin extension point; `EE` = proprietary plugin implementation/contract shipped outside this repository (see `docs/operations/hosted-spending.md`); `Mixed` = OSS core plus optional EE behavior.
 - **Fixture IDs** (`gf.*`) are stable labels for each behavior. They are names only; the migration is checked by the existing tests listed in each row.
-- **Tests:** Paths are relative to `backend/tests/` unless prefixed with another root. Where a whole module is relevant, the module path is listed; selected test names are given where they name the contract. These tests are the migration's acceptance suite.
-- **DB access:** Tables are listed by SQLAlchemy model/table name (`models.*`). Gateway code reaches them through `preloop.models.crud`; a few helper services use their own CRUD modules. Under the migration plan, writes stay in Python.
+- **Tests:** Paths are relative to `backend/tests/` unless prefixed with another root. Where a whole module is relevant, the module path is listed; selected test names are given where they name the contract. These are the pre-migration tests. Most of them mock Python internals, so they test the Python gateway only; the contract suite is written from them.
+- **DB access:** Tables are listed by SQLAlchemy model/table name (`models.*`). Gateway code reaches them through `preloop.models.crud`; a few helper services use their own CRUD modules. Under the full migration, the Rust gateway reads and writes these tables directly, with alembic as the only schema owner (see the plan's open decisions).
 
 ## 1. Ingress routes and shared HTTP surface
 

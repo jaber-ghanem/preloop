@@ -1,144 +1,195 @@
 # Gateway Rust migration
 
-Status: in progress. This page replaces the earlier 604-line plan, which aimed at
-byte-level parity with the Python gateway across every branch. That scope was
-dropped in favour of the plan below.
+Status: in progress. Rewritten 2026-12-21 for a full migration. Two earlier
+plans came before this one:
+
+- The first plan aimed at byte-level parity with Python across every
+  branch. It was dropped.
+- The second plan put Rust in front of Python and handed it only the
+  upstream call (tasks 1–5 below). The cost check showed that this saves
+  nothing.
 
 ## Goal
 
-Cut what the model gateway costs to run, without changing what its users see.
+Replace the whole dedicated model gateway (`PRELOOP_SERVICE_ROLE=gateway`)
+with Rust, to cut what it costs to run. By the end, no Python runs in the
+gateway pod.
 
-- **Why:** the [baseline](../../operations/gateway-migration-baseline.md) (T0.1,
-  dedicated gateway process, 1 vCPU / 1 GiB) shows the Python gateway at
-  455 MiB idle, saturating its CPU at 8 concurrent streams, and reaching 1 GiB
-  with 1 MiB responses at 64 concurrent streams. Replica count, and so cost,
-  follows memory and CPU per in-flight stream.
+- **Why the full migration:** the [baseline](../../operations/gateway-migration-baseline.md)
+  shows the Python gateway at 455 MiB idle and saturating a CPU at 8
+  concurrent streams. The [cost check](../../operations/gateway-migration-rust-results.md)
+  (task 5) found where that cost comes from. It isn't the upstream call or
+  the streaming, which Rust already does for a few percent of a CPU. It is
+  Python's own work on every request: auth, model resolution, policy,
+  budgets, usage rows and events. A saving needs all of that in Rust.
+- **Drop-in replacement, not byte-equivalent.** The Rust gateway must do
+  the same things for clients, the database and billing:
+  - the same routes, status codes and response shapes;
+  - the same headers clients read;
+  - the same streaming events;
+  - the same rows written and the same events published.
+
+  It doesn't have to reproduce Python's bytes. The wording of internal
+  error messages, header order, JSON key order and whitespace may differ
+  wherever no client or test reads them.
 - **Done when:**
-  1. the gateway tests that existed before the migration pass with the Rust
-     process in front;
-  2. the T0.1 load profile, re-run, shows lower memory and CPU at the same
-     load;
-  3. Compose and Helm run the Rust image in the `gateway` slot.
+  1. the contract suite (task 6) passes against Rust, as it does against
+     Python;
+  2. the A/B cost run shows lower pod CPU and memory than Python at the
+     same load;
+  3. Helm and Compose run Rust alone in the `gateway` slot.
 
-Behaviour is held to what those tests check. Behaviour they don't check (the exact bytes
-of an error the HTTP library writes, the order of headers no client reads)
-may differ.
+## Approach
 
-## Shape
+The migration goes route by route, with Python as the fallback until the
+end.
 
-The Rust process takes the `gateway` deployment slot: same port, same three
-route prefixes (`/openai/v1`, `/anthropic/v1`, `/gemini/v1beta`), same health
-probe. Python keeps every decision and every database write; Rust does the
-HTTP work that costs memory and CPU per stream.
+- **Rust in front of Python carries the migration.** The topology from task 4
+  stays in place while the work happens:
+  - a route that Rust serves fully stops being forwarded;
+  - every other route still goes to the Python gateway behind it.
 
-```
-client ──► Rust gateway ──same request + internal key──► Python gateway route
-              │                                            (runs as today)
-              │   ◄── the client's response (every branch but one), or
-              │   ◄── a handoff: the native upstream request + sealed state
-              ├──── upstream HTTP / SSE relay (handed-off requests only)
-              └──record──► Python: retries, errors, fallback, usage rows
-```
-
-- **Handoff, in place of a separate `prepare` call.** Rust sends each
-  `POST /openai/v1/responses` to the normal Python route with an internal
-  key. Python runs the request exactly as it does today: auth, model
-  resolution, kill switch, budget, request policy, operator notes. At the
-  point where it would call a native Responses upstream, it answers with
-  that upstream request instead (URL, headers, body) plus a sealed state
-  token (`x-preloop-gateway-handoff: 1`). Every other branch is served by
-  Python in that same call, so "forward" costs no extra hop and no
-  pre-call step runs twice.
-- **`record`** (`POST /internal/gateway/record`): Rust reports what the
-  upstream did, one upstream answer at a time. Python rebuilds the request
-  from the state and runs the code that follows the upstream call in
-  process. Its answer is `retry` (with a delay), `respond` (the client's
-  response, including the chat-transcode fallback when the upstream has no
-  `/responses`), `append` (an SSE error tail for a stream that failed
-  mid-way) or `done`. Usage rows are written through `preloop.models.crud`
-  as before.
-- **Sealed state:** AES-GCM with a key derived from `SECRET_KEY`. It carries
-  the per-request service state, so any Python replica can record. If any
-  piece of state cannot be carried, Python serves the request itself.
-- **Native in Rust:** the OpenAI Responses passthrough today, streaming and
-  not; the Anthropic Messages passthrough next. These are the branches
-  Python already sends to the upstream without LiteLLM, and they carry the
-  long-lived streams that dominate memory. Chat completions always go
-  through LiteLLM, so they stay in Python.
-- **Served by Python, on purpose and permanently:** LiteLLM transcoding,
-  Gemini translation, Codex ChatGPT-OAuth and its WebSocket, runner-bound
-  local models, embeddings, model listing, and any request with
-  hosted-spend metering or a `model.response` rule that reads the output.
-  A branch moves to Rust only if load numbers show it is worth it.
-- **Plugins, policy, budgets, sessions:** stay in Python. Nothing is ported.
-- **Security:** the internal key is derived from `SECRET_KEY`. Rust strips
-  any copy a client sends. The record route sits outside the three client
-  prefixes, so no client request can be forwarded to it.
+  So each route can be built, tested and released on its own, and the
+  Helm switch from task 4 rolls the whole thing back.
+- **The handoff and `record` path (tasks 1–2) is temporary.** It goes away
+  when Rust serves Responses natively (task 8).
+- **The contract suite comes first.** Most existing gateway tests replace
+  Python functions with mocks mid-test: 20 of the 25 gateway test files,
+  218 patch sites. They can't test a process that isn't Python. Task 6
+  writes black-box tests from them. Those tests must pass against Python
+  before they count as the specification.
+- **One schema owner.** Alembic stays the only place the schema changes.
+  Rust reads and writes the gateway's tables directly. CI checks Rust's
+  queries against a database migrated to alembic head, so a migration that
+  breaks a Rust query fails CI (task 7).
+- **Fewer database round trips, not just the same ones.** In the baseline,
+  Python's database pool ran out before its CPU did at 32 concurrent
+  requests. Rust keeps short-lived caches for auth and model lookups,
+  invalidated the way Python's halt and model caches are. It writes usage
+  off the request path, as Python's usage queue does.
 
 ## Tasks
 
-1. **Python handoff and `record`** for the Responses passthrough (done:
-   `services/gateway_native_handoff.py`, `api/endpoints/gateway_internal.py`,
-   tested in `tests/endpoints/test_gateway_native_handoff.py` against the
-   in-process path). The Anthropic passthrough follows the same pattern.
-2. **Rust data plane** (done: `rust/crates/gateway-http/src/backend.rs`
-   and `handoff.rs`, tested in `rust/crates/gateway-http/tests/handoff.rs`
-   against a fake Python and upstream, and end to end in
-   `backend/tests/endpoints/test_gateway_rust_e2e.py` against this app).
-   Rust serves `/api/v1/ping` and forwards every other request to the
-   Python gateway named by `PRELOOP_GATEWAY_BACKEND_URL`, bodies streamed
-   both ways and upgrades (the Codex WebSocket) tunnelled; `/internal/*` is
-   never forwarded. Only `POST /openai/v1/responses` carries the internal
-   key, and any copy a client sends is dropped. On a handoff it calls the
-   upstream (rustls; `PRELOOP_SSL_VERIFY` and the CA bundle variables apply
-   to custom endpoints, as in Python; 600 s connect and read timeouts),
-   relays JSON or whole SSE frames with backpressure, stops after the
-   terminal event, and reports each upstream answer to `record`, following
-   its `retry`, `respond`, `append` or `done`. A stream reports only the
-   frames `record` reads (created, text deltas, terminal events).
-3. **Acceptance harness** (done: `backend/tests/gateway_via_rust.py`,
-   CI job `rust-acceptance`, advisory for now). `pytest --gateway-via-rust`
-   runs the pre-migration gateway tests (`backend/tests/endpoints/test_*gateway*`,
-   `backend/tests/integration/test_gateway_e2e.py`) with every `TestClient`
-   request sent through the Rust binary, in front of the test's own app on
-   uvicorn and the test database. No test is edited; the mocks still apply
-   because Python runs in the test process, and a handed-off upstream call
-   goes to a bridge that makes it on the test's own passthrough client.
-   Exclusions, each with its reason, go in
-   `backend/tests/gateway_via_rust_exclusions.py`; there are none. Result
-   (2026-12-20): every test that passes in process passes through Rust (277
-   tests sent requests through it; 60 call services or the ASGI app directly
-   and run in process). These tests pin `responses_api: transcode`, so none
-   reaches the native Responses passthrough over HTTP: that path is held by
-   `test_gateway_native_handoff.py`, `test_gateway_rust_e2e.py` and the Rust
-   tests, not by this suite.
-4. **Deployment.** Done ([rust-gateway.md](../../operations/rust-gateway.md)).
-   The release image builds `preloop-gateway` in a `rust-gateway` stage. The
-   stage cross-compiles on the build platform, so the arm64 image doesn't
-   compile Rust under emulation. The binary ships at
-   `/usr/local/bin/preloop-gateway`.
-   - Helm: `gateway.rust.enabled` (off by default, on in `values-ci.yaml`)
-     makes Rust the gateway pod's main container. Python becomes a native
-     sidecar on `127.0.0.1:8001`, so it starts first and stops last. Both
-     containers render from one env list. With the switch off, the chart
-     renders the same manifests as before for every values profile.
-   - Compose: `gateway` runs Rust in front of a new `gateway-backend`
-     service (Python, no published port). `PRELOOP_GATEWAY_RUST=false`
-     falls back.
-   - The release Compose file and the production values stay on Python
-     (task 5 found no saving).
-5. **Cost check.** Done
-   ([results](../../operations/gateway-migration-rust-results.md)). An A/B
-   run on one host, Python alone against Rust in front of Python, found **no
-   saving**. The pod handles the same requests per second for the same CPU
-   and memory. That holds even on a workload of native Responses calls only,
-   where Rust makes every upstream call: Python still saturates its CPU at
-   concurrency 8. Python's per-request work (auth, policy, budgets, usage
-   recording, and the handoff and record round trips) is the cost, not the
-   upstream call or the streaming. So handing more routes to Rust the same
-   way won't save anything either. A saving needs those per-request steps
-   to run in Rust, which this plan leaves out of scope. The production
-   values and the release Compose stay on Python.
+### Done (second plan)
+
+1. **Python handoff and `record`** for the Responses passthrough
+   (`services/gateway_native_handoff.py`, `api/endpoints/gateway_internal.py`).
+2. **Rust data plane** (`rust/crates/gateway-http`):
+   - serves `/api/v1/ping` and forwards everything else to Python;
+   - makes the handed-off upstream calls and relays JSON and SSE;
+   - never forwards `/internal/*`.
+3. **Acceptance harness** (`backend/tests/gateway_via_rust.py`, CI job
+   `rust-acceptance`, advisory). Every pre-migration gateway test that
+   passes in process also passes with its requests sent through Rust (2026-12-20).
+4. **Deployment** ([rust-gateway.md](../../operations/rust-gateway.md)). The
+   release image ships `/usr/local/bin/preloop-gateway`.
+   - Helm: `gateway.rust.enabled` puts Rust in the gateway pod with Python
+     as a native sidecar.
+   - Compose: `gateway` runs Rust in front of `gateway-backend`.
+   - Production values and the release Compose stay on Python.
+5. **Cost check** ([results](../../operations/gateway-migration-rust-results.md)).
+   An A/B run found no saving: Python still saturates its CPU, even when
+   Rust makes every upstream call.
+
+### To do (full migration)
+
+6. **Contract suite.**
+   - Black-box HTTP tests against a gateway URL, with a real PostgreSQL,
+     NATS and fake upstreams. The fake upstreams extend
+     `scripts/capacity/fake.py` to each provider wire format the gateway
+     speaks.
+   - The tests don't mock Python internals. They set up state through
+     `preloop.models.crud` (accounts, keys, models, budgets, policies), then
+     check:
+     - the response;
+     - what the fake upstream received;
+     - the rows written;
+     - the NATS events.
+   - They are written from the existing gateway tests and the
+     [inventory](matrix.md), one section at a time. Each test names the
+     matrix rows it covers.
+   - They run against Python first. A test that fails against Python is
+     wrong, not Python. Then the same suite runs against Rust, route by
+     route.
+   - The existing tests stay in place and keep testing Python until
+     cutover.
+7. **Rust foundations** (everything a route needs before it can be served
+   without Python):
+   - database access with sqlx on the existing schema, for the gateway's
+     tables only, plus a CI check against alembic head;
+   - authentication:
+     - bearer and API keys, user JWTs, managed-agent keys and OAuth MCP tokens;
+     - identity-provider tokens and Claude seat auth;
+     - trusted upstream identity;
+     - runtime session pinning and the restricted-CI check;
+   - model resolution and authorization: aliases, bindings, subject
+     allowlists and auto-registration;
+   - kill switch, budgets and the budget enforcer;
+   - execution limits, and request and response policy;
+   - usage rows, usage cost from the same model price map, NATS events,
+     activity bodies and the search-index queue;
+   - error alerts and OTLP spans;
+   - provider error classification and the gateway's retry rules (partly
+     there already in `gateway-core`).
+8. **Routes**, cheapest first. Each route is cut over in Rust's router once
+   its contract tests pass against Rust:
+   1. model listings (OpenAI, Anthropic, Gemini);
+   2. embeddings;
+   3. the native Responses passthrough (this retires the handoff);
+   4. the Anthropic subscription-OAuth passthrough and `count_tokens`;
+   5. chat completions;
+   6. Responses transcoded to chat;
+   7. Gemini translation;
+   8. the Codex ChatGPT-OAuth bridge and its upstream WebSocket;
+   9. runner-bound local models.
+9. **Provider adapters replacing LiteLLM.** Today the gateway routes these
+   provider names, by upstream wire format:
+   - OpenAI-compatible chat and Responses: `openai`, `openai-compatible`,
+     `custom`, `openrouter`, `qwen`, `deepseek`, `mistral`, `moonshot`,
+     `zai`, with their provider-specific options (matrix rows P5–P7);
+   - Azure OpenAI, including Entra ID tokens;
+   - Anthropic Messages;
+   - Google Gemini (`google`, `gemini`) and Vertex AI (`vertex`,
+     `vertex_ai`);
+   - AWS Bedrock (`bedrock`, `amazon-bedrock`, `aws`), with SigV4 and the
+     ambient credential chain;
+   - OpenAI Codex (`openai-codex`).
+
+   Each adapter is checked against its fake upstream in the contract
+   suite. Then, with your approval, it gets a short check against the real
+   provider, on your keys, which costs money.
+10. **Cutover and cost check.**
+    - Helm and Compose run Rust alone; the Python sidecar and
+      `gateway-backend` are removed from the gateway slot.
+    - Re-run the task 5 A/B against Python alone.
+    - Make the existing tests for the gateway role point at the contract
+      suite, and retire the acceptance harness from task 3.
+
+Estimate: 3–6 weeks, with Claude Code writing the code. The limits are
+review of the auth, budget and billing code, real-provider checks, and a
+staged production rollout.
+
+## Open decisions
+
+These need an answer before the task that depends on them starts.
+
+- **Database access from Rust (task 7).** `AGENTS.md` says backend code
+  reaches the database only through `preloop.models.crud`. Rust can't use
+  it. Proposal: a Rust data layer limited to the gateway's tables (matrix
+  section 7), its queries checked in CI against alembic head, and a note in
+  `AGENTS.md` that names it as the one exception.
+- **Enterprise plugins (task 7).** Plugin hooks are Python: authorizer,
+  budget extension, halt ancestry, billing account, entitlement
+  enforcement, hosted-spend metering (matrix section 8). Proposal: Rust
+  calls a small Python plugin host over HTTP for these hooks. The host
+  runs only where proprietary plugins are installed. Without plugins, Rust
+  makes no calls to it.
+- **Providers outside the list in task 9.** Today any provider LiteLLM
+  knows is accepted. Proposal: Rust supports the listed set. A model
+  configured with another provider is rejected with a clear error, and the
+  release notes name the set.
+- **The `all` and `chat` roles.** Proposal: they keep the Python gateway in
+  process, as today. Only the dedicated gateway is replaced.
 
 ## What exists
 
@@ -146,17 +197,18 @@ client ──► Rust gateway ──same request + internal key──► Python 
   - an HTTP server with uvicorn-style startup, drain and access logging;
   - settings readers;
   - an SSE parser and relay;
-  - error envelopes and the upstream error classifier.
-- The route and feature inventory ([matrix.md](matrix.md)), whose `Existing
-  tests` column lists the acceptance suite by route.
-- The T0.1 harness (`scripts/capacity/gateway_run.py`) and baseline.
+  - error envelopes and the upstream error classifier;
+  - the forwarder, the handoff client and the deployment from tasks 2–4.
+- The route and feature inventory ([matrix.md](matrix.md)), which is the
+  checklist of what Rust must cover.
+- The capacity lab with its Python-only and Rust topologies
+  (`scripts/capacity/`, `CAPACITY_RUST=1`), the baseline and the task 5
+  results.
 
 ## Not in scope
 
-- Byte-level wire parity, recorded corpora of Python's wire output, and ports
-  of httptools, websockets or LiteLLM internals.
-- A Rust port of auth, policy, budgets, plugins, accounting or database
-  access.
-- Shadow dual-running. The acceptance tests and the load re-run are the gate.
-- The `all` and `chat` roles, which keep serving the Python gateway in
-  process.
+- Byte-level wire parity, recorded corpora of Python's wire output, and
+  ports of httptools, websockets or LiteLLM internals.
+- Shadow dual-running. The contract suite and the A/B load run are the gate.
+- The API control plane, the MCP server and the workers. They stay in
+  Python and share the database with the Rust gateway.

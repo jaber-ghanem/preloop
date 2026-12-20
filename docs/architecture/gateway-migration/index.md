@@ -93,7 +93,9 @@ end.
 
 ### To do (full migration)
 
-6. **Contract suite.**
+6. **Contract suite.** The harness is done, and the suite grows with each
+   route ([contract-suite.md](contract-suite.md)). It covers 8 of the 115
+   inventory rows today, passing against Python and with Rust in front.
    - Black-box HTTP tests against a gateway URL, with a real PostgreSQL,
      NATS and fake upstreams. The fake upstreams extend
      `scripts/capacity/fake.py` to each provider wire format the gateway

@@ -423,6 +423,7 @@ nav:
       - Gateway Rust migration: architecture/gateway-migration/index.md
       - Gateway migration inventory: architecture/gateway-migration/matrix.md
       - Gateway Rust CI lane: architecture/gateway-migration/rust-ci.md
+      - Gateway contract suite: architecture/gateway-migration/contract-suite.md
       - Subject-scoped governance: architecture/governance.md
       - Real-time communication: architecture/realtime.md
       - Security considerations: architecture/security.md

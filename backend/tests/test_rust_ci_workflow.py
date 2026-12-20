@@ -205,3 +205,19 @@ def test_release_image_ships_the_release_binary() -> None:
     )
     ignored = (RUST_DIR.parent / ".dockerignore").read_text(encoding="utf-8")
     assert "rust/target/" in ignored.splitlines()
+
+
+def test_contract_suite_runs_against_python_and_rust() -> None:
+    """The contract suite is proved on Python and run with Rust in front.
+
+    Without the Python run, a broken test could pass on Rust unnoticed;
+    without the Rust run, the suite would not check the migration.
+    """
+    scripts = [
+        step["run"]
+        for step in load_ci_jobs()["rust-acceptance"]["steps"]
+        if isinstance(step.get("run"), str)
+    ]
+    runs = [line for line in scripts if "tests/gateway_contract" in line]
+    assert any("--contract-gateway=python" in line for line in runs), runs
+    assert any("--contract-gateway=rust-front" in line for line in runs), runs

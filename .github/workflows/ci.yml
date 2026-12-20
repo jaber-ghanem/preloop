@@ -675,8 +675,9 @@ jobs:
 
   # The gateway tests written before the migration, sent through the Rust
   # gateway (task 3 of docs/architecture/gateway-migration/index.md; see
-  # rust-ci.md). Advisory while the migration is in progress: it reports,
-  # and the fast gate does not wait for it yet.
+  # rust-ci.md), and the contract suite (task 6). Advisory while the
+  # migration is in progress: it reports, and the fast gate does not wait
+  # for it yet.
   rust-acceptance:
     name: Rust Gateway Acceptance
     needs: changes
@@ -754,6 +755,19 @@ jobs:
         env:
           PRELOOP_RUST_GATEWAY_BIN: ${{ github.workspace }}/rust/target/debug/preloop-gateway
         run: python -m pytest tests/endpoints tests/integration/test_gateway_e2e.py --gateway-via-rust -p no:cacheprovider -q
+      # The contract suite (task 6): black-box tests against a gateway
+      # process. Against Python it proves the tests; with Rust in front it
+      # checks the routes Rust serves or forwards.
+      - name: Run the contract suite against the Python gateway
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        run: python -m pytest tests/gateway_contract --contract-gateway=python -p no:cacheprovider -q
+      - name: Run the contract suite with the Rust gateway in front
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        env:
+          PRELOOP_RUST_GATEWAY_BIN: ${{ github.workspace }}/rust/target/debug/preloop-gateway
+        run: python -m pytest tests/gateway_contract --contract-gateway=rust-front -p no:cacheprovider -q
       - name: Drop CI database
         if: always() && steps.setup-python.outcome == 'success'
         run: python scripts/ci_postgres.py drop

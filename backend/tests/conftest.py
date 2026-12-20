@@ -37,10 +37,19 @@ import preloop.api.endpoints.mcp  # noqa: E402,F401
 # ``--gateway-via-rust``: the gateway tests through the Rust gateway.
 from tests.gateway_via_rust import (  # noqa: E402,F401
     _gateway_via_rust,
-    pytest_addoption,
     pytest_collection_modifyitems,
     pytest_terminal_summary,
 )
+from tests.gateway_via_rust import pytest_addoption as _via_rust_options  # noqa: E402
+
+# ``--contract-gateway``: the gateway contract suite (tests/gateway_contract).
+from tests.gateway_contract import plugin as _contract  # noqa: E402
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add the gateway harness switches."""
+    _via_rust_options(parser)
+    _contract.add_options(parser)
 
 
 async def maybe_await(result):
@@ -198,6 +207,7 @@ def pytest_configure(config):
     # Set TESTING mode to skip external service connections (NATS, MCP, etc.)
     os.environ["TESTING"] = "true"
     os.environ["PRELOOP_DISABLE_TELEMETRY"] = "true"
+    _contract.configure(config)
     # Request rate limits (EE #66) count in-process during tests; the
     # autouse fixture below resets them, so one test's logins never spend
     # another test's budget. Tests of the Postgres store opt in explicitly.

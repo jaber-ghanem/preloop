@@ -32,43 +32,60 @@ probe. Python keeps every decision and every database write; Rust does the
 HTTP work that costs memory and CPU per stream.
 
 ```
-client ──► Rust gateway ──prepare──► Python gateway services (internal)
-              │                       auth, model resolution, kill switch,
-              │                       budgets, credentials, request policy
-              ├──── upstream HTTP / SSE relay (native branches)
-              ├──record──► Python accounting (ApiUsage, rollups, events)
-              └──forward──► Python gateway (all other branches, unchanged)
+client ──► Rust gateway ──same request + internal key──► Python gateway route
+              │                                            (runs as today)
+              │   ◄── the client's response (every branch but one), or
+              │   ◄── a handoff: the native upstream request + sealed state
+              ├──── upstream HTTP / SSE relay (handed-off requests only)
+              └──record──► Python: retries, errors, fallback, usage rows
 ```
 
-- **`prepare`** (one internal call before the upstream call): Python runs the
-  same service code the endpoint runs today and returns either a ready
-  upstream request (URL, headers, body, credentials, what to meter) or a
-  finished response (a denial, an error) for Rust to send as is.
-- **`record`** (one internal call after the response): Rust hands back what
-  it observed (status, usage, timings, the response for redacted events);
-  Python writes it through `preloop.models.crud` as it does today.
-- **Native in Rust:** OpenAI-shaped passthrough (chat completions and
-  Responses to OpenAI-compatible upstreams) and Anthropic Messages
-  passthrough, streaming and not. These carry the long-lived streams that
-  dominate memory.
-- **Forwarded to Python, on purpose and permanently:** LiteLLM transcoding,
+- **Handoff, in place of a separate `prepare` call.** Rust sends each
+  `POST /openai/v1/responses` to the normal Python route with an internal
+  key. Python runs the request exactly as it does today: auth, model
+  resolution, kill switch, budget, request policy, operator notes. At the
+  point where it would call a native Responses upstream, it answers with
+  that upstream request instead (URL, headers, body) plus a sealed state
+  token (`x-preloop-gateway-handoff: 1`). Every other branch is served by
+  Python in that same call, so "forward" costs no extra hop and no
+  pre-call step runs twice.
+- **`record`** (`POST /internal/gateway/record`): Rust reports what the
+  upstream did, one upstream answer at a time. Python rebuilds the request
+  from the state and runs the code that follows the upstream call in
+  process. Its answer is `retry` (with a delay), `respond` (the client's
+  response, including the chat-transcode fallback when the upstream has no
+  `/responses`), `append` (an SSE error tail for a stream that failed
+  mid-way) or `done`. Usage rows are written through `preloop.models.crud`
+  as before.
+- **Sealed state:** AES-GCM with a key derived from `SECRET_KEY`. It carries
+  the per-request service state, so any Python replica can record. If any
+  piece of state cannot be carried, Python serves the request itself.
+- **Native in Rust:** the OpenAI Responses passthrough today, streaming and
+  not; the Anthropic Messages passthrough next. These are the branches
+  Python already sends to the upstream without LiteLLM, and they carry the
+  long-lived streams that dominate memory. Chat completions always go
+  through LiteLLM, so they stay in Python.
+- **Served by Python, on purpose and permanently:** LiteLLM transcoding,
   Gemini translation, Codex ChatGPT-OAuth and its WebSocket, runner-bound
-  local models, embeddings, model listing, and anything `prepare` marks as
-  not passthrough. Rust forwards the request to an internal Python gateway
-  deployment untouched. A branch moves to Rust only if load numbers show it
-  is worth it.
-- **Plugins, policy, budgets, sessions:** stay in Python, reached through
-  `prepare` and `record`. Nothing is ported.
+  local models, embeddings, model listing, and any request with
+  hosted-spend metering or a `model.response` rule that reads the output.
+  A branch moves to Rust only if load numbers show it is worth it.
+- **Plugins, policy, budgets, sessions:** stay in Python. Nothing is ported.
+- **Security:** the internal key is derived from `SECRET_KEY`. Rust strips
+  any copy a client sends. The record route sits outside the three client
+  prefixes, so no client request can be forwarded to it.
 
 ## Tasks
 
-1. **Python internal endpoints.** `prepare` and `record` on the internal
-   gateway deployment, wrapping the existing service calls (no logic moves).
-   Not exposed outside the cluster.
-2. **Rust data plane.** Route the three prefixes; call `prepare`; send the
-   upstream request; relay JSON or SSE with backpressure and client
-   disconnects; extract usage; call `record`; forward everything else to
-   Python.
+1. **Python handoff and `record`** for the Responses passthrough (done:
+   `services/gateway_native_handoff.py`, `api/endpoints/gateway_internal.py`,
+   tested in `tests/endpoints/test_gateway_native_handoff.py` against the
+   in-process path). The Anthropic passthrough follows the same pattern.
+2. **Rust data plane.** Route the three prefixes. Send every request to
+   Python with the internal key on `/openai/v1/responses` only, relaying
+   any non-handoff answer as is. For a handoff, make the upstream call,
+   relay JSON or SSE with backpressure, and stop after the terminal event as
+   Python does. Report to `record` and follow its answer.
 3. **Acceptance harness.** Run the pre-migration gateway endpoint tests
    (rows of the [inventory](matrix.md); `backend/tests/endpoints/test_*gateway*`,
    `backend/tests/integration/test_gateway_e2e.py`) against the Rust process,
@@ -77,8 +94,7 @@ client ──► Rust gateway ──prepare──► Python gateway services (in
    assertions; only how the upstream is faked may change, and each such change
    is listed in the harness.
 4. **Deployment.** Rust image in the `gateway` slot in Compose and Helm;
-   the Python gateway runs as an internal service for `prepare`, `record` and
-   forwarding.
+   the Python gateway runs as an internal service behind it.
 5. **Cost check.** Re-run the T0.1 profile against the new topology and
    record the result next to the baseline.
 

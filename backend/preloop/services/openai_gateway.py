@@ -1352,31 +1352,49 @@ def gateway_database_scope(operation: Callable[..., Any]) -> Callable[..., Any]:
         self._live_request_id = None
         masker = None
         try:
-            from preloop.models.crud.execution_credentials import for_execution
-
-            key = getattr(self.auth_context, "api_key", None)
-            context = getattr(key, "context_data", None)
-            execution_id = (
-                context.get("flow_execution_id") if isinstance(context, dict) else None
-            )
-            if execution_id:
-                masker = for_execution(self.db, execution_id)
-                self._execution_credential_masker = masker
+            masker = _install_execution_masker(self)
+            if masker is not None:
                 args = masker.mask(args)
                 kwargs = masker.mask(kwargs)
             result = operation(self, *args, **kwargs)
             self.release_db_for_wait()
             return result
         except ModelGatewayAPIError as exc:
-            if masker is not None:
-                for name, value in vars(exc).items():
-                    setattr(exc, name, masker.mask(value))
-                exc.args = masker.mask(exc.args)
+            _mask_gateway_error(masker, exc)
             raise
         finally:
             self._close_owned_db()
 
     return scoped
+
+
+def _install_execution_masker(service: OpenAIGatewayService) -> Any:
+    """Mask a flow execution's own credentials out of what the request keeps.
+
+    Returns:
+        The installed masker, or ``None`` when the key is not an execution's.
+    """
+    from preloop.models.crud.execution_credentials import for_execution
+
+    key = getattr(service.auth_context, "api_key", None)
+    context = getattr(key, "context_data", None)
+    execution_id = (
+        context.get("flow_execution_id") if isinstance(context, dict) else None
+    )
+    if not execution_id:
+        return None
+    masker = for_execution(service.db, execution_id)
+    service._execution_credential_masker = masker
+    return masker
+
+
+def _mask_gateway_error(masker: Any, exc: ModelGatewayAPIError) -> None:
+    """Mask execution credentials out of an error before the client sees it."""
+    if masker is None:
+        return
+    for name, value in vars(exc).items():
+        setattr(exc, name, masker.mask(value))
+    exc.args = masker.mask(exc.args)
 
 
 class OpenAIGatewayService:
@@ -1385,6 +1403,8 @@ class OpenAIGatewayService:
     # __new__ construction (tests, factories) skips __init__. Default keeps
     # release_db_for_wait from crashing on a missing attribute.
     _owns_db_session: bool = False
+    # Set by the gateway route for the Rust gateway's internal calls only.
+    _native_handoff_requested: bool = False
     _claude_setup_token: bool = False
     _claude_copied_expiry_ms: Optional[int] = None
     # Service instances are scoped to one HTTP request, including its stream.
@@ -2793,57 +2813,26 @@ class OpenAIGatewayService:
                 self._capture_tools_meta(payload.get("tools"))
                 response_dict = self._create_openai_codex_response(model, payload)
             elif should_use_responses_passthrough(model):
+                self._hand_off_native_responses(
+                    model,
+                    payload,
+                    messages,
+                    budget_result=budget_result,
+                    started_at=started_at,
+                    stream=False,
+                )
                 native_payload = self._create_openai_responses_passthrough(
                     model, payload
                 )
-            if native_payload is None and response_dict is None:
-                response = self._call_litellm(
-                    model,
-                    messages=messages,
-                    payload=payload,
-                    provider="openai",
-                )
-                response_dict = self._response_to_dict(response)
-            if native_payload is not None:
-                # Forwarded verbatim: the client asked the Responses API and
-                # gets the upstream's own Responses object back, reasoning
-                # items and all.
-                response_payload = native_payload
-            else:
-                response_payload = self._build_responses_api_payload(
-                    ai_model=model,
-                    requested_model=(
-                        payload.get("model")
-                        or resolve_ai_model_runtime(model).model_gateway_model_alias
-                    ),
-                    response_dict=response_dict or {},
-                )
-            enforce_response_policy(
-                self,
-                payload=payload,
-                ai_model=model,
-                response_text=canonical_response_text(response_payload),
-                provider="openai",
-            )
-            self._record_gateway_request(
-                endpoint="/openai/v1/responses",
-                method="POST",
-                status_code=200,
-                duration=time.perf_counter() - started_at,
-                ai_model=model,
-                requested_model=payload.get("model"),
-                response_payload=response_payload,
-                # On the native path the upstream object IS the response, and
-                # its ``usage`` (input_tokens/output_tokens) is what the
-                # accounting layer must price.
-                upstream_response=(
-                    native_payload if native_payload is not None else response_dict
-                ),
-                endpoint_kind="responses",
+            return self._finish_response(
+                model,
+                payload,
+                messages,
                 budget_result=budget_result,
-                request_payload=payload,
+                started_at=started_at,
+                native_payload=native_payload,
+                response_dict=response_dict,
             )
-            return response_payload
         except ModelGatewayAPIError as exc:
             self._record_gateway_request(
                 endpoint="/openai/v1/responses",
@@ -2861,6 +2850,74 @@ class OpenAIGatewayService:
                 request_payload=payload,
             )
             raise
+
+    def _finish_response(
+        self,
+        model: GatewayModel,
+        payload: Dict[str, Any],
+        messages: List[Dict[str, Any]],
+        *,
+        budget_result: Optional[BudgetCheckResult],
+        started_at: float,
+        native_payload: Optional[Dict[str, Any]],
+        response_dict: Optional[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """Finish a non-streamed Responses request once dispatch has answered.
+
+        ``native_payload`` is the upstream's own Responses object on the
+        native path. With neither it nor ``response_dict`` the request goes
+        through the chat transcode, which is also the fallback when a native
+        upstream has no ``/responses`` endpoint, including one the Rust
+        gateway tried. Errors propagate; the caller records them.
+        """
+        if native_payload is None and response_dict is None:
+            response = self._call_litellm(
+                model,
+                messages=messages,
+                payload=payload,
+                provider="openai",
+            )
+            response_dict = self._response_to_dict(response)
+        if native_payload is not None:
+            # Forwarded verbatim: the client asked the Responses API and
+            # gets the upstream's own Responses object back, reasoning
+            # items and all.
+            response_payload = native_payload
+        else:
+            response_payload = self._build_responses_api_payload(
+                ai_model=model,
+                requested_model=(
+                    payload.get("model")
+                    or resolve_ai_model_runtime(model).model_gateway_model_alias
+                ),
+                response_dict=response_dict or {},
+            )
+        enforce_response_policy(
+            self,
+            payload=payload,
+            ai_model=model,
+            response_text=canonical_response_text(response_payload),
+            provider="openai",
+        )
+        self._record_gateway_request(
+            endpoint="/openai/v1/responses",
+            method="POST",
+            status_code=200,
+            duration=time.perf_counter() - started_at,
+            ai_model=model,
+            requested_model=payload.get("model"),
+            response_payload=response_payload,
+            # On the native path the upstream object IS the response, and
+            # its ``usage`` (input_tokens/output_tokens) is what the
+            # accounting layer must price.
+            upstream_response=(
+                native_payload if native_payload is not None else response_dict
+            ),
+            endpoint_kind="responses",
+            budget_result=budget_result,
+            request_payload=payload,
+        )
+        return response_payload
 
     @gateway_database_scope
     def create_embedding(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -4230,6 +4287,14 @@ class OpenAIGatewayService:
                 # SSE sequence, not a re-synthesis of one (#159). ``None``
                 # means the upstream has no /responses endpoint, so fall
                 # through to the chat-completions transcode below.
+                self._hand_off_native_responses(
+                    model,
+                    payload,
+                    messages,
+                    budget_result=budget_result,
+                    started_at=started_at,
+                    stream=True,
+                )
                 passthrough_response = self._open_openai_responses_passthrough_stream(
                     model, payload
                 )
@@ -4241,6 +4306,46 @@ class OpenAIGatewayService:
                         budget_result=budget_result,
                         started_at=started_at,
                     )
+        except ModelGatewayAPIError as exc:
+            self._record_gateway_request(
+                endpoint="/openai/v1/responses",
+                method="POST",
+                status_code=exc.status_code,
+                duration=time.perf_counter() - started_at,
+                ai_model=model,
+                requested_model=payload.get("model"),
+                response_payload=None,
+                upstream_response=None,
+                endpoint_kind="responses_stream",
+                error_detail=exc.message,
+                error_class=exc.error_class,
+                budget_result=budget_result,
+                request_payload=payload,
+            )
+            raise
+        return self._stream_response_transcode(
+            model,
+            payload,
+            messages,
+            budget_result=budget_result,
+            started_at=started_at,
+        )
+
+    def _stream_response_transcode(
+        self,
+        model: GatewayModel,
+        payload: Dict[str, Any],
+        messages: List[Dict[str, Any]],
+        *,
+        budget_result: Optional[BudgetCheckResult],
+        started_at: float,
+    ) -> Iterator[str]:
+        """Serve a streamed Responses request through the chat transcode.
+
+        Also the fallback when a native Responses upstream turns out to have
+        no ``/responses`` endpoint, including one the Rust gateway tried.
+        """
+        try:
             upstream_stream = self._open_upstream_stream(
                 model,
                 messages=messages,
@@ -8539,6 +8644,83 @@ class OpenAIGatewayService:
             passthrough_host(ai_model),
         )
 
+    def record_native_responses(
+        self,
+        restored: Any,
+        report: Dict[str, Any],
+        *,
+        elapsed_since_handoff_s: float,
+    ) -> Any:
+        """Finish a native Responses call that the Rust gateway made.
+
+        ``self`` is the service rebuilt from the handoff's sealed state. This
+        does what :func:`gateway_database_scope` does for an entry point,
+        except reset the live request id: the completion event must pair
+        with the start event the handoff request already emitted.
+
+        Args:
+            restored: The :class:`~preloop.services.gateway_native_handoff.
+                RestoredRequest` this service came from.
+            report: What Rust observed.
+            elapsed_since_handoff_s: Seconds since Rust got the handoff.
+
+        Returns:
+            The :class:`~preloop.services.gateway_native_handoff.RecordAnswer`.
+        """
+        from preloop.services.gateway_native_handoff import run_record
+
+        try:
+            masker = _install_execution_masker(self)
+            if masker is not None:
+                report = masker.mask(report)
+            answer = run_record(
+                restored, report, elapsed_since_handoff_s=elapsed_since_handoff_s
+            )
+            if masker is not None and answer.status_code >= 400:
+                answer.json_body = masker.mask(answer.json_body)
+            self.release_db_for_wait()
+            return answer
+        finally:
+            self._close_owned_db()
+
+    def _hand_off_native_responses(
+        self,
+        model: GatewayModel,
+        payload: Dict[str, Any],
+        messages: List[Dict[str, Any]],
+        *,
+        budget_result: Optional[BudgetCheckResult],
+        started_at: float,
+        stream: bool,
+    ) -> None:
+        """Hand a native Responses call to the Rust gateway, when it asked.
+
+        Only the Rust gateway's internal calls set
+        ``_native_handoff_requested``; for everyone else this returns at once
+        and the call is made here.
+
+        Raises:
+            NativeHandoffReady: The Rust gateway makes the upstream call.
+        """
+        if not self._native_handoff_requested:
+            return
+        from preloop.services.gateway_native_handoff import (
+            NativeHandoffReady,
+            offer_responses_handoff,
+        )
+
+        handoff = offer_responses_handoff(
+            self,
+            model,
+            payload,
+            messages,
+            budget_result=budget_result,
+            started_at=started_at,
+            stream=stream,
+        )
+        if handoff is not None:
+            raise NativeHandoffReady(handoff)
+
     def _create_openai_responses_passthrough(
         self, ai_model: GatewayModel, payload: Dict[str, Any]
     ) -> Optional[Dict[str, Any]]:
@@ -8717,6 +8899,181 @@ class OpenAIGatewayService:
 
         return self._run_with_upstream_retries("openai", _attempt, ai_model=ai_model)
 
+    @staticmethod
+    def _new_responses_relay_state() -> Dict[str, Any]:
+        """Start the side-parser state for one native Responses stream."""
+        return {
+            "response_id": None,
+            "usage": {},
+            "text_parts": [],
+            "snapshot_text": None,
+            "status": None,
+            "saw_terminal": False,
+        }
+
+    def _observe_responses_relay_frame(
+        self,
+        frame: str,
+        state: Dict[str, Any],
+        *,
+        hosted_call: Any = None,
+    ) -> None:
+        """Collect the response id, usage and text one relayed frame carries.
+
+        Shared by the in-process relay and by ``record`` for a stream the
+        Rust gateway relayed, so both account for a stream the same way.
+        """
+        for line in frame.splitlines():
+            line = line.strip()
+            if not line.startswith("data:"):
+                continue
+            raw = line[len("data:") :].strip()
+            if not raw or raw == "[DONE]":
+                continue
+            try:
+                event = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(event, dict):
+                continue
+            event_type = event.get("type")
+            if event_type == "response.output_text.delta" and isinstance(
+                event.get("delta"), str
+            ):
+                state["text_parts"].append(event["delta"])
+                continue
+            if event_type in {
+                "response.completed",
+                "response.incomplete",
+                "response.failed",
+            }:
+                response_obj = event.get("response")
+                if isinstance(response_obj, dict):
+                    if hosted_call is not None:
+                        hosted_call.observe(response_obj, terminal=True)
+                    if response_obj.get("id"):
+                        state["response_id"] = response_obj["id"]
+                    if isinstance(response_obj.get("usage"), dict):
+                        state["usage"] = self._merge_usage_dicts(
+                            state["usage"], response_obj["usage"]
+                        )
+                    if snapshot := canonical_response_text(response_obj):
+                        state["snapshot_text"] = snapshot
+                    state["status"] = response_obj.get("status") or state["status"]
+                state["saw_terminal"] = True
+                continue
+            if event_type == "response.created":
+                response_obj = event.get("response")
+                if isinstance(response_obj, dict):
+                    if hosted_call is not None:
+                        hosted_call.observe(response_obj, stream=True)
+                    if response_obj.get("id"):
+                        state["response_id"] = response_obj["id"]
+
+    @staticmethod
+    def _responses_relay_text(state: Dict[str, Any]) -> str:
+        """Return the assistant text a native Responses stream produced."""
+        if state["snapshot_text"] is not None:
+            return str(state["snapshot_text"])
+        return "".join(state["text_parts"])
+
+    def _record_responses_relay_complete(
+        self,
+        state: Dict[str, Any],
+        *,
+        ai_model: GatewayModel,
+        payload: Dict[str, Any],
+        requested_model: Any,
+        budget_result: Optional[BudgetCheckResult],
+        started_at: float,
+    ) -> None:
+        """Stash the usage record for a native Responses stream that ended."""
+        accumulated_text = self._responses_relay_text(state)
+        response_id = state["response_id"] or f"resp_{int(time.time())}"
+        normalized_usage = self._normalize_usage(
+            state["usage"],
+            prompt_key="input_tokens",
+            completion_key="output_tokens",
+            output_names=("output_tokens", "completion_tokens"),
+        )
+        response_payload = {
+            "id": response_id,
+            "object": "response",
+            "model": requested_model,
+            "status": state["status"] or "completed",
+            "output_text": accumulated_text,
+            "usage": {
+                "input_tokens": normalized_usage["prompt_tokens"],
+                "output_tokens": normalized_usage["completion_tokens"],
+                "total_tokens": normalized_usage["total_tokens"],
+            },
+        }
+        self._defer_stream_record(
+            endpoint="/openai/v1/responses",
+            method="POST",
+            status_code=200,
+            duration=time.perf_counter() - started_at,
+            ai_model=ai_model,
+            requested_model=requested_model,
+            response_payload=response_payload,
+            upstream_response={
+                **response_payload,
+                "usage": state["usage"] or response_payload["usage"],
+            },
+            endpoint_kind="responses_stream",
+            budget_result=budget_result,
+            request_payload=payload,
+            accumulated_output_text=accumulated_text,
+        )
+
+    def _record_responses_relay_failure(
+        self,
+        exc: Exception,
+        state: Dict[str, Any],
+        *,
+        ai_model: GatewayModel,
+        payload: Dict[str, Any],
+        requested_model: Any,
+        budget_result: Optional[BudgetCheckResult],
+        started_at: float,
+    ) -> List[str]:
+        """Record a native Responses stream that failed after it started.
+
+        Returns:
+            The frames to send the client: an error event and the end marker.
+        """
+        gateway_error = self._stream_error("openai", exc, ai_model=ai_model)
+        self._record_gateway_request(
+            endpoint="/openai/v1/responses",
+            method="POST",
+            status_code=gateway_error.status_code,
+            duration=time.perf_counter() - started_at,
+            ai_model=ai_model,
+            requested_model=requested_model,
+            response_payload=None,
+            upstream_response={"usage": state["usage"]},
+            endpoint_kind="responses_stream",
+            budget_result=budget_result,
+            error_detail=gateway_error.message,
+            error_class=gateway_error.error_class,
+            request_payload=payload,
+            accumulated_output_text=self._responses_relay_text(state),
+        )
+        logger.warning(
+            "Gateway responses passthrough stream failed mid-stream: %s "
+            "provider=%s model=%s error_class=%s",
+            type(exc).__name__,
+            getattr(ai_model, "provider_name", None),
+            requested_model,
+            gateway_error.error_class,
+        )
+        # Status 200 is already on the wire; surface the failure as an
+        # SSE error event instead of silent truncation (#109, #117).
+        return [
+            self._responses_stream_error_event(exc, gateway_error),
+            self._sse_done(),
+        ]
+
     def _openai_responses_passthrough_event_stream(
         self,
         upstream_response: httpx.Response | _PrefetchedPassthroughResponse,
@@ -8739,74 +9096,16 @@ class OpenAIGatewayService:
         assistant text for the usage record.
         """
         requested_model = payload.get("model")
-
-        def _consume_frame(frame: str, state: Dict[str, Any]) -> None:
-            for line in frame.splitlines():
-                line = line.strip()
-                if not line.startswith("data:"):
-                    continue
-                raw = line[len("data:") :].strip()
-                if not raw or raw == "[DONE]":
-                    continue
-                try:
-                    event = json.loads(raw)
-                except ValueError:
-                    continue
-                if not isinstance(event, dict):
-                    continue
-                event_type = event.get("type")
-                if event_type == "response.output_text.delta" and isinstance(
-                    event.get("delta"), str
-                ):
-                    state["text_parts"].append(event["delta"])
-                    continue
-                if event_type in {
-                    "response.completed",
-                    "response.incomplete",
-                    "response.failed",
-                }:
-                    response_obj = event.get("response")
-                    if isinstance(response_obj, dict):
-                        hosted_call = getattr(upstream_response, "hosted_call", None)
-                        if hosted_call is not None:
-                            hosted_call.observe(response_obj, terminal=True)
-                        if response_obj.get("id"):
-                            state["response_id"] = response_obj["id"]
-                        if isinstance(response_obj.get("usage"), dict):
-                            state["usage"] = self._merge_usage_dicts(
-                                state["usage"], response_obj["usage"]
-                            )
-                        if snapshot := canonical_response_text(response_obj):
-                            state["snapshot_text"] = snapshot
-                        state["status"] = response_obj.get("status") or state["status"]
-                    state["saw_terminal"] = True
-                    continue
-                if event_type == "response.created":
-                    response_obj = event.get("response")
-                    if isinstance(response_obj, dict):
-                        hosted_call = getattr(upstream_response, "hosted_call", None)
-                        if hosted_call is not None:
-                            hosted_call.observe(response_obj, stream=True)
-                        if response_obj.get("id"):
-                            state["response_id"] = response_obj["id"]
+        hosted_call = getattr(upstream_response, "hosted_call", None)
 
         def event_stream() -> Iterator[str]:
-            state: Dict[str, Any] = {
-                "response_id": None,
-                "usage": {},
-                "text_parts": [],
-                "snapshot_text": None,
-                "status": None,
-                "saw_terminal": False,
-            }
+            state = self._new_responses_relay_state()
             buffer = ""
             recorded = False
             terminal_sent = False
 
             def _accumulated_text() -> str:
-                if state["snapshot_text"] is not None:
-                    return str(state["snapshot_text"])
-                return "".join(state["text_parts"])
+                return self._responses_relay_text(state)
 
             try:
                 for chunk in upstream_response.iter_text():
@@ -8822,7 +9121,9 @@ class OpenAIGatewayService:
                             buffer[: separator.end()],
                             buffer[separator.end() :],
                         )
-                        _consume_frame(frame, state)
+                        self._observe_responses_relay_frame(
+                            frame, state, hosted_call=hosted_call
+                        )
                         if state["saw_terminal"]:
                             terminal_sent = True
                         yield frame
@@ -8832,80 +9133,33 @@ class OpenAIGatewayService:
                         buffer = ""
                         break
                 if buffer:
-                    _consume_frame(buffer, state)
+                    self._observe_responses_relay_frame(
+                        buffer, state, hosted_call=hosted_call
+                    )
                     if state["saw_terminal"]:
                         terminal_sent = True
                     yield buffer
 
-                accumulated_text = _accumulated_text()
-                response_id = state["response_id"] or f"resp_{int(time.time())}"
-                normalized_usage = self._normalize_usage(
-                    state["usage"],
-                    prompt_key="input_tokens",
-                    completion_key="output_tokens",
-                    output_names=("output_tokens", "completion_tokens"),
-                )
-                response_payload = {
-                    "id": response_id,
-                    "object": "response",
-                    "model": requested_model,
-                    "status": state["status"] or "completed",
-                    "output_text": accumulated_text,
-                    "usage": {
-                        "input_tokens": normalized_usage["prompt_tokens"],
-                        "output_tokens": normalized_usage["completion_tokens"],
-                        "total_tokens": normalized_usage["total_tokens"],
-                    },
-                }
-                self._defer_stream_record(
-                    endpoint="/openai/v1/responses",
-                    method="POST",
-                    status_code=200,
-                    duration=time.perf_counter() - started_at,
+                self._record_responses_relay_complete(
+                    state,
                     ai_model=ai_model,
+                    payload=payload,
                     requested_model=requested_model,
-                    response_payload=response_payload,
-                    upstream_response={
-                        **response_payload,
-                        "usage": state["usage"] or response_payload["usage"],
-                    },
-                    endpoint_kind="responses_stream",
                     budget_result=budget_result,
-                    request_payload=payload,
-                    accumulated_output_text=accumulated_text,
+                    started_at=started_at,
                 )
             except Exception as exc:
-                gateway_error = self._stream_error("openai", exc, ai_model=ai_model)
-                if not recorded:
-                    self._record_gateway_request(
-                        endpoint="/openai/v1/responses",
-                        method="POST",
-                        status_code=gateway_error.status_code,
-                        duration=time.perf_counter() - started_at,
-                        ai_model=ai_model,
-                        requested_model=requested_model,
-                        response_payload=None,
-                        upstream_response={"usage": state["usage"]},
-                        endpoint_kind="responses_stream",
-                        budget_result=budget_result,
-                        error_detail=gateway_error.message,
-                        error_class=gateway_error.error_class,
-                        request_payload=payload,
-                        accumulated_output_text=_accumulated_text(),
-                    )
-                    recorded = True
-                logger.warning(
-                    "Gateway responses passthrough stream failed mid-stream: %s "
-                    "provider=%s model=%s error_class=%s",
-                    type(exc).__name__,
-                    getattr(ai_model, "provider_name", None),
-                    requested_model,
-                    gateway_error.error_class,
+                failure_frames = self._record_responses_relay_failure(
+                    exc,
+                    state,
+                    ai_model=ai_model,
+                    payload=payload,
+                    requested_model=requested_model,
+                    budget_result=budget_result,
+                    started_at=started_at,
                 )
-                # Status 200 is already on the wire; surface the failure as an
-                # SSE error event instead of silent truncation (#109, #117).
-                yield self._responses_stream_error_event(exc, gateway_error)
-                yield self._sse_done()
+                recorded = True
+                yield from failure_frames
             finally:
                 # GeneratorExit (client disconnect) bypasses the except above;
                 # bill already-consumed upstream tokens best-effort.
@@ -9566,37 +9820,84 @@ class OpenAIGatewayService:
                 return result
             except Exception as exc:
                 last_exc = exc
-                if attempt >= max_attempts - 1 or not is_retryable_upstream_failure(
-                    exc
-                ):
+                delay = self._upstream_retry_delay(
+                    exc,
+                    attempt=attempt,
+                    max_attempts=max_attempts,
+                    purpose=purpose,
+                )
+                if delay is None:
                     self._last_upstream_retry_count += attempt
                     break
-                delay = _upstream_retry_delay_seconds(
-                    attempt,
-                    retry_after_seconds=_upstream_retry_after_hint_seconds(exc),
-                )
-                log_retry = logger.warning if purpose == "gateway" else logger.info
-                log_retry(
-                    f"Retrying {purpose} upstream call after transient failure "
-                    "(attempt %s/%s, delay=%.2fs, error=%s)",
-                    attempt + 1,
-                    max_attempts,
-                    delay,
-                    exc,
-                )
                 self.release_db_for_wait(ai_model)
                 _sleep_before_upstream_retry(delay)
         assert last_exc is not None
-        self._capture_rate_limit_headers(headers_from_exception(last_exc))
-        if isinstance(last_exc, ModelGatewayAPIError):
-            raise last_exc
-        raise self._normalize_upstream_error(
+        final_error = self._final_upstream_error(
+            provider, last_exc, ai_model=ai_model, purpose=purpose
+        )
+        if final_error is last_exc:
+            raise final_error
+        raise final_error from last_exc
+
+    @staticmethod
+    def _upstream_retry_delay(
+        exc: Exception,
+        *,
+        attempt: int,
+        max_attempts: int,
+        purpose: _GatewayCallPurpose = "gateway",
+    ) -> Optional[float]:
+        """Decide whether a failed upstream attempt is retried, and when.
+
+        Shared by the in-process retry loop and by ``record`` for a native
+        call the Rust gateway made, so both retry the same failures.
+
+        Args:
+            exc: The failure of attempt ``attempt`` (counted from 0).
+            attempt: The attempt that failed.
+            max_attempts: The configured attempt limit.
+            purpose: Distinguish optional generation from a primary request.
+
+        Returns:
+            Seconds to wait before the next attempt, or ``None`` when the
+            failure is final.
+        """
+        if attempt >= max_attempts - 1 or not is_retryable_upstream_failure(exc):
+            return None
+        delay = _upstream_retry_delay_seconds(
+            attempt,
+            retry_after_seconds=_upstream_retry_after_hint_seconds(exc),
+        )
+        log_retry = logger.warning if purpose == "gateway" else logger.info
+        log_retry(
+            f"Retrying {purpose} upstream call after transient failure "
+            "(attempt %s/%s, delay=%.2fs, error=%s)",
+            attempt + 1,
+            max_attempts,
+            delay,
+            exc,
+        )
+        return delay
+
+    def _final_upstream_error(
+        self,
+        provider: GatewayProvider,
+        exc: Exception,
+        *,
+        ai_model: Optional[GatewayModel],
+        purpose: _GatewayCallPurpose = "gateway",
+    ) -> ModelGatewayAPIError:
+        """Map the last failed upstream attempt to the client's error."""
+        self._capture_rate_limit_headers(headers_from_exception(exc))
+        if isinstance(exc, ModelGatewayAPIError):
+            return exc
+        return self._normalize_upstream_error(
             provider,
-            last_exc,
+            exc,
             ai_model=ai_model,
             purpose=purpose,
             request_id=getattr(self, "_gateway_request_id", None),
-        ) from last_exc
+        )
 
     def _call_litellm(
         self,

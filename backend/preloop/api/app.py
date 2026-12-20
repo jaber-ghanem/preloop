@@ -993,7 +993,12 @@ async def _app_lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 def _register_gateway_routes(app: FastAPI) -> None:
     """Mount OpenAI/Anthropic/Gemini gateway routers."""
-    from preloop.api.endpoints import anthropic_gateway, gemini_gateway, openai_gateway
+    from preloop.api.endpoints import (
+        anthropic_gateway,
+        gateway_internal,
+        gemini_gateway,
+        openai_gateway,
+    )
 
     app.include_router(
         openai_gateway.router,
@@ -1011,6 +1016,13 @@ def _register_gateway_routes(app: FastAPI) -> None:
         gemini_gateway.router,
         prefix="/gemini/v1beta",
         tags=["Gemini Gateway"],
+        include_in_schema=False,
+    )
+    # Calls from the Rust gateway only; every route checks the internal key.
+    app.include_router(
+        gateway_internal.router,
+        prefix="/internal/gateway",
+        tags=["Gateway internal"],
         include_in_schema=False,
     )
 

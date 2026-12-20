@@ -16,6 +16,12 @@ from preloop.services.agent_session_headers import (
 from preloop.api.gateway_auth_dependency import get_model_gateway_auth_context
 from preloop.services.model_gateway_auth import ModelGatewayAuthContext
 from preloop.api.deps import get_budget_enforcer
+from preloop.config import settings
+from preloop.services.gateway_internal import is_internal_caller
+from preloop.services.gateway_native_handoff import (
+    HANDOFF_HEADER,
+    NativeHandoffReady,
+)
 from preloop.services.gateway_streaming import GatewayStreamingResponse
 from preloop.services.openai_gateway import (
     OpenAIGatewayService,
@@ -105,18 +111,28 @@ def _streaming_with_gateway_warnings(
     the argument was evaluated, is what puts the warning on the wire for
     ``stream: true`` callers (issue #810).
     """
-    warning = service.response_warning
-    headers: Dict[str, str] = {}
-    if warning:
-        headers["X-Preloop-Warning"] = _sanitize_header_value(warning)
-    headers.update(_codex_relay_headers(service))
-    headers.update(runtime_session_response_headers(service))
+    headers = gateway_response_headers(service)
     return GatewayStreamingResponse(
         events,
         media_type="text/event-stream",
         headers=headers or None,
         on_complete=service.flush_deferred_stream_record,
     )
+
+
+def gateway_response_headers(service: OpenAIGatewayService) -> Dict[str, str]:
+    """The gateway headers known before the response body is produced.
+
+    The warning, Codex relay and runtime-session headers; the usage id only
+    exists once the usage row is written.
+    """
+    warning = service.response_warning
+    headers: Dict[str, str] = {}
+    if warning:
+        headers["X-Preloop-Warning"] = _sanitize_header_value(warning)
+    headers.update(_codex_relay_headers(service))
+    headers.update(runtime_session_response_headers(service))
+    return headers
 
 
 @router.get("/models")
@@ -216,11 +232,26 @@ def create_response(
             )
         ),
     )
-    if payload.get("stream"):
-        return _streaming_with_gateway_warnings(
-            service.stream_response(payload), service
+    # The Rust gateway's internal calls may get the native upstream call
+    # handed back instead of made here (see gateway_native_handoff).
+    service._native_handoff_requested = is_internal_caller(
+        request.headers, settings.security.secret_key
+    )
+    try:
+        if payload.get("stream"):
+            return _streaming_with_gateway_warnings(
+                service.stream_response(payload), service
+            )
+        return _with_gateway_warnings(service.create_response(payload), service)
+    except NativeHandoffReady as ready:
+        return JSONResponse(
+            content={
+                **ready.handoff.to_payload(),
+                # Headers for a streamed reply go out before record runs.
+                "response_headers": gateway_response_headers(service),
+            },
+            headers={HANDOFF_HEADER: "1"},
         )
-    return _with_gateway_warnings(service.create_response(payload), service)
 
 
 @router.post("/embeddings")

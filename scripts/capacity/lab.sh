@@ -11,12 +11,18 @@ fi
 docker context inspect | python3 -c 'import json,sys; endpoint=json.load(sys.stdin)[0]["Endpoints"]["docker"]["Host"]; assert endpoint.startswith("unix://"), "Local Docker required"'
 export CAPACITY_REVISION=${CAPACITY_REVISION:-$(git rev-parse HEAD)}
 compose=(docker compose -f scripts/capacity/compose.yaml)
+gateway_services=(gateway)
+# CAPACITY_RUST=1: the Rust gateway in front of Python (compose.rust.yaml).
+if [[ "${CAPACITY_RUST:-}" == 1 ]]; then
+  compose+=(-f scripts/capacity/compose.rust.yaml)
+  gateway_services=(gateway-backend gateway)
+fi
 action=${1:-help}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
   up)
     if [[ -z "${CAPACITY_IMAGE:-}" ]]; then "${compose[@]}" build api; fi
-    "${compose[@]}" up -d --wait api gateway fake
+    "${compose[@]}" up -d --wait api "${gateway_services[@]}" fake
     ;;
   run|gateway-run)
     if [[ "$action" == "gateway-run" ]]; then module=scripts.capacity.gateway_run; else module=scripts.capacity.run; fi

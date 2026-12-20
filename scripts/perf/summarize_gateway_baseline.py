@@ -41,6 +41,29 @@ def _cpu_percent(value: str) -> float | None:
     return float(match.group(1)) if match else None
 
 
+# The gateway "pod": the gateway container plus, in the Rust topology, the
+# Python gateway behind it. Summed so both topologies compare as one unit.
+POD = "gateway-pod"
+POD_CONTAINERS = ("preloop-capacity-gateway-1", "preloop-capacity-gateway-backend-1")
+
+
+def _pod_total(by_container: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    members = [by_container[name] for name in POD_CONTAINERS if name in by_container]
+    if not members:
+        return None
+    total: dict[str, Any] = {"containers": len(members)}
+    for key in members[0]:
+        if key == "samples":
+            total[key] = members[0][key]
+            continue
+        values = [member.get(key) for member in members]
+        if all(isinstance(value, (int, float)) for value in values):
+            total[key] = round(sum(values), 2)
+        else:
+            total[key] = None
+    return total
+
+
 def _median(values: list[float | None]) -> float | None:
     present = [v for v in values if v is not None]
     return round(median(present), 3) if present else None
@@ -82,6 +105,9 @@ def _resource_samples(
                 "pids": int(container.get("PIDs", 0) or 0),
             }
         idle = baseline
+        pod = _pod_total(baseline)
+        if pod is not None:
+            idle[POD] = pod
     per_stage: dict[int, dict[str, Any]] = {}
     for stage, (start, end) in windows.items():
         stage_rows = [row for row in rows if start <= row["timestamp"] <= end]
@@ -115,6 +141,9 @@ def _resource_samples(
                 "memory_mib_max": round(max(mem), 2) if mem else None,
                 "pids_max": max(pids) if pids else None,
             }
+        pod = _pod_total(by_container)
+        if pod is not None:
+            by_container[POD] = pod
         per_stage[stage] = by_container
     return idle, per_stage
 

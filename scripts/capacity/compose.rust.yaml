@@ -1,0 +1,50 @@
+# Rust gateway topology for the capacity lab (gateway migration, task 5).
+# `CAPACITY_RUST=1 scripts/capacity/lab.sh ...` adds this file. `gateway`
+# runs the Rust binary from the same image, with its own small caps;
+# `gateway-backend` is the Python gateway with the baseline's caps, role and
+# pool, reachable only on the lab network. Placeholder credentials as in
+# compose.yaml.
+services:
+  gateway:
+    command: preloop-gateway
+    mem_limit: ${CAPACITY_RUST_MEMORY:-256m}
+    cpus: ${CAPACITY_RUST_CPUS:-0.5}
+    depends_on:
+      gateway-backend: {condition: service_healthy}
+    environment:
+      PRELOOP_GATEWAY_BACKEND_URL: http://gateway-backend:8000
+  gateway-backend:
+    image: ${CAPACITY_IMAGE:-preloop-capacity:local}
+    networks: [isolated]
+    restart: "no"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      nats: {condition: service_started}
+    command: python -m preloop.server
+    mem_limit: ${CAPACITY_GATEWAY_MEMORY:-1024m}
+    cpus: ${CAPACITY_GATEWAY_CPUS:-1.0}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request,json; assert json.load(urllib.request.urlopen('http://localhost:8000/api/v1/health'))['database'] == 'connected'"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    environment:
+      PRELOOP_DISABLE_TELEMETRY: "true"
+      DATABASE_URL: postgresql+psycopg://capacity:capacity@postgres/capacity
+      NATS_URL: nats://nats:4222
+      SECRET_KEY: change-this-capacity-local-secret
+      MODEL_ENDPOINT_ALLOWED_CIDRS: 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      PRELOOP_URL: http://api:8000
+      HOST: 0.0.0.0
+      PORT: "8000"
+      REGISTRATION_ENABLED: "true"
+      FLOW_EXECUTION_WORKER_ENABLED: "false"
+      DATABASE_POOL_SIZE: ${CAPACITY_POOL_SIZE:-4}
+      DATABASE_MAX_OVERFLOW: ${CAPACITY_MAX_OVERFLOW:-4}
+      DATABASE_POOL_TIMEOUT: ${CAPACITY_POOL_TIMEOUT:-2}
+      DB_MONITORING_INTERVAL: "2"
+      DB_POOL_HOLD_STACKS: "true"
+      LOG_LEVEL: WARNING
+      PRELOOP_SERVICE_ROLE: gateway
+      # Rust is the only client; it sends the caller's address.
+      FORWARDED_ALLOW_IPS: "*"

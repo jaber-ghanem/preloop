@@ -13,7 +13,19 @@ from pathlib import Path
 from typing import Any
 
 os.environ["PRELOOP_DISABLE_TELEMETRY"] = "true"
-COMPOSE = ["docker", "compose", "-f", str(Path(__file__).with_name("compose.yaml"))]
+
+
+def compose_command() -> list[str]:
+    """The lab's Compose command, with the Rust override when CAPACITY_RUST=1."""
+    arguments = [
+        "docker",
+        "compose",
+        "-f",
+        str(Path(__file__).with_name("compose.yaml")),
+    ]
+    if os.getenv("CAPACITY_RUST") == "1":
+        arguments += ["-f", str(Path(__file__).with_name("compose.rust.yaml"))]
+    return arguments
 
 
 def command(arguments: list[str], timeout: float = 10) -> str:
@@ -24,7 +36,7 @@ def command(arguments: list[str], timeout: float = 10) -> str:
 
 def sample() -> dict[str, Any]:
     """Only inspect containers belonging to the dedicated Compose project."""
-    ids = command([*COMPOSE, "ps", "-aq"]).split()
+    ids = command([*compose_command(), "ps", "-aq"]).split()
     if not ids:
         return {"error": "no_capacity_containers"}
     runtime_settings = []
@@ -83,7 +95,7 @@ def sample() -> dict[str, Any]:
     ]
     pg = command(
         [
-            *COMPOSE,
+            *compose_command(),
             "exec",
             "-T",
             "postgres",

@@ -601,7 +601,7 @@ async def paired_series(
     token: str,
     output: TextIO,
 ) -> dict[str, Any]:
-    operations = [op for op in OPERATION_NAMES if op != "openai_models"]
+    operations = [op for op in args.routes if op != "openai_models"]
     # Direct Gemini comparison uses the translated OpenAI-chat upstream shape;
     # the delta includes the gateway's translation work.
     report: dict[str, Any] = {"n": args.paired_n, "warmup": args.paired_warmup}
@@ -740,10 +740,11 @@ async def actor(
     async with httpx.AsyncClient(
         timeout=args.timeout, trust_env=False, headers=headers
     ) as client:
-        cursor = index % len(OPERATION_NAMES)
+        routes = args.routes
+        cursor = index % len(routes)
         sent = 0
         while time.monotonic() < stop and recorder.reserve():
-            operation = OPERATION_NAMES[cursor % len(OPERATION_NAMES)]
+            operation = routes[cursor % len(routes)]
             cursor += 1
             started = time.perf_counter()
             error = None
@@ -884,6 +885,11 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--paired-n", type=int, default=20)
     parser.add_argument("--paired-warmup", type=int, default=2)
     parser.add_argument(
+        "--routes",
+        default=",".join(OPERATION_NAMES),
+        help="comma-separated subset of the operations to run (default: all)",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=Path("/artifacts") / time.strftime("%Y%m%d-%H%M%S"),
@@ -897,6 +903,9 @@ def arguments() -> argparse.Namespace:
         parser.add_argument("--" + name, type=capacity_run.local_url, default=default)
     parsed = parser.parse_args()
     parsed.levels = [int(level) for level in parsed.levels.split(",")]
+    parsed.routes = [route for route in parsed.routes.split(",") if route]
+    if not parsed.routes or not set(parsed.routes) <= set(OPERATION_NAMES):
+        parser.error("--routes takes operation names: " + ", ".join(OPERATION_NAMES))
     if (
         not parsed.levels
         or len(parsed.levels) > 32

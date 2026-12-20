@@ -381,6 +381,10 @@ spec:
               value: "8000"
             - name: PRELOOP_GATEWAY_BACKEND_URL
               value: "http://127.0.0.1:{{ $backendPort }}"
+            {{- with .Values.gateway.rust.nativeRoutes }}
+            - name: PRELOOP_GATEWAY_NATIVE_ROUTES
+              value: {{ . | quote }}
+            {{- end }}
             {{- include "preloop.gatewayEnvTail" . | trim | nindent 12 }}
           {{- with .Values.extraEnvFrom }}
           envFrom:

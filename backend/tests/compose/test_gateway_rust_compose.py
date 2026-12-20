@@ -22,6 +22,8 @@ def test_gateway_runs_rust_in_front_of_the_backend() -> None:
     env = gateway["environment"]
     assert env["PRELOOP_GATEWAY_BACKEND_URL"] == "http://gateway-backend:8000"
     assert env["PRELOOP_GATEWAY_RUST"] == "${PRELOOP_GATEWAY_RUST:-true}"
+    # Rust answers no route itself unless the developer names a group.
+    assert env["PRELOOP_GATEWAY_NATIVE_ROUTES"] == "${PRELOOP_GATEWAY_NATIVE_ROUTES:-}"
     script = gateway["command"][-1]
     assert "exec preloop-gateway" in script
     # The fallback is today's Python gateway command.
@@ -48,7 +50,11 @@ def test_both_sides_read_the_same_settings() -> None:
     services = _services()
     gateway = dict(services["gateway"]["environment"])
     backend = dict(services["gateway-backend"]["environment"])
-    for only in ("PRELOOP_GATEWAY_BACKEND_URL", "PRELOOP_GATEWAY_RUST"):
+    for only in (
+        "PRELOOP_GATEWAY_BACKEND_URL",
+        "PRELOOP_GATEWAY_RUST",
+        "PRELOOP_GATEWAY_NATIVE_ROUTES",
+    ):
         gateway.pop(only)
     backend.pop("FORWARDED_ALLOW_IPS")
     assert gateway == backend

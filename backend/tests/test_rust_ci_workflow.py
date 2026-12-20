@@ -221,3 +221,26 @@ def test_contract_suite_runs_against_python_and_rust() -> None:
     runs = [line for line in scripts if "tests/gateway_contract" in line]
     assert any("--contract-gateway=python" in line for line in runs), runs
     assert any("--contract-gateway=rust-front" in line for line in runs), runs
+
+
+def test_contract_suite_runs_with_native_routes_on_and_off() -> None:
+    """Rust is checked both serving its native routes and forwarding them."""
+    steps = [
+        step
+        for step in load_ci_jobs()["rust-acceptance"]["steps"]
+        if "--contract-gateway=rust-front" in str(step.get("run"))
+    ]
+    native = [step.get("env", {}).get("PRELOOP_CONTRACT_NATIVE_ROUTES") for step in steps]
+    assert None in native, native  # the suite's default: every ported group
+    assert "" in native, native
+
+
+def test_store_queries_run_against_the_migrated_schema() -> None:
+    """A migration that breaks a Rust gateway query fails the Rust job."""
+    steps = load_ci_jobs()["rust-acceptance"]["steps"]
+    names = [step.get("name") for step in steps]
+    store = names.index("Run the Rust store's database tests")
+    assert names.index("Initialize database") < store, names
+    run = str(steps[store]["run"])
+    assert 'PRELOOP_STORE_TEST_DATABASE_URL="$DATABASE_URL"' in run
+    assert "-p gateway-store --test schema" in run

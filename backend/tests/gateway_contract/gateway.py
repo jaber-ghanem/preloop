@@ -21,7 +21,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 import httpx
 
@@ -37,6 +37,19 @@ GATEWAY_ENV = {
     "LOG_LEVEL": "WARNING",
     "MODEL_ENDPOINT_ALLOWED_CIDRS": "127.0.0.0/8",
 }
+
+
+#: The route groups the Rust gateway serves itself in ``rust-front`` runs:
+#: ``PRELOOP_CONTRACT_NATIVE_ROUTES`` when set (empty for none), else every
+#: group ported so far.
+NATIVE_ROUTES = os.environ.get("PRELOOP_CONTRACT_NATIVE_ROUTES", "models")
+
+#: The header the Rust test build sets on each answer: ``rust`` when it
+#: served the request itself, ``python`` when it forwarded it.
+SERVED_BY = "x-preloop-test-served-by"
+
+#: The ``served_by`` fixture: ``check(response, "rust" | "python", group=...)``.
+ServedBy = Callable[..., None]
 
 
 def free_port() -> int:
@@ -101,6 +114,8 @@ class GatewayUnderTest:
 
     def __init__(self, choice: str, secret_key: str, logdir: Path) -> None:
         self.processes: List[_Process] = []
+        #: The route groups Rust answers itself (``rust-front`` only).
+        self.native_routes: frozenset[str] = frozenset()
         if choice.startswith(("http://", "https://")):
             self.kind = "url"
             self.url = choice.rstrip("/")
@@ -109,6 +124,10 @@ class GatewayUnderTest:
         if choice not in {"python", "rust-front"}:
             raise ValueError(f"--contract-gateway: unknown gateway {choice!r}")
         self.kind = choice
+        if choice == "rust-front":
+            self.native_routes = frozenset(
+                g.strip() for g in NATIVE_ROUTES.split(",") if g.strip()
+            )
         env = {**os.environ, **GATEWAY_ENV, "SECRET_KEY": secret_key}
         python_port = free_port()
         python = _Process(
@@ -138,6 +157,7 @@ class GatewayUnderTest:
                     "HOST": "127.0.0.1",
                     "PORT": str(rust_port),
                     "PRELOOP_GATEWAY_BACKEND_URL": python_url,
+                    "PRELOOP_GATEWAY_NATIVE_ROUTES": NATIVE_ROUTES,
                 },
                 logdir,
             )

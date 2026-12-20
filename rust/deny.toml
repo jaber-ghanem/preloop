@@ -38,7 +38,12 @@ deny = [
     { crate = "openssl", use-instead = "rustls", reason = "TLS is rustls; a second TLS stack doubles the audit surface" },
     { crate = "openssl-sys", use-instead = "rustls", reason = "TLS is rustls; a second TLS stack doubles the audit surface" },
 ]
-skip = []
+skip = [
+    # sqlx 0.9 pins the older majors; the HTTP stack is on the newer ones.
+    # Drop these when sqlx moves.
+    { crate = "base64@0.22.1", reason = "sqlx-core and sqlx-postgres 0.9 use base64 0.22" },
+    { crate = "hashbrown@0.16.1", reason = "sqlx-core 0.9 (via hashlink 0.11) uses hashbrown 0.16" },
+]
 skip-tree = []
 
 [licenses]

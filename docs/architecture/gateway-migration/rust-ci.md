@@ -38,6 +38,13 @@ the workspace, not a list of crate names. Path dependencies carry
 `version = "0.0.0"` because `cargo deny` treats a versionless path dependency
 as a wildcard.
 
+Task 7 (2026-12-21) added `gateway-store`: sqlx, the gateway's own database
+pool, API-key authentication and the model inventory. `deny.toml` skips the
+older `base64` and `hashbrown` that sqlx 0.9 pins. Its query test
+(`tests/schema.rs`) runs only with `PRELOOP_STORE_TEST_DATABASE_URL` set;
+the `rust-acceptance` job sets it to the migrated CI database, so a
+migration that breaks a gateway query fails there.
+
 ## What the lane guarantees
 
 ### The same compiler, every time

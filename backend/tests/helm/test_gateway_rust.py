@@ -93,7 +93,12 @@ def test_both_containers_get_the_same_settings() -> None:
     (rust,) = pod["containers"]
     (python,) = pod["initContainers"]
     rust_env, python_env = _env(rust), _env(python)
-    differ = {"HOST", "PORT", "PRELOOP_GATEWAY_BACKEND_URL"}
+    differ = {
+        "HOST",
+        "PORT",
+        "PRELOOP_GATEWAY_BACKEND_URL",
+        "PRELOOP_GATEWAY_NATIVE_ROUTES",
+    }
     assert set(rust_env) - differ == set(python_env) - differ
     for name in set(python_env) - differ:
         assert rust_env[name] == python_env[name], name
@@ -109,6 +114,18 @@ def test_backend_port_is_configurable() -> None:
     assert _env(python)["PORT"]["value"] == "9100"
     assert python["startupProbe"]["httpGet"]["port"] == 9100
     assert _env(rust)["PRELOOP_GATEWAY_BACKEND_URL"]["value"] == "http://127.0.0.1:9100"
+
+
+def test_native_routes_are_off_unless_named() -> None:
+    """Rust forwards everything until an operator names route groups."""
+    assert load_values()["gateway"]["rust"]["nativeRoutes"] == ""
+    (rust,) = _pod(helm_template(TEMPLATE, RUST_ON))["containers"]
+    assert "PRELOOP_GATEWAY_NATIVE_ROUTES" not in _env(rust)
+    pod = _pod(helm_template(TEMPLATE, RUST_ON + ["gateway.rust.nativeRoutes=models"]))
+    (rust,) = pod["containers"]
+    (python,) = pod["initContainers"]
+    assert _env(rust)["PRELOOP_GATEWAY_NATIVE_ROUTES"]["value"] == "models"
+    assert "PRELOOP_GATEWAY_NATIVE_ROUTES" not in _env(python)
 
 
 def test_service_still_targets_the_gateway_port() -> None:

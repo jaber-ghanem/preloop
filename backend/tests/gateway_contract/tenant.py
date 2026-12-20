@@ -25,9 +25,12 @@ from preloop.models.crud import (
     crud_user,
     crud_user_role,
 )
+from preloop.models.models.account import Account
 from preloop.models.models.ai_model import AIModel
 from preloop.models.models.api_key import ApiKey
 from preloop.models.models.api_usage import ApiUsage
+from preloop.models.models.secret_reference import SecretReference
+from preloop.models.models.user import User
 
 T = TypeVar("T")
 
@@ -101,6 +104,55 @@ class Tenant:
             expires_at=datetime.now(timezone.utc).replace(tzinfo=None)
             - timedelta(hours=1)
         )
+
+    def key_row(self, token: str) -> ApiKey:
+        """The key row for a token, detached from its session."""
+        with self.db() as db:
+            row = (
+                db.query(ApiKey)
+                .filter(ApiKey.key_hash == crud_api_key.build_key_hash(token))
+                .one()
+            )
+            db.expunge(row)
+            return row
+
+    def allow_models_for_key(self, token: str, allowed: List[Any]) -> None:
+        """Set the key's ``allowed_models`` governance on the account."""
+        key_id = str(self.key_row(token).id)
+        with self.db() as db:
+            account = db.get(Account, self.account_id)
+            assert account is not None
+            meta = dict(account.meta_data or {})
+            store = dict(meta.get("subject_governance") or {})
+            keys = dict(store.get("api_keys") or {})
+            keys[key_id] = {"allowed_models": allowed}
+            store["api_keys"] = keys
+            meta["subject_governance"] = store
+            account.meta_data = meta
+            db.commit()
+
+    def deactivate_owner(self) -> None:
+        """Mark the account's owner inactive."""
+        with self.db() as db:
+            user = db.get(User, self.user_id)
+            assert user is not None
+            user.is_active = False
+            db.commit()
+
+    def bind_to_subscription(self, model_id: uuid.UUID) -> None:
+        """Make a model's credential a Claude Code subscription credential,
+        which only its bound managed agent may use."""
+        with self.db() as db:
+            model = db.get(AIModel, model_id)
+            assert model is not None and model.credentials_secret_id is not None
+            secret = db.get(SecretReference, model.credentials_secret_id)
+            assert secret is not None
+            secret.secret_kind = "ai_model_credentials"
+            secret.meta_data = {
+                **(secret.meta_data or {}),
+                "credential_type": "oauth_anthropic_claude_code",
+            }
+            db.commit()
 
     def revoke(self, token: str) -> None:
         """Deactivate the key with this token."""

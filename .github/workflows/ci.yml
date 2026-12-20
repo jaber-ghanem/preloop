@@ -750,6 +750,11 @@ jobs:
       - name: Initialize database
         if: steps.schema.outputs.hit != 'true'
         run: python scripts/init_db.py --force
+      # The Rust gateway's own queries against the migrated schema: a
+      # migration that changes a column the gateway reads fails here.
+      - name: Run the Rust store's database tests
+        working-directory: rust
+        run: PRELOOP_STORE_TEST_DATABASE_URL="$DATABASE_URL" cargo test --locked -p gateway-store --test schema
       - name: Run the gateway tests through the Rust gateway
         working-directory: backend
         env:
@@ -767,6 +772,14 @@ jobs:
         working-directory: backend
         env:
           PRELOOP_RUST_GATEWAY_BIN: ${{ github.workspace }}/rust/target/debug/preloop-gateway
+        run: python -m pytest tests/gateway_contract --contract-gateway=rust-front -p no:cacheprovider -q
+      # The same with no native routes: Rust forwards every request.
+      - name: Run the contract suite with the Rust gateway forwarding everything
+        if: ${{ !cancelled() }}
+        working-directory: backend
+        env:
+          PRELOOP_RUST_GATEWAY_BIN: ${{ github.workspace }}/rust/target/debug/preloop-gateway
+          PRELOOP_CONTRACT_NATIVE_ROUTES: ''
         run: python -m pytest tests/gateway_contract --contract-gateway=rust-front -p no:cacheprovider -q
       - name: Drop CI database
         if: always() && steps.setup-python.outcome == 'success'

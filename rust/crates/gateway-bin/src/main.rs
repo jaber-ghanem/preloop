@@ -31,6 +31,7 @@ use gateway_core::pylog::{self, CRITICAL, ERROR, INFO, Logger, WARNING};
 use gateway_http::backend::Backend;
 use gateway_http::layer::Gateway;
 use gateway_http::middleware::GatewayMiddleware;
+use gateway_http::native::NativeConfig;
 use gateway_http::proxy::TrustedHosts;
 use gateway_http::serve::{Signal, Signals, bind, serve};
 
@@ -49,6 +50,7 @@ struct Settings {
     middleware: GatewayMiddleware,
     drain_cap: Option<Duration>,
     backend: Option<Arc<Backend>>,
+    native: Option<NativeConfig>,
 }
 
 /// The lines Python prints for an exception that escapes startup, frames
@@ -158,12 +160,17 @@ fn settings(env: &Env) -> Result<Settings, Vec<String>> {
         .map_err(|e| problems.push(format!("ValueError: {}", e.0)))
         .ok()
         .flatten();
+    let native = NativeConfig::from_env(env)
+        .map_err(|e| problems.push(format!("ValueError: {}", e.0)))
+        .ok()
+        .flatten();
     match middleware {
         Some(middleware) if problems.is_empty() => Ok(Settings {
             validated,
             middleware,
             drain_cap,
             backend,
+            native,
         }),
         _ => Err(problems),
     }
@@ -273,8 +280,15 @@ async fn run(
         )),
     );
     let routes = gateway_http::app();
+    // Native routes need a backend to fall back on.
+    let native = settings
+        .backend
+        .as_ref()
+        .and(settings.native.as_ref())
+        .map(NativeConfig::open);
     let gateway = Gateway::new(routes.router, routes.routes, settings.middleware)
-        .with_backend(settings.backend);
+        .with_backend(settings.backend)
+        .with_native(native);
     // uvicorn reads `os.environ`, not `.env`.
     let trusted = TrustedHosts::parse(
         &env.get("FORWARDED_ALLOW_IPS")

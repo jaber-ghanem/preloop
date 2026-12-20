@@ -94,7 +94,7 @@ end.
 ### To do (full migration)
 
 6. **Contract suite.** The harness is done, and the suite grows with each
-   route ([contract-suite.md](contract-suite.md)). It covers 8 of the 115
+   route ([contract-suite.md](contract-suite.md)). It covers 15 of the 115
    inventory rows today, passing against Python and with Rust in front.
    - Black-box HTTP tests against a gateway URL, with a real PostgreSQL,
      NATS and fake upstreams. The fake upstreams extend
@@ -133,6 +133,24 @@ end.
    - error alerts and OTLP spans;
    - provider error classification and the gateway's retry rules (partly
      there already in `gateway-core`).
+
+   First slice, done 2026-12-21 (`rust/crates/gateway-store`):
+   - sqlx on its own pool (`DATABASE_URL`, `DATABASE_POOL_*`), read-only
+     except `api_key.last_used_at`, with a CI test of every query against
+     the migrated schema;
+   - the plain API-key path: a key with no session, agent, flow, tool set,
+     machine, review or single-purpose binding, whose owner is an active
+     user of the same account. Every other credential, and every
+     rejection, still goes to Python;
+   - the inventory for such a key: system and account models, retired and
+     subscription-bound models left out, alias fallback, and the key's own
+     `allowed_models`;
+   - task 8's first route, the model listings, served by Rust when
+     `PRELOOP_GATEWAY_NATIVE_ROUTES=models` (off by default; see
+     [rust-gateway.md](../../operations/rust-gateway.md#native-routes)).
+     On a laptop A/B, Python spent 9.8 CPU-seconds per 1,000 listings and
+     Rust 0.8, with Python idle
+     ([results](../../../scripts/perf/results/gateway-native-models-2026-12-21.json)).
 8. **Routes**, cheapest first. Each route is cut over in Rust's router once
    its contract tests pass against Rust:
    1. model listings (OpenAI, Anthropic, Gemini);

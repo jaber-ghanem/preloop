@@ -4,11 +4,14 @@
 //! role ([`access`], [`uvicorn`], [`layer`], [`starlette`]). It serves the
 //! liveness probe `/api/v1/ping` itself and forwards every other request
 //! to the Python gateway ([`backend`]), making the native upstream calls
-//! Python hands back ([`handoff`]).
+//! Python hands back ([`handoff`]). The route groups named in
+//! `PRELOOP_GATEWAY_NATIVE_ROUTES` it answers itself, from the database,
+//! when the request is one it has ported ([`native`]).
 //!
 //! With the `test-routes` feature, which only test builds turn on,
 //! `POST /__test/echo` returns its body: the process tests hold it open to
-//! watch a drain.
+//! watch a drain, and every answer says which process gave it
+//! (`x-preloop-test-served-by`).
 
 pub mod access;
 pub mod backend;
@@ -17,6 +20,7 @@ pub mod handoff;
 pub mod headers;
 pub mod layer;
 pub mod middleware;
+pub mod native;
 pub mod ping;
 pub mod proxy;
 pub mod scope;

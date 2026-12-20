@@ -12,7 +12,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from tests.gateway_contract.fake_upstream import FakeUpstream
-from tests.gateway_contract.gateway import GATEWAY_ENV, GatewayUnderTest
+from tests.gateway_contract.gateway import (
+    GATEWAY_ENV,
+    SERVED_BY,
+    GatewayUnderTest,
+    ServedBy,
+)
 from tests.gateway_contract.plugin import OPTION
 from tests.gateway_contract.tenant import Tenant
 
@@ -98,3 +103,26 @@ def gateway(gateway_under_test: GatewayUnderTest) -> Iterator[httpx.Client]:
         base_url=gateway_under_test.url, timeout=30, trust_env=False
     ) as client:
         yield client
+
+
+@pytest.fixture
+def served_by(gateway_under_test: GatewayUnderTest) -> ServedBy:
+    """Check which process answered, where that can be told.
+
+    With ``rust-front`` the Rust test build marks each answer
+    (``x-preloop-test-served-by``). ``check(response, "rust", group=...)``
+    expects Rust when that route group is native in this run and Python
+    otherwise. Against Python alone there is nothing to check.
+    """
+
+    def check(response: httpx.Response, expected: str, group: str = "models") -> None:
+        if gateway_under_test.kind != "rust-front":
+            return
+        if expected == "rust" and group not in gateway_under_test.native_routes:
+            expected = "python"
+        assert response.headers.get(SERVED_BY) == expected, (
+            f"expected the {expected} gateway to answer, got "
+            f"{response.headers.get(SERVED_BY)!r}"
+        )
+
+    return check

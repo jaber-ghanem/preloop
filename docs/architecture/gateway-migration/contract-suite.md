@@ -22,7 +22,7 @@ From `backend/`, with `DATABASE_URL` pointing at a migrated test database:
 ```bash
 export PRELOOP_DISABLE_TELEMETRY=true
 python -m pytest tests/gateway_contract --contract-gateway=python
-PRELOOP_RUST_GATEWAY_BIN=../rust/target/release/preloop-gateway \
+PRELOOP_RUST_GATEWAY_BIN=../rust/target/debug/preloop-gateway \
   python -m pytest tests/gateway_contract --contract-gateway=rust-front
 python -m pytest tests/gateway_contract --contract-gateway=http://127.0.0.1:8000
 ```
@@ -31,7 +31,12 @@ python -m pytest tests/gateway_contract --contract-gateway=http://127.0.0.1:8000
   `PRELOOP_SERVICE_ROLE=gateway` and `TESTING=true` (no NATS, no plugin
   background work).
 - `rust-front` starts the Rust binary in front of that Python process, as
-  Helm and Compose deploy it.
+  Helm and Compose deploy it, with every ported route group native
+  (`PRELOOP_GATEWAY_NATIVE_ROUTES`). Set `PRELOOP_CONTRACT_NATIVE_ROUTES`
+  to choose the groups (empty for none). Build the binary with
+  `--features gateway-http/test-routes`: the test build marks each answer
+  with `x-preloop-test-served-by: rust|python`, and the `served_by` fixture
+  checks that Rust answered a native route and Python the rest.
 - A URL uses a gateway that is already running against the same database.
 
 Without `--contract-gateway`, the suite is skipped, so ordinary backend runs
@@ -79,9 +84,10 @@ python -m tests.gateway_contract.coverage
 `test_coverage_report.py` runs in every backend run and fails if a test
 names a row that doesn't exist.
 
-Status (2026-12-21): 8 of 115 rows. Routes: R1, R4, R7, R8, R9 and R12.
-Auth: A1 and A11. Error envelopes: R14 for those routes. 24 tests, passing
-against `python` and `rust-front`.
+Status (2026-12-21): 15 of 115 rows. Routes: R1, R4, R7, R8, R9 and R12.
+Auth: A1, A7 and A11. Models: M1, M2, M3, M5, M6 and M9. Error envelopes:
+R14 for those routes. 38 tests, passing against `python` and against
+`rust-front` with the model listings native and forwarded.
 
 ## Adding a route's tests
 
@@ -103,3 +109,10 @@ were each caught:
 - ignored key expiry;
 - a renamed usage-id header;
 - Gemini model names without the provider stripped.
+
+When Rust began serving the model listings, eight deliberate breakages in
+Rust were each caught: the key's allowlist ignored, subscription-bound
+models listed, `last_used_at` not written, an inactive owner served, no
+alias fallback, no display-name match in allowlists, a Codex
+`client_version` served natively, and a key bound to a runtime context
+served natively.

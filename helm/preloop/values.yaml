@@ -372,6 +372,11 @@ gateway:
   rust:
     enabled: false
     backendPort: 8001
+    # Route groups the Rust container answers itself, from the database,
+    # instead of forwarding them to Python (comma list; empty forwards
+    # everything). "models": the model listings, for plain API keys. Leave
+    # it empty where Enterprise plugins add or restrict models.
+    nativeRoutes: ""
     # The Rust container only relays bytes; gateway.resources stays the
     # Python container's budget.
     resources:

@@ -8,6 +8,7 @@ members = [
     "crates/gateway-relay",
     "crates/gateway-accounting",
     "crates/gateway-control-client",
+    "crates/gateway-store",
     "crates/gateway-bin",
 ]
 

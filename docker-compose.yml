@@ -180,6 +180,8 @@ services:
       PORT: 8000
       PRELOOP_GATEWAY_RUST: ${PRELOOP_GATEWAY_RUST:-true}
       PRELOOP_GATEWAY_BACKEND_URL: http://gateway-backend:8000
+      # Route groups Rust answers itself (comma list, e.g. "models").
+      PRELOOP_GATEWAY_NATIVE_ROUTES: ${PRELOOP_GATEWAY_NATIVE_ROUTES:-}
     ports:
       - "8001:8000"
     volumes:

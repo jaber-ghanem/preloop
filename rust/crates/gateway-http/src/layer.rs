@@ -26,6 +26,7 @@ use tower::ServiceExt as _;
 use crate::backend::{self, Backend};
 use crate::cors::CorsDecision;
 use crate::middleware::GatewayMiddleware;
+use crate::native::{self, Native};
 use crate::scope::Scope;
 use crate::starlette::{self, Resolved, Route};
 
@@ -36,6 +37,7 @@ pub struct Gateway {
     routes: Arc<Vec<Route>>,
     middleware: Arc<GatewayMiddleware>,
     backend: Option<Arc<Backend>>,
+    native: Option<Arc<Native>>,
 }
 
 /// A header value from latin-1 text, as Starlette encodes it.
@@ -67,7 +69,15 @@ impl Gateway {
             routes: Arc::new(table),
             middleware: Arc::new(middleware),
             backend: None,
+            native: None,
         }
+    }
+
+    /// Answer the requests [`Native`] serves here instead of forwarding them.
+    #[must_use]
+    pub fn with_native(mut self, native: Option<Native>) -> Self {
+        self.native = native.map(Arc::new);
+        self
     }
 
     /// Forward what this process does not serve to the Python gateway.
@@ -94,9 +104,25 @@ impl Gateway {
         if let Some(backend) = &self.backend
             && !self.serves_locally(scope)
         {
-            return backend.forward(scope, request).await;
+            if let Some(native) = &self.native
+                && let Some(answer) = native.serve(scope).await
+            {
+                return self.decorate(scope, async { answer }).await;
+            }
+            return native::served_by_python(backend.forward(scope, request).await);
         }
-        let mut response = self.cors(scope, request).await;
+        let router = self.router.clone();
+        let table = Arc::clone(&self.routes);
+        self.decorate(scope, async move {
+            route(&router, &table, scope, request).await
+        })
+        .await
+    }
+
+    /// The middleware Python wraps around its router: CORS, HSTS and the
+    /// server version, around `inner`.
+    async fn decorate(&self, scope: &Scope, inner: impl Future<Output = Response>) -> Response {
+        let mut response = self.cors(scope, inner).await;
         let hsts = &self.middleware.hsts;
         if hsts.enabled
             && arrived_over_https(scope)
@@ -119,7 +145,7 @@ impl Gateway {
         response
     }
 
-    async fn cors(&self, scope: &Scope, request: Request) -> Response {
+    async fn cors(&self, scope: &Scope, inner: impl Future<Output = Response>) -> Response {
         let header = |name: &str| scope.header(name).map(str::to_owned);
         match self.middleware.cors.decide(&scope.method, &header) {
             CorsDecision::Preflight {
@@ -141,7 +167,7 @@ impl Gateway {
                 set: headers,
                 origin,
             } => {
-                let mut response = self.route(scope, request).await;
+                let mut response = inner.await;
                 for (name, value) in &headers {
                     set(&mut response, name, value);
                 }
@@ -159,28 +185,29 @@ impl Gateway {
             }
         }
     }
+}
 
-    async fn route(&self, scope: &Scope, mut request: Request) -> Response {
-        match starlette::resolve(&self.routes, &scope.method, &scope.path) {
-            Resolved::Route(route) => {
-                // The handler sees the route's own path, however it was spelled.
-                let target = if scope.query.is_empty() {
-                    route.path.to_owned()
-                } else {
-                    format!("{}?{}", route.path, scope.query)
-                };
-                if let Ok(uri) = target.parse::<Uri>() {
-                    *request.uri_mut() = uri;
-                }
-                match self.router.clone().oneshot(request).await {
-                    Ok(response) => response,
-                    Err(never) => match never {},
-                }
+/// Starlette's router: the handler for the route, or its error answer.
+async fn route(router: &Router, table: &[Route], scope: &Scope, mut request: Request) -> Response {
+    match starlette::resolve(table, &scope.method, &scope.path) {
+        Resolved::Route(route) => {
+            // The handler sees the route's own path, however it was spelled.
+            let target = if scope.query.is_empty() {
+                route.path.to_owned()
+            } else {
+                format!("{}?{}", route.path, scope.query)
+            };
+            if let Ok(uri) = target.parse::<Uri>() {
+                *request.uri_mut() = uri;
             }
-            Resolved::MethodNotAllowed(route) => starlette::method_not_allowed(route),
-            Resolved::Redirect(path) => starlette::redirect(scope, &path),
-            Resolved::NotFound => starlette::not_found(),
+            match router.clone().oneshot(request).await {
+                Ok(response) => response,
+                Err(never) => match never {},
+            }
         }
+        Resolved::MethodNotAllowed(route) => starlette::method_not_allowed(route),
+        Resolved::Redirect(path) => starlette::redirect(scope, &path),
+        Resolved::NotFound => starlette::not_found(),
     }
 }
 

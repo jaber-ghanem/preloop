@@ -77,6 +77,35 @@ The release Compose file (`docker-compose.release.yaml`) still runs the
 Python gateway alone. The [cost check](gateway-migration-rust-results.md)
 found no saving from this topology, so it stays that way.
 
+## Native routes
+
+Rust can answer some routes itself, from the database, instead of forwarding
+them to Python. `PRELOOP_GATEWAY_NATIVE_ROUTES` lists the route groups
+(comma-separated). It is empty by default, so Rust forwards everything.
+
+| Group | Routes |
+| --- | --- |
+| `models` | `GET /openai/v1/models`, `/anthropic/v1/models`, `/gemini/v1beta/models`, `/gemini/v1beta/models/{name}` |
+
+- Helm: `gateway.rust.nativeRoutes: models`. Compose: set
+  `PRELOOP_GATEWAY_NATIVE_ROUTES=models` in `.env`. An unknown group stops
+  the gateway at startup.
+- Rust answers only a request it has fully ported: a plain API key (no
+  runtime session, managed agent, flow, tool set, CI, review or
+  single-purpose binding, and an active owner in the key's account), and
+  nothing else that changes the answer (a Codex `client_version`, an
+  `X-Preloop-Execution` marker, a Claude seat, OTLP export). Everything
+  else goes to Python, rejections included, so clients get Python's error
+  bodies.
+- Rust opens its own connection pool to `DATABASE_URL`, shaped by
+  `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, `DATABASE_POOL_TIMEOUT` and
+  `DATABASE_POOL_RECYCLE` as Python's is. Count it when sizing Postgres
+  connections. If the database can't be reached, Rust forwards the request.
+- It reads the key, its owner, the account's governance and the model
+  rows, and writes only the key's `last_used_at`.
+- Don't turn `models` on where Enterprise plugins add shared models or
+  restrict model use: Rust does not call plugin hooks.
+
 ## Logs
 
 Rust writes uvicorn-style JSON log records to stdout, as the Python gateway

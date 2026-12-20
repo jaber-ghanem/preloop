@@ -1,0 +1,10 @@
+{
+  "note": "GET /openai/v1/models with a plain API key, 8 models, 600 requests at concurrency 8 (a new HTTP client per request), after 20 warm-up requests. Python alone vs the Rust gateway serving the listing natively (PRELOOP_GATEWAY_NATIVE_ROUTES=models) in front of the same Python process. Local Postgres; macOS laptop; release Rust build. CPU is process CPU time per 1,000 requests from ps; Postgres CPU is not counted. Two alternating runs each. Script: scripts/perf/gateway_listing_ab.py.",
+  "date": "2026-12-21",
+  "runs": [
+    {"gateway": "python", "rps": 129.2, "p50_ms": 53.3, "p95_ms": 64.0, "cpu_seconds_per_1k": {"python-gateway": 9.72}},
+    {"gateway": "rust-front", "rps": 439.3, "p50_ms": 4.5, "p95_ms": 17.6, "cpu_seconds_per_1k": {"python-gateway": 0.0, "rust-gateway": 0.77}},
+    {"gateway": "python", "rps": 126.6, "p50_ms": 54.6, "p95_ms": 64.0, "cpu_seconds_per_1k": {"python-gateway": 9.97}},
+    {"gateway": "rust-front", "rps": 448.4, "p50_ms": 4.5, "p95_ms": 16.5, "cpu_seconds_per_1k": {"python-gateway": 0.0, "rust-gateway": 0.77}}
+  ]
+}

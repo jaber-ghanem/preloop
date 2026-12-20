@@ -126,9 +126,19 @@ client ──► Rust gateway ──same request + internal key──► Python 
      service (Python, no published port). `PRELOOP_GATEWAY_RUST=false`
      falls back.
    - The release Compose file and the production values stay on Python
-     until task 5 confirms the saving.
-5. **Cost check.** Re-run the T0.1 profile against the new topology and
-   record the result next to the baseline.
+     (task 5 found no saving).
+5. **Cost check.** Done
+   ([results](../../operations/gateway-migration-rust-results.md)). An A/B
+   run on one host, Python alone against Rust in front of Python, found **no
+   saving**. The pod handles the same requests per second for the same CPU
+   and memory. That holds even on a workload of native Responses calls only,
+   where Rust makes every upstream call: Python still saturates its CPU at
+   concurrency 8. Python's per-request work (auth, policy, budgets, usage
+   recording, and the handoff and record round trips) is the cost, not the
+   upstream call or the streaming. So handing more routes to Rust the same
+   way won't save anything either. A saving needs those per-request steps
+   to run in Rust, which this plan leaves out of scope. The production
+   values and the release Compose stay on Python.
 
 ## What exists
 

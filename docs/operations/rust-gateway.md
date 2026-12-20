@@ -74,9 +74,8 @@ Python command; `gateway-backend` keeps running but receives no traffic.
 address Rust forwards. Only Compose services can reach it.
 
 The release Compose file (`docker-compose.release.yaml`) still runs the
-Python gateway alone. It will switch after the
-[cost check](../architecture/gateway-migration/index.md) confirms the
-saving.
+Python gateway alone. The [cost check](gateway-migration-rust-results.md)
+found no saving from this topology, so it stays that way.
 
 ## Logs
 

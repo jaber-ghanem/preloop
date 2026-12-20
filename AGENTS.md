@@ -3,6 +3,8 @@
 Only use the DB models defined in the preloop.models package `from preloop.models import models`
 Do not access the DB directly in backend code. Always use the CRUD layer at `preloop.models.crud`
 
+The one exception is the Rust model gateway (`rust/`), which can't use the Python CRUD layer. It has its own database connection and queries for the gateway's tables. Alembic (`backend/preloop/models/alembic`) stays the only owner of the schema: never change the schema from Rust, and a migration that changes a table the gateway uses must keep the Rust queries passing in CI. See `docs/architecture/gateway-migration/index.md`.
+
 Use the Lit.dev framework for frontend code. If you create new web components ensure that the landing page content is not hidden in their shadow DOM.
 
 ## Commands

@@ -142,8 +142,9 @@ end.
    7. Gemini translation;
    8. the Codex ChatGPT-OAuth bridge and its upstream WebSocket;
    9. runner-bound local models.
-9. **Provider adapters replacing LiteLLM.** Today the gateway routes these
-   provider names, by upstream wire format:
+9. **Provider adapters replacing LiteLLM** for the providers the model form
+   offers, plus the names the gateway pins as aliases of them. By upstream
+   wire format:
    - OpenAI-compatible chat and Responses: `openai`, `openai-compatible`,
      `custom`, `openrouter`, `qwen`, `deepseek`, `mistral`, `moonshot`,
      `zai`, with their provider-specific options (matrix rows P5–P7);
@@ -154,6 +155,10 @@ end.
    - AWS Bedrock (`bedrock`, `amazon-bedrock`, `aws`), with SigV4 and the
      ambient credential chain;
    - OpenAI Codex (`openai-codex`).
+
+   Every other LiteLLM provider goes through the provider bridge (see
+   Decisions). It needs one Rust client, for the bridge's OpenAI-shaped
+   API, plus a Helm and Compose switch.
 
    Each adapter is checked against its fake upstream in the contract
    suite. Then, with your approval, it gets a short check against the real
@@ -169,27 +174,38 @@ Estimate: 3–6 weeks, with Claude Code writing the code. The limits are
 review of the auth, budget and billing code, real-provider checks, and a
 staged production rollout.
 
-## Open decisions
+## Decisions
 
-These need an answer before the task that depends on them starts.
+Decided 2026-12-21.
 
-- **Database access from Rust (task 7).** `AGENTS.md` says backend code
-  reaches the database only through `preloop.models.crud`. Rust can't use
-  it. Proposal: a Rust data layer limited to the gateway's tables (matrix
-  section 7), its queries checked in CI against alembic head, and a note in
-  `AGENTS.md` that names it as the one exception.
-- **Enterprise plugins (task 7).** Plugin hooks are Python: authorizer,
-  budget extension, halt ancestry, billing account, entitlement
-  enforcement, hosted-spend metering (matrix section 8). Proposal: Rust
-  calls a small Python plugin host over HTTP for these hooks. The host
-  runs only where proprietary plugins are installed. Without plugins, Rust
-  makes no calls to it.
-- **Providers outside the list in task 9.** Today any provider LiteLLM
-  knows is accepted. Proposal: Rust supports the listed set. A model
-  configured with another provider is rejected with a clear error, and the
-  release notes name the set.
-- **The `all` and `chat` roles.** Proposal: they keep the Python gateway in
-  process, as today. Only the dedicated gateway is replaced.
+- **Database access from Rust.** The Rust gateway has its own database
+  connection and its own queries for the gateway's tables (matrix section
+  7). Alembic stays the only schema owner, and CI checks Rust's queries
+  against a database migrated to alembic head. `AGENTS.md` names this as
+  the exception to the CRUD-layer rule.
+- **Enterprise plugins.** Plugin hooks are Python: authorizer, budget
+  extension, halt ancestry, billing account, entitlement enforcement and
+  hosted-spend metering (matrix section 8). Rust calls a small Python plugin
+  host over HTTP for these hooks. The host runs only where proprietary
+  plugins are installed. Without plugins, Rust makes no calls to it.
+- **Providers: Rust adapters for the common ones, LiteLLM for the rest.**
+  - The 13 providers the model form offers all get a Rust adapter (task 9):
+    `openai`, `openai-compatible`, `custom`, `openrouter`, `qwen`,
+    `deepseek`, `mistral`, `moonshot`, `zai`, `azure`, `anthropic`,
+    `google`, `bedrock`.
+  - Anything else LiteLLM can route goes through a **provider bridge**.
+    Today such models can only be set up through the API, or with a
+    LiteLLM provider prefix in the model id (for example `groq/...`).
+  - The bridge is a small Python service that does only the upstream call
+    through LiteLLM: no auth, no database, no policy. Rust does everything
+    else for those requests too, so their per-request work also moves to
+    Rust.
+  - The bridge runs only where it is switched on. Without it, Rust rejects
+    such a model with a clear error.
+  - A provider moves from the bridge to a Rust adapter when its traffic
+    makes that worth it.
+- **The `all` and `chat` roles** keep the Python gateway in process. Only
+  the dedicated gateway is replaced.
 
 ## What exists
 

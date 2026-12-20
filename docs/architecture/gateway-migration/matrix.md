@@ -10,7 +10,7 @@ This matrix is the inventory of the **dedicated model gateway process** (`PRELOO
 - **Ownership:** `OSS` = implemented in this repository and active without any proprietary plugin; `OSS→hook` = OSS core call site with an optional plugin extension point; `EE` = proprietary plugin implementation/contract shipped outside this repository (see `docs/operations/hosted-spending.md`); `Mixed` = OSS core plus optional EE behavior.
 - **Fixture IDs** (`gf.*`) are stable labels for each behavior. They are names only; the migration is checked by the existing tests listed in each row.
 - **Tests:** Paths are relative to `backend/tests/` unless prefixed with another root. Where a whole module is relevant, the module path is listed; selected test names are given where they name the contract. These are the pre-migration tests. Most of them mock Python internals, so they test the Python gateway only; the contract suite is written from them.
-- **DB access:** Tables are listed by SQLAlchemy model/table name (`models.*`). Gateway code reaches them through `preloop.models.crud`; a few helper services use their own CRUD modules. Under the full migration, the Rust gateway reads and writes these tables directly, with alembic as the only schema owner (see the plan's open decisions).
+- **DB access:** Tables are listed by SQLAlchemy model/table name (`models.*`). Gateway code reaches them through `preloop.models.crud`; a few helper services use their own CRUD modules. Under the full migration, the Rust gateway reads and writes these tables directly, with alembic as the only schema owner (see the plan's decisions).
 
 ## 1. Ingress routes and shared HTTP surface
 
